@@ -1,0 +1,13 @@
+{
+  "Home": {
+    "title": "{brand} — in arrivo",
+    "tagline": "City break brevi, risolti in pochi secondi."
+  },
+  "Metadata": {
+    "title": "{brand} — city break brevi, risolti",
+    "description": "Una risposta, non una lista: cosa fare adesso e se è una trappola."
+  },
+  "NotFound": {
+    "title": "Pagina non trovata"
+  }
+}

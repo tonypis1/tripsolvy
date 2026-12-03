@@ -1,0 +1,15 @@
+node_modules
+.next
+out
+build
+coverage
+pnpm-lock.yaml
+docs
+.superpowers
+.worktrees
+.impeccable
+playwright-report
+test-results
+next-env.d.ts
+tsconfig.tsbuildinfo
+TRIPSOLVY_KICKOFF.md

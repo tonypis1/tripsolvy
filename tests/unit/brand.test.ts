@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+
+import { brand } from "@/config/brand";
+
+describe("brand", () => {
+  it("has a non-empty name", () => {
+    expect(typeof brand.name).toBe("string");
+    expect(brand.name.length).toBeGreaterThan(0);
+  });
+
+  it("has a well-formed primary domain", () => {
+    expect(brand.domains.primary).toMatch(/^[a-z0-9-]+\.[a-z]+$/);
+  });
+
+  it("uses a support email on the primary domain", () => {
+    expect(brand.supportEmail.endsWith(`@${brand.domains.primary}`)).toBe(true);
+  });
+});
