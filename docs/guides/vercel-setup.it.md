@@ -33,7 +33,7 @@ Cosa dovresti vedere: la tua dashboard di Vercel, con scritto "Hobby" in alto ac
 Cose da sapere sul piano:
 
 - **Ora usiamo Hobby (gratis).** Non devi inserire nessuna carta di credito.
-- **Al lancio pubblico (Fase 1) passeremo a Pro** (decisione D15 del progetto). Il piano Hobby è pensato per sviluppare e provare, a uso personale e non commerciale (vedi i Termini di Vercel, link in fondo): si passa a Pro quando il sito della Fase 1 diventa pubblico (decisione D15). Non farlo adesso.
+- **Al lancio pubblico (Fase 1) passeremo a Pro** (decisione D15 del progetto), perché il piano Hobby è pensato per sviluppare e provare, a uso personale e non commerciale (vedi i Termini di Vercel, link in fondo). Non farlo adesso.
 - Con Hobby i server funzionano in **una sola regione** (per noi Francoforte, `fra1`). Va benissimo.
 
 ---
@@ -44,7 +44,7 @@ Cose da sapere sul piano:
 2. Cerca **tripsolvy** nell'elenco dei repository GitHub. Se non compare, clicca **Adjust GitHub App Permissions** e dai a Vercel l'accesso al repository `tonypis1/tripsolvy`.
 3. Clicca **Import** accanto a `tripsolvy`.
 4. Nella schermata di configurazione controlla:
-   - **Framework Preset**: deve essere già **Next.js** (lo riconosce da solo). Non cambiare nulla.
+   - **Framework Preset**: dovrebbe essere **Next.js**. Se vedi **Other** è normale (il ramo main è ancora quasi vuoto): seleziona **Next.js**.
    - **Root Directory**: lascia `./`.
    - **Build Command**, **Output Directory**, **Install Command**: lasciali come sono (non attivare "Override").
 5. **NON cliccare ancora Deploy.** Prima aggiungiamo le variabili (Parte 3).
@@ -62,7 +62,7 @@ Il sito si rifiuta di costruirsi se questo indirizzo manca o non è valido. È u
 
 1. In **Key** (Name) scrivi: `NEXT_PUBLIC_SITE_URL`
 2. In **Value** scrivi un indirizzo completo che inizia con `https://`, per esempio:
-   `https://tripsolvy.vercel.app`
+   l'indirizzo `…vercel.app` che Vercel ti mostra (es. `https://tripsolvy.vercel.app`).
    (È un indirizzo provvisorio. Quando avremo il dominio vero lo cambieremo.)
 3. Negli ambienti (**Environments**) lascia selezionati **Production** e **Preview**.
 4. Clicca **Add** / **Save**.
@@ -151,6 +151,9 @@ Se tutto corrisponde, la configurazione è completa.
 
 **La costruzione (build) fallisce con "Invalid environment variables: NEXT_PUBLIC_SITE_URL"**
 La variabile manca o non è un indirizzo valido. Vai in Settings > Environment Variables, controlla che esista, inizi con `https://` e sia attiva per Production e Preview. Poi in **Deployments** clicca i tre puntini sul deploy fallito e **Redeploy**. (Le modifiche alle variabili valgono solo per i deploy nuovi.)
+
+**Il Framework Preset mostra "Other" invece di Next.js**
+È normale: il ramo `main` è ancora quasi vuoto, quindi Vercel non riconosce Next.js. Seleziona **Next.js** a mano nel menu Framework Preset prima di fare Deploy.
 
 **Errori su pnpm o "lockfile" nel log**
 Controlla che `ENABLE_EXPERIMENTAL_COREPACK` valga `1`. Poi fai Redeploy. Se compare "Cannot find matching keyid", mandaci l'errore.
