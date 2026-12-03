@@ -37,6 +37,7 @@ jobs:
       # so check each path on its own: the job fails if either is not ignored.
       - name: Env files are git-ignored
         run: |
+          test -z "$(git ls-files -- '.env*' ':!:.env.example')" || { echo "::error::tracked env file"; exit 1; }
           for f in .env.local .env; do
             git check-ignore -q "$f" || { echo "::error::$f is NOT git-ignored"; exit 1; }
           done

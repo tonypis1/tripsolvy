@@ -29,6 +29,8 @@ describe("brand guard", () => {
       path: relative(process.cwd(), full).split("\\").join("/"),
       content: readFileSync(full, "utf8"),
     }));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.map((f) => f.path)).toContain("src/config/brand.ts");
     const offenders = findBrandLiterals(files);
     expect(
       offenders,
