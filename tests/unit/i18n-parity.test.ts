@@ -38,6 +38,8 @@ describe("message parity", () => {
     expect(Object.keys(enFlat).sort()).toEqual([
       "Home.tagline",
       "Home.title",
+      "Metadata.description",
+      "Metadata.title",
       "NotFound.title",
     ]);
   });

@@ -3,6 +3,10 @@
     "title": "{brand} — coming soon",
     "tagline": "Short city breaks, solved in seconds."
   },
+  "Metadata": {
+    "title": "{brand} — short city breaks, solved",
+    "description": "One answer, not a list: what to do now, and whether it's a trap."
+  },
   "NotFound": {
     "title": "Page not found"
   }
