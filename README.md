@@ -5,7 +5,7 @@ TripSolvy is a travel web app that gives travellers one clear answer, plus one p
 ## Prerequisites
 
 - Node.js 26 (see `.nvmrc`)
-- pnpm 12 (`corepack enable` or `npm i -g pnpm`)
+- pnpm 12 (`npm i -g pnpm@12.25.1`)
 
 ## Setup
 
