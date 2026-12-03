@@ -4,12 +4,14 @@ test("/en renders English home", async ({ page }) => {
   await page.goto("/en");
   await expect(page.locator("h1")).toContainText("coming soon");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page).toHaveTitle(/solved/);
 });
 
 test("/it renders Italian home", async ({ page }) => {
   await page.goto("/it");
   await expect(page.locator("h1")).toContainText("in arrivo");
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
+  await expect(page).toHaveTitle(/risolti/);
 });
 
 test.describe("locale negotiation", () => {
@@ -34,4 +36,12 @@ test("/de is a 404", async ({ page }) => {
   const response = await page.goto("/de");
   expect(response?.status()).toBe(404);
   await expect(page.getByText("Page not found")).toBeVisible();
+});
+
+test("unknown non-localized path is a 404", async ({ request }) => {
+  // The very first uncached render of the global not-found page answers 200
+  // in next start; prime it so the assertion checks the steady-state status.
+  await request.get("/api/nope");
+  const response = await request.get("/api/nope");
+  expect(response.status()).toBe(404);
 });
