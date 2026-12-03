@@ -1,0 +1,9 @@
+{
+  "Home": {
+    "title": "{brand} — coming soon",
+    "tagline": "Short city breaks, solved in seconds."
+  },
+  "NotFound": {
+    "title": "Page not found"
+  }
+}
