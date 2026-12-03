@@ -38,10 +38,19 @@ test("/de is a 404", async ({ page }) => {
   await expect(page.getByText("Page not found")).toBeVisible();
 });
 
-test("unknown non-localized path is a 404", async ({ request }) => {
-  // The very first uncached render of the global not-found page answers 200
-  // in next start; prime it so the assertion checks the steady-state status.
-  await request.get("/api/nope");
+test("unknown API path is a JSON 404 on the first request", async ({
+  request,
+}) => {
   const response = await request.get("/api/nope");
+  expect(response.status()).toBe(404);
+  expect(await response.json()).toEqual({ error: "not_found" });
+});
+
+test("unknown non-API path is a 404 on the first request", async ({
+  request,
+}) => {
+  // The proxy redirects /nope to /en/nope, which renders the locale not-found.
+  const response = await request.get("/nope");
+  expect(response.url()).toMatch(/\/en\/nope$/);
   expect(response.status()).toBe(404);
 });
