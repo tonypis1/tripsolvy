@@ -33,7 +33,7 @@ Cosa dovresti vedere: la tua dashboard di Vercel, con scritto "Hobby" in alto ac
 Cose da sapere sul piano:
 
 - **Ora usiamo Hobby (gratis).** Non devi inserire nessuna carta di credito.
-- **Al lancio pubblico (Fase 1) passeremo a Pro** (decisione D15 del progetto). Il piano Hobby è pensato per sviluppare e provare, a uso personale e non commerciale (vedi i Termini di Vercel, link in fondo): quando il sito inizia a vendere o a guadagnare serve Pro. Non farlo adesso: ti avviseremo noi.
+- **Al lancio pubblico (Fase 1) passeremo a Pro** (decisione D15 del progetto). Il piano Hobby è pensato per sviluppare e provare, a uso personale e non commerciale (vedi i Termini di Vercel, link in fondo): si passa a Pro quando il sito della Fase 1 diventa pubblico (decisione D15). Non farlo adesso.
 - Con Hobby i server funzionano in **una sola regione** (per noi Francoforte, `fra1`). Va benissimo.
 
 ---
@@ -139,8 +139,9 @@ Questo controllo lo facciamo insieme quando la Pull Request è aperta.
 1. Apri la Pull Request su GitHub. Dopo qualche minuto il bot **vercel** scrive un commento con il link **Preview**.
 2. Apri il link e aggiungi `/it` alla fine. Devi vedere la pagina con scritto **"in arrivo"**.
 3. Apri il link con `/api/health` alla fine. Devi vedere qualcosa come:
-   `{"status":"ok","commit":"4a7b728..."}`
-   Le prime lettere del codice `commit` devono coincidere con l'ultimo commit della Pull Request.
+   `{"status":"ok","commit":"abc1234"}`
+   Il valore di `commit` è lungo esattamente 7 caratteri e deve coincidere con i primi 7 caratteri dell'ultimo commit della Pull Request, come lo vedi su GitHub (il tuo sarà diverso da `abc1234`).
+4. Se `/it` non si apre o `/api/health` dà errore, guarda "Se qualcosa va storto" qui sotto.
 
 Se tutto corrisponde, la configurazione è completa.
 
@@ -153,6 +154,12 @@ La variabile manca o non è un indirizzo valido. Vai in Settings > Environment V
 
 **Errori su pnpm o "lockfile" nel log**
 Controlla che `ENABLE_EXPERIMENTAL_COREPACK` valga `1`. Poi fai Redeploy. Se compare "Cannot find matching keyid", mandaci l'errore.
+
+**`/api/health` mostra `"commit":"local"`**
+Significa che le variabili di sistema non sono attive. Vai in Settings > Environment Variables, seleziona **Enable access to System Environment Variables** (vedi 3.3), salva e fai **Redeploy** (oppure fai un nuovo push sulla Pull Request). Poi ricontrolla `/api/health`.
+
+**`/it` non si apre (errore 404 o 500) o l'anteprima non compare**
+Controlla in **Deployments** che l'ultimo deploy sia "Ready". Se è fallito, apri i log e cerca la riga rossa: di solito è una variabile mancante (vedi la prima voce di questa sezione). Se il deploy è "Ready" ma la pagina dà errore, mandaci l'indirizzo e uno screenshot.
 
 **Il repository `tripsolvy` non compare in Vercel**
 Clicca **Adjust GitHub App Permissions** e consenti l'accesso a `tonypis1/tripsolvy`.
