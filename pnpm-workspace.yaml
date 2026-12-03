@@ -1,5 +1,3 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
-minimumReleaseAgeExclude:
-  - playwright-core@1.65.2
