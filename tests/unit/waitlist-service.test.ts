@@ -23,6 +23,7 @@ import {
 import { hashEmail, normalizeEmail } from "@/server/waitlist/normalize";
 import { hashToken, newToken } from "@/server/waitlist/tokens";
 import type {
+  ClaimSendInput,
   Deps,
   Mailer,
   SubscribeInput,
@@ -158,6 +159,10 @@ describe("waitlist service", () => {
     });
 
     it("sends one email for two simultaneous subscribes (Review Focus 2)", async () => {
+      // PGlite is single-connection, so the two statements run one after the other:
+      // this proves the upsert's cooldown condition lets only one caller win. It does
+      // not exercise row-lock waits between real connections; that part relies on
+      // Postgres semantics (ON CONFLICT DO UPDATE re-checks WHERE on the locked row).
       const results = await Promise.all([
         subscribe(input(), deps),
         subscribe(input({ email: "ANNA@example.com" }), deps),
@@ -214,6 +219,30 @@ describe("waitlist service", () => {
       await expect(confirm(secondToken, deps)).resolves.toBe("confirmed");
     });
 
+    it("allows a resend exactly 10 minutes after the last send", async () => {
+      await subscribe(input(), deps);
+      advance(10 * MINUTE - 1);
+      await subscribe(input(), deps);
+      expect(sent).toHaveLength(1);
+
+      advance(1);
+      await subscribe(input(), deps);
+      expect(sent).toHaveLength(2);
+    });
+
+    it("strips trailing slashes from baseUrl when building links", async () => {
+      await subscribe(input(), { ...deps, baseUrl: `${BASE_URL}//` });
+
+      const email = lastSent();
+      const token = tokenFrom(email.confirmUrl);
+      expect(email.confirmUrl).toBe(
+        `${BASE_URL}/en/waitlist/confirm?token=${token}`,
+      );
+      expect(email.unsubscribeUrl).toBe(
+        `${BASE_URL}/en/waitlist/unsubscribe?token=${token}`,
+      );
+    });
+
     it("silently skips a fourth send inside 24 hours", async () => {
       for (let i = 0; i < 4; i += 1) {
         await expect(subscribe(input(), deps)).resolves.toEqual({ ok: true });
@@ -238,6 +267,21 @@ describe("waitlist service", () => {
       const [row] = await rows();
       expect(row?.sends24h).toBe(1);
       expect(row?.sendsWindowStart).toEqual(clock);
+    });
+
+    it("resets the send window exactly 24 hours after it started", async () => {
+      for (let i = 0; i < 3; i += 1) {
+        await subscribe(input(), deps);
+        advance(11 * MINUTE);
+      }
+      clock = new Date(START.getTime() + 24 * HOUR - 1);
+      await subscribe(input(), deps);
+      expect(sent).toHaveLength(3);
+
+      clock = new Date(START.getTime() + 24 * HOUR);
+      await subscribe(input(), deps);
+      expect(sent).toHaveLength(4);
+      expect((await rows())[0]?.sends24h).toBe(1);
     });
 
     it("sends no email when the address is already confirmed", async () => {
@@ -393,6 +437,22 @@ describe("waitlist service", () => {
       expect((await rows())[0]?.confirmedAt).toBeNull();
     });
 
+    it("returns expired exactly 48 hours after the send", async () => {
+      await subscribe(input(), deps);
+      const token = tokenFrom(lastSent().confirmUrl);
+      advance(48 * HOUR);
+
+      await expect(confirm(token, deps)).resolves.toBe("expired");
+    });
+
+    it("still confirms one millisecond before the 48-hour expiry", async () => {
+      await subscribe(input(), deps);
+      const token = tokenFrom(lastSent().confirmUrl);
+      advance(48 * HOUR - 1);
+
+      await expect(confirm(token, deps)).resolves.toBe("confirmed");
+    });
+
     it.each([
       ["unknown", newToken().token],
       ["malformed", "not a token"],
@@ -468,6 +528,62 @@ describe("waitlist service", () => {
         hashEmail("anna@example.com"),
       ]);
       expect(db.transaction).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("repository errors", () => {
+    const email = "leaky@example.com";
+    const { tokenHash } = newToken();
+    const claim = (
+      overrides: Partial<ClaimSendInput> = {},
+    ): ClaimSendInput => ({
+      email,
+      locale: "en",
+      nextCity: null,
+      travelParty: null,
+      tokenHash,
+      tokenExpiresAt: new Date(START.getTime() + 48 * HOUR),
+      consentTextVersion: CONSENT_TEXT_VERSION,
+      ipHash: "e".repeat(64),
+      now: START,
+      cooldownCutoff: START,
+      windowCutoff: START,
+      maxSendsPerWindow: 3,
+      ...overrides,
+    });
+
+    async function caught(promise: Promise<unknown>): Promise<Error> {
+      try {
+        await promise;
+      } catch (error) {
+        return error as Error;
+      }
+      throw new Error("expected a rejection");
+    }
+
+    it("rethrows database errors without the email, token hash or params", async () => {
+      // Check violation: locale outside en/it.
+      const error = await caught(
+        repo.claimSend(claim({ locale: "fr" as "en" })),
+      );
+
+      expect(error.message).toBe("waitlist_db_error");
+      expect(error.cause).toEqual({ code: "23514" });
+      const serialized = `${error.message} ${error.stack ?? ""} ${JSON.stringify(error.cause)}`;
+      expect(serialized).not.toContain(email);
+      expect(serialized).not.toContain(tokenHash);
+      expect(serialized).not.toContain("e".repeat(64));
+    });
+
+    it("rejects two rows with the same token hash", async () => {
+      await repo.claimSend(claim());
+
+      const error = await caught(
+        repo.claimSend(claim({ email: "other@example.com" })),
+      );
+      expect(error.message).toBe("waitlist_db_error");
+      expect(error.cause).toEqual({ code: "23505" }); // unique_violation
+      expect(JSON.stringify(error.cause)).not.toContain(tokenHash);
     });
   });
 

@@ -14,13 +14,37 @@ const ts = (date: Date) => sql`${date.toISOString()}::timestamptz`;
 const emailHashSql = (column: string) =>
   sql.raw(`encode(sha256(convert_to(${column}, 'UTF8')), 'hex')`);
 
+/**
+ * Runs a query and replaces any failure with a scrubbed error. Drizzle's error message
+ * embeds the query params (email, token hash, IP hash) and Postgres `detail` echoes
+ * the row, so neither may reach logs: only the SQLSTATE code is kept.
+ */
+async function scrubbed<T>(query: () => Promise<T>): Promise<T> {
+  try {
+    return await query();
+  } catch (error) {
+    throw new Error("waitlist_db_error", {
+      cause: { code: sqlState(error) },
+    });
+  }
+}
+
+function sqlState(error: unknown): string | undefined {
+  for (let current = error, depth = 0; current && depth < 5; depth += 1) {
+    const code = (current as { code?: unknown }).code;
+    if (typeof code === "string" && /^[0-9A-Z]{5}$/.test(code)) return code;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return undefined;
+}
+
 /** Both drivers (Neon HTTP, PGlite) return `{ rows }` from `db.execute`. */
 function rowsOf<T>(result: unknown): T[] {
   return (result as { rows: T[] }).rows;
 }
 
 export function createWaitlistRepository(db: Db): WaitlistRepository {
-  return {
+  const queries: WaitlistRepository = {
     async claimSend(input: ClaimSendInput) {
       const windowExpired = sql`(${waitlist.sendsWindowStart} is null or ${waitlist.sendsWindowStart} <= ${ts(input.windowCutoff)})`;
 
@@ -86,6 +110,7 @@ export function createWaitlistRepository(db: Db): WaitlistRepository {
       return rowsOf<{ email: string }>(result)[0]?.email ?? null;
     },
 
+    // Deterministic: token_hash is unique, so at most one row can match.
     async tokenStatus(tokenHash, now): Promise<TokenStatus> {
       const [row] = await db
         .select({
@@ -126,5 +151,17 @@ export function createWaitlistRepository(db: Db): WaitlistRepository {
         .returning({ id: waitlist.id });
       return deleted.length;
     },
+  };
+
+  return {
+    claimSend: (input) => scrubbed(() => queries.claimSend(input)),
+    confirmByTokenHash: (tokenHash, now) =>
+      scrubbed(() => queries.confirmByTokenHash(tokenHash, now)),
+    tokenStatus: (tokenHash, now) =>
+      scrubbed(() => queries.tokenStatus(tokenHash, now)),
+    unsubscribeByTokenHash: (tokenHash) =>
+      scrubbed(() => queries.unsubscribeByTokenHash(tokenHash)),
+    deleteUnconfirmedCreatedBefore: (cutoff) =>
+      scrubbed(() => queries.deleteUnconfirmedCreatedBefore(cutoff)),
   };
 }

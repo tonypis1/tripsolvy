@@ -79,11 +79,12 @@ export async function subscribe(
   if (shouldSend) {
     // One token serves both links; a newer email replaces it.
     const query = `token=${encodeURIComponent(token)}`;
+    const base = `${deps.baseUrl.replace(/\/+$/, "")}/${locale}/waitlist`;
     await deps.mailer.sendConfirmation({
       to: email,
       locale,
-      confirmUrl: `${deps.baseUrl}/${locale}/waitlist/confirm?${query}`,
-      unsubscribeUrl: `${deps.baseUrl}/${locale}/waitlist/unsubscribe?${query}`,
+      confirmUrl: `${base}/confirm?${query}`,
+      unsubscribeUrl: `${base}/unsubscribe?${query}`,
     });
   }
 

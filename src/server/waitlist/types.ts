@@ -85,6 +85,6 @@ export type Deps = {
   now: () => Date;
   /** Resolves false when the key is over its limit (Task 11 provides Upstash). */
   rateLimit: (key: string) => Promise<boolean>;
-  /** Site origin without a trailing slash, e.g. https://example.com */
+  /** Site origin, e.g. https://example.com (trailing slashes are stripped). */
   baseUrl: string;
 };

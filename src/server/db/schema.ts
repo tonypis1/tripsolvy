@@ -48,7 +48,8 @@ export const waitlist = pgTable(
     nextCity: text("next_city").$type<WaitlistCity>(),
     travelParty: text("travel_party").$type<WaitlistTravelParty>(),
     // sha256 hex of the opt-in token; the raw token is only ever in the email links.
-    tokenHash: text("token_hash").notNull(),
+    // Unique: links look rows up by this hash, so a lookup matches at most one row.
+    tokenHash: text("token_hash").notNull().unique(),
     tokenExpiresAt: timestamptz("token_expires_at").notNull(),
     lastSentAt: timestamptz("last_sent_at"),
     sends24h: integer("sends_24h").notNull().default(0),
