@@ -38,9 +38,13 @@ export async function SiteShell({
       <Footer
         locale={locale}
         photoCredits={
-          // The city photographs appear on the landing page only.
+          // The credited (non-CC0) city photographs appear on the landing page
+          // only. The wrapper sits inside HomeOnly so other pages render no
+          // empty credits element.
           <HomeOnly>
-            <PhotoCredits locale={locale} />
+            <div className="text-muted text-xs" data-photo-credits="">
+              <PhotoCredits locale={locale} />
+            </div>
           </HomeOnly>
         }
       />

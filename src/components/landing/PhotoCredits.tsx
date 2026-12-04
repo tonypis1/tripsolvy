@@ -15,7 +15,7 @@ export async function PhotoCredits({ locale }: { locale: string }) {
         {t("via")}
       </summary>
       <p className="mt-1">{t("changes")}</p>
-      <ul className="mt-2 flex flex-col gap-1">
+      <ul aria-label={t("list")} className="mt-2 flex flex-col gap-1">
         {Object.values(PHOTO_CREDITS).map((photo) => (
           <li key={photo.id}>
             <a href={photo.sourceUrl} className={linkClass}>

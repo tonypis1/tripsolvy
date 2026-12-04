@@ -56,7 +56,10 @@ export function SectionLead({ children }: { children: ReactNode }) {
   );
 }
 
-// A licensed city photograph filling its (positioned) parent.
+// A licensed city photograph filling its (positioned) parent. Non-CC0 photos
+// (see PHOTO_CREDITS) need an on-page credit wherever they are used: the
+// footer credits render on the home page only (HomeOnly), so outside the
+// landing use only CC0 photos or add the credits to that page.
 export function CityPhoto({
   id,
   alt,
