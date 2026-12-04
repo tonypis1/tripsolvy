@@ -16,14 +16,9 @@ export class EnvError extends Error {
 
 type Source = Record<string, string | undefined>;
 
-const PRODUCTION_REQUIRED = [
-  "DATABASE_URL",
-  "RESEND_API_KEY",
-  "UPSTASH_REDIS_REST_URL",
-  "UPSTASH_REDIS_REST_TOKEN",
-  "CRON_SECRET",
-  "IP_HASH_SECRET",
-] as const;
+// Secrets that must be set when VERCEL_ENV === "production". Empty for now: the
+// features that use them are not live yet. Add a name here when its feature ships.
+const PRODUCTION_REQUIRED: readonly (keyof ServerEnv)[] = [];
 
 const serverSchema = z
   .object({
@@ -44,23 +39,14 @@ const serverSchema = z
     WAITLIST_EMAIL_ALLOWLIST: z.string().min(1).optional(),
     EMAIL_TRANSPORT: z.enum(["resend", "log"]).optional(),
   })
-  .superRefine((value, ctx) => {
-    if (value.VERCEL_ENV !== "production") return;
-    for (const key of PRODUCTION_REQUIRED) {
-      if (value[key] === undefined) {
-        ctx.addIssue({
-          code: "custom",
-          path: [key],
-          message: "Required when VERCEL_ENV is production",
-        });
-      }
-    }
-  })
   .transform((value) => ({
     ...value,
+    // Default: "resend" only in production with a key configured, otherwise "log".
     EMAIL_TRANSPORT:
       value.EMAIL_TRANSPORT ??
-      (value.VERCEL_ENV === "production" ? "resend" : "log"),
+      (value.VERCEL_ENV === "production" && value.RESEND_API_KEY
+        ? "resend"
+        : "log"),
   }));
 
 const publicSchema = z.object({
@@ -92,8 +78,22 @@ function parseWith<T extends z.ZodType>(
   throw new EnvError(variables, details);
 }
 
-export function parseServerEnv(source: Source): ServerEnv {
-  return parseWith(serverSchema, source);
+export function parseServerEnv(
+  source: Source,
+  options: { productionRequired?: readonly (keyof ServerEnv)[] } = {},
+): ServerEnv {
+  const env = parseWith(serverSchema, source);
+  if (env.VERCEL_ENV !== "production") return env;
+
+  const required = options.productionRequired ?? PRODUCTION_REQUIRED;
+  const missing = required.filter((key) => env[key] === undefined);
+  if (missing.length > 0) {
+    throw new EnvError(
+      missing.map(String),
+      missing.map((key) => `- ${key}: Required when VERCEL_ENV is production`),
+    );
+  }
+  return env;
 }
 
 export function parsePublicEnv(source: Source): PublicEnv {

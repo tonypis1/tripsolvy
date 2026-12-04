@@ -37,34 +37,34 @@ describe("parseServerEnv", () => {
     expect(result.RESEND_API_KEY).toBeUndefined();
   });
 
-  it("requires every production secret when VERCEL_ENV is production", () => {
-    const error = catchError(() =>
-      parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "production" }),
-    );
-    expect(error).toBeInstanceOf(EnvError);
-    expect((error as EnvError).variables).toEqual(
-      expect.arrayContaining([
-        "DATABASE_URL",
-        "RESEND_API_KEY",
-        "UPSTASH_REDIS_REST_URL",
-        "UPSTASH_REDIS_REST_TOKEN",
-        "CRON_SECRET",
-        "IP_HASH_SECRET",
-      ]),
-    );
+  it("accepts a production environment with no secrets for now", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "production",
+    });
+    expect(result.EMAIL_TRANSPORT).toBe("log");
   });
 
-  it("names only the missing secret", () => {
+  it("enforces the production-required list when it is non-empty", () => {
     const error = catchError(() =>
-      parseServerEnv({
-        NODE_ENV: "production",
-        VERCEL_ENV: "production",
-        ...productionSecrets,
-        RESEND_API_KEY: undefined,
-      }),
+      parseServerEnv(
+        { NODE_ENV: "production", VERCEL_ENV: "production" },
+        { productionRequired: ["RESEND_API_KEY", "CRON_SECRET"] },
+      ),
     );
     expect(error).toBeInstanceOf(EnvError);
-    expect((error as EnvError).variables).toEqual(["RESEND_API_KEY"]);
+    expect((error as EnvError).variables).toEqual([
+      "RESEND_API_KEY",
+      "CRON_SECRET",
+    ]);
+  });
+
+  it("does not enforce the list outside production", () => {
+    const result = parseServerEnv(
+      { NODE_ENV: "production", VERCEL_ENV: "preview" },
+      { productionRequired: ["RESEND_API_KEY"] },
+    );
+    expect(result.VERCEL_ENV).toBe("preview");
   });
 
   it("accepts a complete production environment with the resend transport", () => {
