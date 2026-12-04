@@ -2,7 +2,7 @@ import { connection } from "next/server";
 import { serverEnv } from "@/env/server";
 import { bearerMatches } from "@/server/cron-auth";
 import { logError } from "@/server/log";
-import { getWaitlistDeps } from "@/server/waitlist/runtime";
+import { getPurgeDeps } from "@/server/waitlist/runtime";
 import { purgeUnconfirmed } from "@/server/waitlist/service";
 
 const noStore = { "Cache-Control": "no-store" };
@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const deleted = await purgeUnconfirmed(await getWaitlistDeps());
+    const deleted = await purgeUnconfirmed(await getPurgeDeps());
     return Response.json({ deleted }, { headers: noStore });
   } catch (error) {
     logError("cron", "waitlist purge failed", error);

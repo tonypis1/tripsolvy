@@ -44,8 +44,10 @@ export async function subscribe(
 
   // Keyed hash (HMAC): the limiter is a third party, and a plain sha256 of an
   // address can be recomputed by anyone who guesses the address.
-  const keys = [`email:${deps.emailKey(email)}`];
-  if (input.ipHash) keys.push(`ip:${input.ipHash}`);
+  // IP first: checks stop at the first refusal, so a refused IP does not use up
+  // the email quota.
+  const keys = input.ipHash ? [`ip:${input.ipHash}`] : [];
+  keys.push(`email:${deps.emailKey(email)}`);
   for (const key of keys) {
     if (!(await deps.rateLimit(key)))
       return { ok: false, error: "rate_limited" };
@@ -115,7 +117,9 @@ export async function unsubscribe(
   return deleted ? "unsubscribed" : "invalid";
 }
 
-export async function purgeUnconfirmed(deps: Deps): Promise<number> {
+export async function purgeUnconfirmed(
+  deps: Pick<Deps, "repo" | "now">,
+): Promise<number> {
   const cutoff = minus(
     deps.now(),
     WAITLIST_RULES.purgeUnconfirmedAfterDays * DAY_MS,

@@ -7,14 +7,14 @@ vi.mock("@/env/server", () => ({ serverEnv: { CRON_SECRET: "s3cret-value" } }));
 const deleteUnconfirmedCreatedBefore = vi.fn<(cutoff: Date) => Promise<number>>(
   async () => 3,
 );
-const getWaitlistDeps = vi.fn(
+const getPurgeDeps = vi.fn(
   async () =>
     ({
       repo: { deleteUnconfirmedCreatedBefore },
       now: () => new Date("2026-12-11T03:00:00.000Z"),
     }) as unknown as Deps,
 );
-vi.mock("@/server/waitlist/runtime", () => ({ getWaitlistDeps }));
+vi.mock("@/server/waitlist/runtime", () => ({ getPurgeDeps }));
 
 const call = async (authorization?: string) => {
   const { GET } = await import("@/app/api/cron/waitlist-purge/route");
@@ -28,7 +28,7 @@ const call = async (authorization?: string) => {
 describe("GET /api/cron/waitlist-purge", () => {
   beforeEach(() => {
     deleteUnconfirmedCreatedBefore.mockClear();
-    getWaitlistDeps.mockClear();
+    getPurgeDeps.mockClear();
   });
 
   it("returns 401 without a bearer token and purges nothing", async () => {

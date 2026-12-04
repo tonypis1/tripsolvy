@@ -96,7 +96,8 @@ export function createWaitlistRepository(db: Db): WaitlistRepository {
       const result = await db.execute(sql`
         with confirmed as (
           update ${waitlist}
-          set confirmed_at = ${ts(now)}
+          -- The IP hash only serves abuse control at sign-up: drop it once confirmed.
+          set confirmed_at = ${ts(now)}, ip_hash = null
           where token_hash = ${tokenHash}
             and confirmed_at is null
             and token_expires_at > ${ts(now)}

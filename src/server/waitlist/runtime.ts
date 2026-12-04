@@ -28,6 +28,14 @@ export async function getWaitlistDeps(): Promise<Deps> {
   };
 }
 
+/** What the purge cron needs: storage and the clock (no mailer, limiter or secret). */
+export async function getPurgeDeps(): Promise<Pick<Deps, "repo" | "now">> {
+  return {
+    repo: createWaitlistRepository(await getDb()),
+    now: () => new Date(),
+  };
+}
+
 /** HMAC of the client IP with the server secret; the raw IP goes no further. */
 export function hashClientIp(ip: string): string {
   return hashIp(ip, resolveHashSecret(serverEnv));

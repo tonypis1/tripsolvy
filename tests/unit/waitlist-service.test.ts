@@ -366,6 +366,15 @@ describe("waitlist service", () => {
       expect(keys.join(" ")).not.toContain("anna@example.com");
     });
 
+    it("checks the IP key first, so a refused IP does not use up the email quota", async () => {
+      rateLimit.mockImplementation(async (key) => !key.startsWith("ip:"));
+
+      await expect(
+        subscribe(input({ ipHash: "abc123" }), deps),
+      ).resolves.toEqual({ ok: false, error: "rate_limited" });
+      expect(rateLimit.mock.calls.map(([key]) => key)).toEqual(["ip:abc123"]);
+    });
+
     it("stores allowed optional answers and nulls anything else", async () => {
       await subscribe(
         input({ nextCity: "lisbon", travelParty: "family" }),
@@ -422,6 +431,14 @@ describe("waitlist service", () => {
         confirm(tokenFrom(lastSent().confirmUrl), deps),
       ).resolves.toBe("confirmed");
       expect((await rows())[0]?.confirmedAt).toEqual(clock);
+    });
+
+    it("drops the IP hash once the address is confirmed (data minimisation)", async () => {
+      await subscribe(input({ ipHash: "abc123" }), deps);
+      expect((await rows())[0]?.ipHash).toBe("abc123");
+
+      await confirm(tokenFrom(lastSent().confirmUrl), deps);
+      expect((await rows())[0]?.ipHash).toBeNull();
     });
 
     it("returns already_confirmed when the link is clicked twice", async () => {
