@@ -56,4 +56,25 @@ describe("createLocalDb", () => {
     );
     expect((result as unknown as { rows: { n: number }[] }).rows[0]!.n).toBe(0);
   }, 60_000);
+
+  it("creates missing parent folders for an on-disk database (fresh checkout / CI)", async () => {
+    vi.doUnmock("@/server/db/local");
+    vi.resetModules();
+    const { mkdtemp, rm } = await import("node:fs/promises");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const root = await mkdtemp(join(tmpdir(), "ts-pglite-"));
+    try {
+      const { createLocalDb: real } = await import("@/server/db/local");
+      const db = await real(join(root, "missing", "pglite"));
+      const result = await db.execute(
+        sql`select count(*)::int as n from waitlist`,
+      );
+      expect((result as unknown as { rows: { n: number }[] }).rows[0]!.n).toBe(
+        0,
+      );
+    } finally {
+      await rm(root, { recursive: true, force: true });
+    }
+  }, 60_000);
 });

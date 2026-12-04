@@ -1,4 +1,5 @@
 import "server-only";
+import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import type * as PgliteModule from "@electric-sql/pglite";
 import type * as DrizzlePglite from "drizzle-orm/pglite";
@@ -23,6 +24,8 @@ export async function createLocalDb(dataDir?: string): Promise<Db> {
   const { migrate } = await load<typeof DrizzlePgliteMigrator>(
     "drizzle-orm/pglite/migrator",
   );
+  // PGlite does not create missing parent folders (fresh checkouts and CI have no .tmp/).
+  if (dataDir) await mkdir(path.dirname(dataDir), { recursive: true });
   const db = drizzle({ client: new PGlite(dataDir), schema });
   await migrate(db, {
     migrationsFolder: path.join(process.cwd(), "drizzle"),
