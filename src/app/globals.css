@@ -40,3 +40,85 @@
     font-weight: 700;
   }
 }
+
+/* Landing layout (design-taste-frontend): every section is one or two
+   screens tall (--h) with its heading top-aligned. From 640px the header is
+   one 61px row (44px row + 16px padding + 1px border): the hero slides under
+   it so header + hero fill exactly the first screen. Below 640px the header
+   may wrap, so the hero stays under it in the flow. */
+@layer components {
+  .landing-section {
+    min-height: calc(var(--hm, 1) * 100lvh);
+    padding-block: 6rem 3rem;
+  }
+
+  .landing-hero {
+    min-height: calc(100svh - 61px);
+    padding-top: 3rem;
+  }
+
+  @media (min-width: 640px) {
+    .landing-section {
+      min-height: calc(var(--h, 1) * 100svh);
+    }
+
+    .landing-hero {
+      margin-top: -61px;
+      padding-top: calc(61px + 3rem);
+      min-height: 100svh;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .landing-section {
+      padding-block: 7.5rem 4rem;
+    }
+
+    /* No fixed height: content taller than the screen grows the hero.
+       Constraint: the 61px offsets assume Header.tsx stays one row (44px
+       controls + 2 x 8px padding + 1px border) from 640px up; if the header
+       height changes, update every 61px in this block. */
+    .landing-hero {
+      min-height: max(100svh, 740px);
+      padding-top: calc(61px + 3.5rem);
+    }
+  }
+}
+
+/* The hero enters once on load: the h1 rises, then the lines under it fade
+   up one after another while the photograph settles. Off without scripts
+   (html.m-enter is set by ThemeScript) and under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html.m-enter [data-enter] [data-enter-line] {
+    animation: enter-rise 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  html.m-enter [data-enter] [data-enter-item] {
+    animation: enter-fade 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(350ms + var(--i, 0) * 60ms);
+  }
+
+  html.m-enter [data-enter] [data-enter-media] {
+    animation: enter-settle 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes enter-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.4em;
+  }
+}
+
+@keyframes enter-fade {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes enter-settle {
+  from {
+    scale: 1.05;
+  }
+}

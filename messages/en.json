@@ -1,8 +1,4 @@
 {
-  "Home": {
-    "title": "{brand} — coming soon",
-    "tagline": "Short city breaks, solved in seconds."
-  },
   "Metadata": {
     "title": "{brand} — short city breaks, solved",
     "description": "One answer, not a list: what to do now, and whether it's a trap."
@@ -39,6 +35,254 @@
     "it": "Italiano"
   },
   "Pricing": {
-    "title": "Pricing"
+    "metaTitle": "Prices — {brand}",
+    "metaDescription": "Trip Pass, Check Pack and Annual prices in euros, VAT included. Payments open with the beta.",
+    "eyebrow": "Pricing",
+    "title": "Travel app prices for your next city break",
+    "lead": "Pay for one trip, a pack of Check scans or a whole year. All prices are in euros with VAT included.",
+    "cta": "Join the waitlist",
+    "perYear": "a year",
+    "fairUse": "Trip Pass and Annual follow a fair-use limit.",
+    "tripPassName": "Trip Pass",
+    "tripPassSummary": "One city, {hours} hours",
+    "tripPass1": "Now and Check unlimited (fair use) for {hours} hours",
+    "tripPass2": "In the city where you first use it",
+    "tripPass3": "The {hours} hours start at first use, not at purchase",
+    "checkPackName": "Check Pack",
+    "checkPackSummary": "Only Check, when you need it",
+    "checkPack1": "{scans} Check scans",
+    "checkPack2": "No expiry",
+    "checkPack3": "Every verdict is an estimate, with how sure we are",
+    "annualName": "Annual",
+    "annualSummary": "For people who travel often",
+    "annual1": "Every trip for a year",
+    "annual2": "Now and Check in all launch cities",
+    "annual3": "Local and Escape included as they arrive",
+    "freeTitle": "Try the app free before you pay",
+    "freeLead": "Free to try: {now} Now and {check} Check, the first without an account.",
+    "free1": "Your first answer needs no account.",
+    "free2": "Then you sign up to use the other free credits.",
+    "betaTitle": "Payments open with the beta",
+    "betaBody": "There is no checkout yet. Join the waitlist and we write when the beta and payments open.",
+    "groupName": "Group Pass",
+    "groupDetail": "Up to {people} people on one trip, paid by the organiser.",
+    "groupBadge": "Arrives with Vote",
+    "groupLink": "See how Vote works",
+    "photoAlt": "Sant'Angelo bridge and St Peter's in Rome at dusk"
+  },
+  "Landing": {
+    "hero": {
+      "eyebrow": "Travel app for short city breaks",
+      "title": "What now? We'll tell you.",
+      "lead": "One clear answer and one plan B for 1–3 nights in Rome, Paris, Barcelona, Lisbon and Amsterdam, picked among real places that are open now.",
+      "cta": "Join the waitlist",
+      "secondary": "See how it works",
+      "free": "Free to try: 3 Now and 3 Check, the first without an account."
+    },
+    "how": {
+      "title": "How the app works in 3 steps",
+      "lead": "No list to scroll. You ask, we check the places, you go.",
+      "step1Title": "Your spot in the city",
+      "step1Body": "Share your location or type the area, then add your time, budget and who is with you.",
+      "step2Title": "Real places with verified opening hours",
+      "step2Body": "Only places that exist, open now and for the next 45 minutes, near enough to walk.",
+      "step3Title": "One answer and a plan B",
+      "step3Body": "One pick with the minutes on foot, plus one plan B if it is not for you."
+    },
+    "now": {
+      "title": "The Now card picks your next hour",
+      "lead": "Tap Now and get one place to go, chosen for where you are, the weather and how you travel. Not convinced? Spin the card.",
+      "modesTitle": "Travel modes",
+      "modeBleisure": "Bleisure: I have 4 free hours",
+      "modeStroller": "With a stroller",
+      "modeSlow": "Slow pace",
+      "modeEvening": "Before dinner",
+      "carouselLabel": "Example Now proposals",
+      "pause": "Pause the example cards",
+      "play": "Play the example cards",
+      "cardOf": "Card {current} of {total}"
+    },
+    "mock": {
+      "example": "Example with an invented place, not a real recommendation.",
+      "exampleTag": "Example",
+      "homeCity": "Rome · 18:40 · 14°",
+      "homeNow": "Now",
+      "homeNowHint": "What now?",
+      "homeCheck": "Check",
+      "homeCheckHint": "Is it a trap?",
+      "homeVote": "Vote",
+      "homeVoteHint": "Soon",
+      "nowLabel": "Your pick for now",
+      "walk": "{minutes} min on foot",
+      "openUntil": "Open until {time}",
+      "planB": "Plan B",
+      "go": "Go",
+      "spin": "Spin",
+      "card1Name": "Tasca do Largo",
+      "card1Why": "Grilled sardines and a free table before the 20:00 rush.",
+      "card1Price": "€€",
+      "card1PlanB": "Café Miradouro Azul, 9 min",
+      "card2Name": "Cortile Ventura",
+      "card2Why": "A shaded courtyard for an aperitivo, two streets from you.",
+      "card2Price": "€",
+      "card2PlanB": "Enoteca Sottovoce, 7 min",
+      "card3Name": "Le Petit Méridien",
+      "card3Why": "Quiet tables and a set menu that suits a slow evening.",
+      "card3Price": "€€",
+      "card3PlanB": "Bistrot des Ormes, 11 min",
+      "menuTitle": "Menu",
+      "menuItem1": "Bacalhau à Brás",
+      "menuPrice1": "€19",
+      "menuItem2": "House wine, glass",
+      "menuPrice2": "€7",
+      "menuItem3": "Couvert",
+      "menuPrice3": "€4",
+      "verdictLabel": "Verdict",
+      "verdictTitle": "Yellow: pricey for the area",
+      "verdictRange": "Bacalhau à Brás is usually €12–16 in Baixa.",
+      "verdictHidden": "The couvert is charged only if you eat it. You can send it back.",
+      "confidence": "Confidence: medium",
+      "voteProgress": "7 of 20",
+      "voteCardTitle": "Terrace on a square in the Gothic Quarter",
+      "voteCardMeta": "Barri Gòtic · 8 min on foot · €€",
+      "voteMatch": "3 of 4 like this",
+      "voteNo": "Skip",
+      "voteYes": "Like",
+      "menuItem4": "Pastel de nata",
+      "menuPrice4": "€2.50",
+      "menuItem5": "Water, 1 litre",
+      "menuPrice5": "€4.50"
+    },
+    "check": {
+      "title": "Check reads the menu for you",
+      "lead": "Take a photo of a menu, a receipt or a taxi quote. Check answers green, yellow or red, with the usual local price.",
+      "disclaimer": "This is an estimate based on available data, not a certainty.",
+      "greenLabel": "Green",
+      "green": "a fair price for the area.",
+      "yellowLabel": "Yellow",
+      "yellow": "pricey, or a hidden cost to ask about.",
+      "redLabel": "Red",
+      "red": "a likely trap or overcharge."
+    },
+    "vote": {
+      "title": "Vote plans a city break for the group",
+      "lead": "Send one link that opens in the browser. Everyone swipes about 20 ideas, and the group gets the plan most of you like.",
+      "badge": "Coming with the beta"
+    },
+    "coming": {
+      "title": "Three more app features on the way",
+      "lead": "They come after the beta, in the order travellers ask for them.",
+      "planTitle": "Plan builds a real 48 hours",
+      "planBody": "A plan that checks closures and timed tickets, and changes if it rains or you run late.",
+      "escapeTitle": "Escape suggests a weekend city break",
+      "escapeBody": "One weekend idea each morning, from your own city, sized to your travel time.",
+      "localTitle": "Local works in your home city",
+      "localBody": "The same answers in the city where you live, for any free evening.",
+      "badge": "Later",
+      "planUi1": "10:00 · Museum, timed ticket",
+      "planUi2": "13:00 · Lunch, 5 min away",
+      "planUi3": "16:30 · Viewpoint at sunset",
+      "planUiNote": "Rain at 15:00: plan updated",
+      "escapeUi": "Lisbon → Sintra",
+      "escapeUiMeta": "Saturday and Sunday · 40 min by train",
+      "localUi": "Tonight near you",
+      "localUiMeta": "2 ideas within 10 min on foot"
+    },
+    "pricing": {
+      "title": "Prices for a short trip",
+      "lead": "Prices include VAT. Payments open with the beta.",
+      "free": "Free to try: 3 Now and 3 Check, the first without an account.",
+      "tripPassName": "Trip Pass",
+      "tripPassDetail": "72 hours of Now and Check in one city",
+      "checkPackName": "Check Pack",
+      "checkPackDetail": "5 Check scans, no expiry",
+      "annualName": "Annual",
+      "annualDetail": "Every trip for a year",
+      "perYear": "a year",
+      "link": "See all prices"
+    },
+    "faq": {
+      "title": "Questions before you join",
+      "q1": "Which cities does it cover?",
+      "a1": "Rome, Paris, Barcelona, Lisbon and Amsterdam at launch, for trips of 1–3 nights.",
+      "q2": "How do you choose the places?",
+      "a2": "Only among real places with verified opening hours. If we are not sure, we say so.",
+      "q3": "Is Check always right?",
+      "a3": "No. A verdict is an estimate from local price data, and we show how confident it is.",
+      "q4": "What happens to my photos and location?",
+      "a4": "Location is used only with your consent. Photos are deleted after the analysis.",
+      "link": "Read all questions"
+    },
+    "waitlist": {
+      "title": "Your place on the beta waitlist",
+      "lead": "The sign-up form opens here soon. Leave your email then, and we write when the beta starts.",
+      "nextTitle": "Your next steps on the waitlist",
+      "next1": "You confirm your email with one click.",
+      "next2": "We write when the beta opens for your city.",
+      "next3": "You can leave the list at any time.",
+      "soon": "Coming soon"
+    },
+    "photos": {
+      "via": "Photos via Wikimedia Commons",
+      "list": "Photo credits",
+      "rome": "Sant'Angelo bridge and St Peter's in Rome at dusk",
+      "paris": "The Seine and the Eiffel Tower in Paris at blue hour",
+      "lisbon": "Alfama rooftops in Lisbon at night",
+      "amsterdam": "Canal houses on the Damrak in Amsterdam at blue hour",
+      "barcelona": "Plaça Reial in Barcelona at night",
+      "changes": "Resized from the originals on Wikimedia Commons."
+    }
+  },
+  "Faq": {
+    "metaTitle": "FAQ — {brand}",
+    "metaDescription": "Short answers on cities, places, Check, privacy, prices and the beta.",
+    "eyebrow": "FAQ",
+    "title": "Questions about the city-break app",
+    "lead": "{count} short answers: the 5 launch cities, how we pick places, Check, privacy, prices from {from} and the beta.",
+    "photoAlt": "Sant'Angelo bridge and St Peter's in Rome at dusk",
+    "contact": "Still have a question? Write to <email>{address}</email>.",
+    "cta": "Join the waitlist",
+    "items": {
+      "what": {
+        "q": "What is {brand}?",
+        "a": "A travel app for short city breaks of 1–3 nights. You ask what to do now, and you get one clear answer plus one plan B, not a list."
+      },
+      "cities": {
+        "q": "Which cities does it cover?",
+        "a": "Rome, Paris, Barcelona, Lisbon and Amsterdam at launch, for trips of 1–3 nights."
+      },
+      "places": {
+        "q": "How do you choose the places?",
+        "a": "Only among real places with verified opening hours, near enough to walk. We never invent a place, and if we are not sure, we say so."
+      },
+      "check": {
+        "q": "Is Check reliable?",
+        "a": "A Check verdict is an estimate, not a certainty. It compares what you see with typical local prices and tells you how sure it is."
+      },
+      "privacy": {
+        "q": "What happens to my location and photos?",
+        "a": "Location is used only with your consent. Photos are deleted after the analysis, and we keep only the data the app needs."
+      },
+      "partners": {
+        "q": "Do places pay to be picked?",
+        "a": "No. Affiliations never influence which place you get. The pick comes from your time, your budget and what is really open near you."
+      },
+      "prices": {
+        "q": "How much does it cost?",
+        "a": "{tripPass} for a {hours}-hour Trip Pass in one city, {checkPack} for {scans} Check scans, or {annual} a year. Free to try: {now} Now and {check} Check."
+      },
+      "beta": {
+        "q": "When does the beta start?",
+        "a": "We do not have a date yet. Join the waitlist and we write when the beta opens."
+      },
+      "join": {
+        "q": "How do I join?",
+        "a": "The sign-up form opens on the home page soon; you will confirm your email with one click."
+      },
+      "delete": {
+        "q": "How do I delete my data?",
+        "a": "Every waitlist email has a link to leave the list, which deletes your details. You can also write to {email}."
+      }
+    }
   }
 }

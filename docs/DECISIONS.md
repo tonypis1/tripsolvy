@@ -82,3 +82,4 @@ Round 1 confirmed by founder on 2026-12-02.
 
 - **D31 (2026-12-04):** Founder approved the Phase 1 design (`docs/superpowers/specs/2026-12-03-phase-1-public-site-design.md`, Italian `.it.md`). Next: Phase 1 detailed plan.
 - **D32 (2026-12-04):** Founder approved the Phase 1 detailed plan (`docs/superpowers/plans/2026-12-04-phase-1-public-site.md`). Execution: **subagent-driven**. Design + plan ship with the Block A PR.
+- **D33 (2026-12-04):** Landing app mocks with invented places carry a **visible "Example" / "Esempio" tag** (not only a screen-reader label), so no one mistakes them for real recommendations. Implemented in the Block B fix wave.

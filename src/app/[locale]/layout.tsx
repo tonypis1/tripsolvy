@@ -5,8 +5,11 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { RootDocument } from "@/components/RootDocument";
 import { SiteShell } from "@/components/layout/SiteShell";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
+import { organizationJsonLd, websiteJsonLd } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 import "../globals.css";
 
 export async function generateMetadata({
@@ -17,6 +20,9 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
+    // Resolves relative metadata URLs (e.g. the file-based OG image) on
+    // pages that do not set their own.
+    metadataBase: new URL(getSiteUrl()),
     title: t("title", { brand: brand.name }),
     description: t("description"),
   };
@@ -38,9 +44,12 @@ export default async function LocaleLayout({
     notFound();
   }
   setRequestLocale(locale);
+  const siteUrl = getSiteUrl();
 
   return (
     <RootDocument locale={locale}>
+      <JsonLd data={organizationJsonLd(siteUrl)} />
+      <JsonLd data={websiteJsonLd(siteUrl)} />
       <SiteShell locale={locale}>{children}</SiteShell>
     </RootDocument>
   );

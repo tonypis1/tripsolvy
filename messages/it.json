@@ -1,8 +1,4 @@
 {
-  "Home": {
-    "title": "{brand} — in arrivo",
-    "tagline": "City break brevi, risolti in pochi secondi."
-  },
   "Metadata": {
     "title": "{brand} — city break brevi, risolti",
     "description": "Una risposta, non una lista: cosa fare adesso e se è una trappola."
@@ -39,6 +35,254 @@
     "it": "Italiano"
   },
   "Pricing": {
-    "title": "Prezzi"
+    "metaTitle": "Prezzi — {brand}",
+    "metaDescription": "Prezzi di Trip Pass, Check Pack e Annuale in euro, IVA inclusa. I pagamenti aprono con la beta.",
+    "eyebrow": "Prezzi",
+    "title": "Prezzi dell'app per il tuo weekend in città",
+    "lead": "Paghi un viaggio, un pacchetto di scansioni Check o un anno intero. Tutti i prezzi sono in euro, IVA inclusa.",
+    "cta": "Iscriviti alla lista d'attesa",
+    "perYear": "all'anno",
+    "fairUse": "Trip Pass e Annuale seguono un limite di uso ragionevole.",
+    "tripPassName": "Trip Pass",
+    "tripPassSummary": "Una città, {hours} ore",
+    "tripPass1": "Now e Check illimitati (uso ragionevole) per {hours} ore",
+    "tripPass2": "Nella città in cui lo usi la prima volta",
+    "tripPass3": "Le {hours} ore partono dal primo uso, non dall'acquisto",
+    "checkPackName": "Check Pack",
+    "checkPackSummary": "Solo Check, quando ti serve",
+    "checkPack1": "{scans} scansioni Check",
+    "checkPack2": "Nessuna scadenza",
+    "checkPack3": "Ogni verdetto è una stima, con quanto siamo sicuri",
+    "annualName": "Annuale",
+    "annualSummary": "Per chi viaggia spesso",
+    "annual1": "Tutti i viaggi per un anno",
+    "annual2": "Now e Check in tutte le città di lancio",
+    "annual3": "Local ed Escape inclusi quando arrivano",
+    "freeTitle": "Prova l'app gratis prima di pagare",
+    "freeLead": "Prova gratis: {now} Now e {check} Check, il primo senza account.",
+    "free1": "La prima risposta non chiede un account.",
+    "free2": "Poi ti registri per usare gli altri crediti gratis.",
+    "betaTitle": "I pagamenti aprono con la beta",
+    "betaBody": "Non c'è ancora un checkout. Iscriviti alla lista d'attesa e ti scriviamo quando aprono la beta e i pagamenti.",
+    "groupName": "Group Pass",
+    "groupDetail": "Fino a {people} persone in un viaggio, lo paga chi organizza.",
+    "groupBadge": "Arriva con Vote",
+    "groupLink": "Scopri come funziona Vote",
+    "photoAlt": "Ponte Sant'Angelo e San Pietro a Roma al tramonto"
+  },
+  "Landing": {
+    "hero": {
+      "eyebrow": "App di viaggio per weekend in città",
+      "title": "E adesso? Te lo diciamo noi.",
+      "lead": "Una risposta chiara e un piano B per 1–3 notti a Roma, Parigi, Barcellona, Lisbona e Amsterdam, scelti tra posti veri e aperti adesso.",
+      "cta": "Iscriviti alla lista d'attesa",
+      "secondary": "Guarda come funziona",
+      "free": "Prova gratis: 3 Now e 3 Check, il primo senza account."
+    },
+    "how": {
+      "title": "Come funziona l'app in 3 passi",
+      "lead": "Nessuna lista da scorrere. Tu chiedi, noi controlliamo i posti, tu vai.",
+      "step1Title": "Il tuo punto in città",
+      "step1Body": "Condividi la posizione o scrivi la zona, poi aggiungi tempo, budget e con chi sei.",
+      "step2Title": "Posti veri con orari verificati",
+      "step2Body": "Solo posti che esistono, aperti adesso e per i prossimi 45 minuti, a distanza di passeggiata.",
+      "step3Title": "Una risposta e un piano B",
+      "step3Body": "Una proposta con i minuti a piedi, più un piano B se non ti convince."
+    },
+    "now": {
+      "title": "La carta Now sceglie la tua prossima ora",
+      "lead": "Tocca Now e ricevi un posto dove andare, scelto per dove sei, il meteo e come viaggi. Non ti convince? Gira la carta.",
+      "modesTitle": "Modalità di viaggio",
+      "modeBleisure": "Bleisure: ho 4 ore libere",
+      "modeStroller": "Con il passeggino",
+      "modeSlow": "Ritmo lento",
+      "modeEvening": "Prima di cena",
+      "carouselLabel": "Esempi di proposte Now",
+      "pause": "Metti in pausa le carte di esempio",
+      "play": "Fai ripartire le carte di esempio",
+      "cardOf": "Carta {current} di {total}"
+    },
+    "mock": {
+      "example": "Esempio con un posto inventato, non un consiglio reale.",
+      "exampleTag": "Esempio",
+      "homeCity": "Roma · 18:40 · 14°",
+      "homeNow": "Now",
+      "homeNowHint": "E adesso?",
+      "homeCheck": "Check",
+      "homeCheckHint": "È una trappola?",
+      "homeVote": "Vote",
+      "homeVoteHint": "Presto",
+      "nowLabel": "La tua proposta per adesso",
+      "walk": "{minutes} min a piedi",
+      "openUntil": "Aperto fino alle {time}",
+      "planB": "Piano B",
+      "go": "Vai",
+      "spin": "Gira",
+      "card1Name": "Tasca do Largo",
+      "card1Why": "Sardine alla griglia e un tavolo libero prima della ressa delle 20:00.",
+      "card1Price": "€€",
+      "card1PlanB": "Café Miradouro Azul, 9 min",
+      "card2Name": "Cortile Ventura",
+      "card2Why": "Un cortile all'ombra per l'aperitivo, a due strade da te.",
+      "card2Price": "€",
+      "card2PlanB": "Enoteca Sottovoce, 7 min",
+      "card3Name": "Le Petit Méridien",
+      "card3Why": "Tavoli tranquilli e un menu fisso adatto a una serata lenta.",
+      "card3Price": "€€",
+      "card3PlanB": "Bistrot des Ormes, 11 min",
+      "menuTitle": "Menu",
+      "menuItem1": "Bacalhau à Brás",
+      "menuPrice1": "19 €",
+      "menuItem2": "Vino della casa, calice",
+      "menuPrice2": "7 €",
+      "menuItem3": "Coperto",
+      "menuPrice3": "4 €",
+      "verdictLabel": "Verdetto",
+      "verdictTitle": "Giallo: caro per la zona",
+      "verdictRange": "Il Bacalhau à Brás di solito costa 12–16 € in Baixa.",
+      "verdictHidden": "Il coperto si paga solo se lo mangi. Puoi rimandarlo indietro.",
+      "confidence": "Affidabilità: media",
+      "voteProgress": "7 di 20",
+      "voteCardTitle": "Terrazza su una piazza del Barri Gòtic",
+      "voteCardMeta": "Barri Gòtic · 8 min a piedi · €€",
+      "voteMatch": "Piace a 3 su 4",
+      "voteNo": "Salta",
+      "voteYes": "Mi piace",
+      "menuItem4": "Pastel de nata",
+      "menuPrice4": "2,50 €",
+      "menuItem5": "Acqua, 1 litro",
+      "menuPrice5": "4,50 €"
+    },
+    "check": {
+      "title": "Check legge il menu per te",
+      "lead": "Fai una foto a un menu, uno scontrino o un preventivo del taxi. Check risponde verde, giallo o rosso, con il prezzo tipico della zona.",
+      "disclaimer": "È una stima basata sui dati disponibili, non una certezza.",
+      "greenLabel": "Verde",
+      "green": "un prezzo giusto per la zona.",
+      "yellowLabel": "Giallo",
+      "yellow": "caro, o un costo nascosto da chiedere.",
+      "redLabel": "Rosso",
+      "red": "probabile trappola o sovrapprezzo."
+    },
+    "vote": {
+      "title": "Vote organizza il weekend del gruppo",
+      "lead": "Mandi un link che si apre nel browser. Ognuno fa circa 20 swipe e il gruppo riceve il piano che piace di più a tutti.",
+      "badge": "Arriva con la beta"
+    },
+    "coming": {
+      "title": "Altre tre funzioni dell'app in arrivo",
+      "lead": "Arrivano dopo la beta, nell'ordine in cui le chiedono i viaggiatori.",
+      "planTitle": "Plan costruisce 48 ore vere",
+      "planBody": "Un piano che controlla chiusure e biglietti a orario, e cambia se piove o sei in ritardo.",
+      "escapeTitle": "Escape propone un weekend in città",
+      "escapeBody": "Un'idea di weekend ogni mattina, dalla tua città, su misura per il tempo di viaggio.",
+      "localTitle": "Local funziona nella tua città",
+      "localBody": "Le stesse risposte nella città dove vivi, per ogni serata libera.",
+      "badge": "Più avanti",
+      "planUi1": "10:00 · Museo, biglietto a orario",
+      "planUi2": "13:00 · Pranzo, a 5 min",
+      "planUi3": "16:30 · Belvedere al tramonto",
+      "planUiNote": "Pioggia alle 15:00: piano aggiornato",
+      "escapeUi": "Lisbona → Sintra",
+      "escapeUiMeta": "Sabato e domenica · 40 min in treno",
+      "localUi": "Stasera vicino a te",
+      "localUiMeta": "2 idee a meno di 10 min a piedi"
+    },
+    "pricing": {
+      "title": "Prezzi per un viaggio breve",
+      "lead": "Prezzi IVA inclusa. I pagamenti aprono con la beta.",
+      "free": "Prova gratis: 3 Now e 3 Check, il primo senza account.",
+      "tripPassName": "Trip Pass",
+      "tripPassDetail": "72 ore di Now e Check in una città",
+      "checkPackName": "Check Pack",
+      "checkPackDetail": "5 scansioni Check, senza scadenza",
+      "annualName": "Annuale",
+      "annualDetail": "Tutti i viaggi per un anno",
+      "perYear": "all'anno",
+      "link": "Vedi tutti i prezzi"
+    },
+    "faq": {
+      "title": "Domande prima di iscriverti",
+      "q1": "Quali città copre?",
+      "a1": "Roma, Parigi, Barcellona, Lisbona e Amsterdam al lancio, per viaggi di 1–3 notti.",
+      "q2": "Come scegliete i posti?",
+      "a2": "Solo tra posti veri con orari verificati. Se non siamo sicuri, te lo diciamo.",
+      "q3": "Check ha sempre ragione?",
+      "a3": "No. Un verdetto è una stima dai prezzi locali, e mostriamo quanto è affidabile.",
+      "q4": "Che fine fanno le mie foto e la mia posizione?",
+      "a4": "La posizione si usa solo con il tuo consenso. Le foto si cancellano dopo l'analisi.",
+      "link": "Leggi tutte le domande"
+    },
+    "waitlist": {
+      "title": "Il tuo posto in lista d'attesa per la beta",
+      "lead": "Il modulo di iscrizione arriva qui a breve. Lasci la tua email e ti scriviamo quando parte la beta.",
+      "nextTitle": "I prossimi passi in lista d'attesa",
+      "next1": "Confermi la tua email con un clic.",
+      "next2": "Ti scriviamo quando la beta apre nella tua città.",
+      "next3": "Puoi uscire dalla lista quando vuoi.",
+      "soon": "In arrivo"
+    },
+    "photos": {
+      "via": "Foto via Wikimedia Commons",
+      "list": "Crediti delle foto",
+      "rome": "Ponte Sant'Angelo e San Pietro a Roma al tramonto",
+      "paris": "La Senna e la Torre Eiffel a Parigi all'ora blu",
+      "lisbon": "I tetti dell'Alfama a Lisbona di notte",
+      "amsterdam": "Case sui canali del Damrak ad Amsterdam all'ora blu",
+      "barcelona": "Plaça Reial a Barcellona di notte",
+      "changes": "Ridimensionate dagli originali su Wikimedia Commons."
+    }
+  },
+  "Faq": {
+    "metaTitle": "FAQ — {brand}",
+    "metaDescription": "Risposte brevi su città, posti, Check, privacy, prezzi e beta.",
+    "eyebrow": "FAQ",
+    "title": "Domande sull'app per weekend in città",
+    "lead": "{count} risposte brevi: le 5 città di lancio, come scegliamo i posti, Check, privacy, prezzi da {from} e la beta.",
+    "photoAlt": "Ponte Sant'Angelo e San Pietro a Roma al tramonto",
+    "contact": "Hai ancora una domanda? Scrivi a <email>{address}</email>.",
+    "cta": "Iscriviti alla lista d'attesa",
+    "items": {
+      "what": {
+        "q": "Che cos'è {brand}?",
+        "a": "Un'app di viaggio per weekend in città da 1–3 notti. Chiedi cosa fare adesso e ricevi una risposta chiara più un piano B, non una lista."
+      },
+      "cities": {
+        "q": "Quali città copre?",
+        "a": "Roma, Parigi, Barcellona, Lisbona e Amsterdam al lancio, per viaggi di 1–3 notti."
+      },
+      "places": {
+        "q": "Come scegliete i posti?",
+        "a": "Solo tra posti veri con orari verificati, abbastanza vicini da andarci a piedi. Non inventiamo mai un posto, e se non siamo sicuri te lo diciamo."
+      },
+      "check": {
+        "q": "Check è affidabile?",
+        "a": "Un verdetto di Check è una stima, non una certezza. Confronta quello che vedi con i prezzi tipici della zona e ti dice quanto è sicuro."
+      },
+      "privacy": {
+        "q": "Che fine fanno la mia posizione e le mie foto?",
+        "a": "La posizione si usa solo con il tuo consenso. Le foto si cancellano dopo l'analisi, e teniamo solo i dati che servono all'app."
+      },
+      "partners": {
+        "q": "I posti pagano per essere scelti?",
+        "a": "No. Le affiliazioni non influenzano mai il posto che ti proponiamo. La scelta dipende dal tuo tempo, dal tuo budget e da cosa è davvero aperto vicino a te."
+      },
+      "prices": {
+        "q": "Quanto costa?",
+        "a": "{tripPass} per un Trip Pass di {hours} ore in una città, {checkPack} per {scans} scansioni Check, oppure {annual} all'anno. Prova gratis: {now} Now e {check} Check."
+      },
+      "beta": {
+        "q": "Quando parte la beta?",
+        "a": "Non abbiamo ancora una data. Iscriviti alla lista d'attesa e ti scriviamo quando apre la beta."
+      },
+      "join": {
+        "q": "Come mi iscrivo?",
+        "a": "Il modulo di iscrizione sarà presto disponibile nella home page; confermerai la tua email con un clic."
+      },
+      "delete": {
+        "q": "Come cancello i miei dati?",
+        "a": "Ogni email della lista d'attesa ha un link per uscire, che cancella i tuoi dati. Puoi anche scrivere a {email}."
+      }
+    }
   }
 }

@@ -61,10 +61,10 @@ test.describe("system dark", () => {
 });
 
 test("Tailwind utilities beat the base heading rule", async ({ page }) => {
-  // The base layer sets h1-h3 to 700; the home h1 uses font-semibold (600).
+  // The base layer sets h1-h3 to 700; the landing h1 uses font-extrabold (800).
   await page.goto("/en");
   const weight = await page
     .locator("h1")
     .evaluate((el) => getComputedStyle(el).fontWeight);
-  expect(weight).toBe("600");
+  expect(weight).toBe("800");
 });

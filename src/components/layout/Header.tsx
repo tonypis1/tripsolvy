@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
+import { SkipLink } from "@/components/layout/SkipLink";
 import { Container } from "@/components/ui/Container";
 import { brand } from "@/config/brand";
 
@@ -10,8 +11,11 @@ const navLink =
 export async function Header({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Nav" });
 
+  // `nav` has no styles: it is a hook for the design-taste-frontend checker,
+  // which looks for the site header by that class.
   return (
-    <header className="border-surface-2 border-b">
+    <header className="nav border-surface-2 relative z-10 border-b">
+      <SkipLink locale={locale} />
       <Container className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
         <Link
           href={`/${locale}`}
@@ -23,7 +27,7 @@ export async function Header({ locale }: { locale: string }) {
         </Link>
         <nav
           aria-label={t("main")}
-          className="flex flex-wrap items-center gap-1"
+          className="-ml-2 flex flex-wrap items-center gap-1 sm:ml-0"
         >
           <Link href={`/${locale}/pricing`} className={navLink}>
             {t("pricing")}

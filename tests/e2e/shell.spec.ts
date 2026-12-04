@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("first Tab focuses the skip link and Enter moves focus to main", async ({
   page,
@@ -11,13 +11,19 @@ test("first Tab focuses the skip link and Enter moves focus to main", async ({
   await expect(page.locator("main")).toBeFocused();
 });
 
+// The switcher's links carry data-ready once hydrated (the client copy has
+// replaced the server fallback); clicking before that races hydration.
+async function waitForSwitcher(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Language" });
+  await expect(nav.locator("a[data-ready]").first()).toBeAttached();
+  return nav;
+}
+
 test("language switch keeps the current path", async ({ page }) => {
   await page.goto("/en/pricing");
-  await page
-    .getByRole("navigation", { name: "Language" })
-    .getByRole("link", { name: "Italiano" })
-    .click();
-  await expect(page).toHaveURL(/\/it\/pricing$/);
+  const nav = await waitForSwitcher(page);
+  await nav.getByRole("link", { name: "Italiano" }).click();
+  await expect(page).toHaveURL(/\/it\/pricing$/, { timeout: 10_000 });
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
 });
 
@@ -25,7 +31,7 @@ test("language switch keeps the query string and marks the current language", as
   page,
 }) => {
   await page.goto("/en/pricing?token=abc123");
-  const nav = page.getByRole("navigation", { name: "Language" });
+  const nav = await waitForSwitcher(page);
   await expect(nav.getByRole("link", { name: "English" })).toHaveAttribute(
     "aria-current",
     "page",
@@ -33,7 +39,9 @@ test("language switch keeps the query string and marks the current language", as
   const it = nav.getByRole("link", { name: "Italiano" });
   await expect(it).toHaveAttribute("href", "/it/pricing?token=abc123");
   await it.click();
-  await expect(page).toHaveURL(/\/it\/pricing\?token=abc123$/);
+  await expect(page).toHaveURL(/\/it\/pricing\?token=abc123$/, {
+    timeout: 10_000,
+  });
 });
 
 test("server HTML of the 404 has correct language links", async ({
@@ -59,10 +67,23 @@ test("footer shows the support address and the shell controls", async ({
   await expect(
     footer.getByRole("link", { name: "infots@tripsolvy.com" }),
   ).toBeVisible();
-  await expect(
-    footer.getByRole("button", { name: "Cookie settings" }),
-  ).toHaveAttribute("data-consent-open", "");
   await expect(footer.getByRole("group", { name: "Theme" })).toBeVisible();
+});
+
+test("footer renders no legal link or cookie button before those pages exist", async ({
+  page,
+}) => {
+  // FOOTER_LEGAL_LINKS stays empty until the legal pages and the consent
+  // banner ship (Tasks 12/13), so nothing 404s and no dead button renders.
+  await page.goto("/en");
+  const footer = page.getByRole("contentinfo");
+  await expect(footer.getByRole("navigation", { name: "Legal" })).toHaveCount(
+    0,
+  );
+  await expect(footer.locator('a[href$="/privacy"]')).toHaveCount(0);
+  await expect(footer.locator('a[href$="/terms"]')).toHaveCount(0);
+  await expect(footer.locator('a[href$="/cookies"]')).toHaveCount(0);
+  await expect(footer.locator("[data-consent-open]")).toHaveCount(0);
 });
 
 test("header and footer also appear on the 404 page", async ({ page }) => {

@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test("/en renders English home", async ({ page }) => {
   await page.goto("/en");
-  await expect(page.locator("h1")).toContainText("coming soon");
+  await expect(page.locator("h1")).toContainText("What now?");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page).toHaveTitle(/solved/);
 });
 
 test("/it renders Italian home", async ({ page }) => {
   await page.goto("/it");
-  await expect(page.locator("h1")).toContainText("in arrivo");
+  await expect(page.locator("h1")).toContainText("E adesso?");
   await expect(page.locator("html")).toHaveAttribute("lang", "it");
   await expect(page).toHaveTitle(/risolti/);
 });

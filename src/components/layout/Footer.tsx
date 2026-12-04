@@ -5,6 +5,7 @@ import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { Container } from "@/components/ui/Container";
 import { brand } from "@/config/brand";
+import { FOOTER_LEGAL_LINKS } from "@/config/footer";
 
 const footerLink =
   "text-muted hover:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-2 text-sm underline-offset-4 transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -14,7 +15,8 @@ export async function Footer({
   photoCredits,
 }: {
   locale: string;
-  // Slot filled by pages that show licensed photos.
+  // Slot filled by pages that show licensed photos. The slot content renders
+  // its own wrapper, so pages without credits leave no empty element.
   photoCredits?: ReactNode;
 }) {
   const t = await getTranslations({ locale, namespace: "Footer" });
@@ -26,24 +28,32 @@ export async function Footer({
           <LanguageSwitcher locale={locale} />
           <ThemeToggle />
         </div>
-        <nav aria-label={t("legal")} className="flex flex-wrap gap-x-2">
-          <Link href={`/${locale}/privacy`} className={footerLink}>
-            {t("privacy")}
-          </Link>
-          <Link href={`/${locale}/terms`} className={footerLink}>
-            {t("terms")}
-          </Link>
-          <Link href={`/${locale}/cookies`} className={footerLink}>
-            {t("cookies")}
-          </Link>
-          <button
-            type="button"
-            data-consent-open=""
-            className={`${footerLink} cursor-pointer`}
-          >
-            {t("cookieSettings")}
-          </button>
-        </nav>
+        {/* Driven by FOOTER_LEGAL_LINKS, empty until the legal pages and the
+            consent banner ship (Tasks 12/13). */}
+        {FOOTER_LEGAL_LINKS.length > 0 ? (
+          <nav aria-label={t("legal")} className="flex flex-wrap gap-x-2">
+            {FOOTER_LEGAL_LINKS.map((entry) =>
+              entry.kind === "link" ? (
+                <Link
+                  key={entry.label}
+                  href={`/${locale}${entry.path}`}
+                  className={footerLink}
+                >
+                  {t(entry.label)}
+                </Link>
+              ) : (
+                <button
+                  key={entry.label}
+                  type="button"
+                  data-consent-open=""
+                  className={`${footerLink} cursor-pointer`}
+                >
+                  {t(entry.label)}
+                </button>
+              ),
+            )}
+          </nav>
+        ) : null}
         <p className="text-muted text-sm">
           {t("contact")}{" "}
           <a
@@ -53,11 +63,7 @@ export async function Footer({
             {brand.supportEmail}
           </a>
         </p>
-        {photoCredits ? (
-          <div className="text-muted text-xs" data-photo-credits="">
-            {photoCredits}
-          </div>
-        ) : null}
+        {photoCredits}
       </Container>
     </footer>
   );
