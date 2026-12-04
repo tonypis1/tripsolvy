@@ -21,14 +21,17 @@ export async function Header({ locale }: { locale: string }) {
           {brand.wordmark.lead}
           <span className="text-accent">{brand.wordmark.accent}</span>
         </Link>
-        <nav aria-label={t("main")} className="flex items-center gap-1">
+        <nav
+          aria-label={t("main")}
+          className="flex flex-wrap items-center gap-1"
+        >
           <Link href={`/${locale}/pricing`} className={navLink}>
             {t("pricing")}
           </Link>
           <Link href={`/${locale}/faq`} className={navLink}>
             {t("faq")}
           </Link>
-          <Button href={`/${locale}#waitlist`} className="ml-1 px-4">
+          <Button href={`/${locale}#waitlist`} className="whitespace-nowrap">
             {t("cta")}
           </Button>
         </nav>

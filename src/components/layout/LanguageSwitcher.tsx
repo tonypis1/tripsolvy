@@ -2,38 +2,52 @@
 
 import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 
-// Swaps the leading locale segment and keeps the rest of the path.
-function pathForLocale(pathname: string, target: string): string {
-  const [, first = "", ...rest] = pathname.split("/");
-  const tail = (routing.locales as readonly string[]).includes(first)
-    ? rest
-    : [first, ...rest];
-  return `/${[target, ...tail].filter(Boolean).join("/")}`;
+const linkClass =
+  "text-muted hover:text-text aria-[current=page]:bg-surface-2 aria-[current=page]:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+
+function Links({ locale, query }: { locale: string; query: string }) {
+  const t = useTranslations("Language");
+  const pathname = usePathname();
+  // next-intl's Link adds the locale prefix and keeps the hash; the query
+  // string (e.g. a confirmation ?token=) is appended here.
+  const href = query ? `${pathname}?${query}` : pathname;
+
+  return routing.locales.map((target) => (
+    <Link
+      key={target}
+      href={href}
+      locale={target}
+      lang={target}
+      aria-current={target === locale ? "page" : undefined}
+      className={linkClass}
+    >
+      {t(target)}
+    </Link>
+  ));
+}
+
+// useSearchParams needs a Suspense boundary under cacheComponents. The
+// fallback (what the server renders) has the same links without the query, so
+// the server HTML is never wrong.
+function WithQuery({ locale }: { locale: string }) {
+  const query = useSearchParams().toString();
+  return <Links locale={locale} query={query} />;
 }
 
 export function LanguageSwitcher({ locale }: { locale: string }) {
   const t = useTranslations("Language");
-  const pathname = usePathname();
 
   return (
     <nav aria-label={t("label")} className="flex items-center gap-1">
       <Globe aria-hidden="true" className="text-muted size-4" />
-      {routing.locales.map((target) => (
-        <Link
-          key={target}
-          href={pathForLocale(pathname, target)}
-          hrefLang={target}
-          lang={target}
-          aria-current={target === locale ? "true" : undefined}
-          className="text-muted hover:text-text aria-[current=true]:bg-surface-2 aria-[current=true]:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          {t(target)}
-        </Link>
-      ))}
+      <Suspense fallback={<Links locale={locale} query="" />}>
+        <WithQuery locale={locale} />
+      </Suspense>
     </nav>
   );
 }
