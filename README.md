@@ -19,13 +19,24 @@ Open http://localhost:3000 (redirects to the default locale).
 
 ## Commands
 
-| Command         | What it does                                 |
-| --------------- | -------------------------------------------- |
-| `pnpm dev`      | Start the dev server                         |
-| `pnpm build`    | Production build                             |
-| `pnpm check`    | Lint, format check, typecheck and unit tests |
-| `pnpm test`     | Unit tests (Vitest)                          |
-| `pnpm test:e2e` | End-to-end tests (Playwright)                |
+| Command            | What it does                                 |
+| ------------------ | -------------------------------------------- |
+| `pnpm dev`         | Start the dev server                         |
+| `pnpm build`       | Production build                             |
+| `pnpm check`       | Lint, format check, typecheck and unit tests |
+| `pnpm test`        | Unit tests (Vitest)                          |
+| `pnpm test:e2e`    | End-to-end tests (Playwright)                |
+| `pnpm db:generate` | Generate a SQL migration from the schema     |
+| `pnpm db:migrate`  | Apply pending migrations to `DATABASE_URL`   |
+
+## Database migrations
+
+The schema lives in `src/server/db/schema.ts` (Drizzle ORM, Postgres on Neon in the EU). Migrations are SQL files in `drizzle/` and are committed.
+
+1. Change `src/server/db/schema.ts`.
+2. Run `pnpm db:generate` (offline, no database needed) and review the new file in `drizzle/`.
+3. Unit tests apply every migration to an in-memory PGlite database, so `pnpm test` checks them with no network or secrets.
+4. Applying migrations to Neon is a manual step done by the founder or controller: `DATABASE_URL=<neon url> pnpm db:migrate`. Migrations never run automatically on deploy, and destructive migrations need explicit founder approval.
 
 ## Documentation
 
