@@ -43,3 +43,7 @@ yarn-error.log*
 # local worktrees and agent scratch
 /.worktrees/
 /.superpowers/
+
+# design skill working files
+/.taste-skill/
+/shots/
