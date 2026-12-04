@@ -6,5 +6,5 @@ export const brand = {
     primary: "tripsolvy.com",
     secondary: "tripsolvy.app",
   },
-  supportEmail: "support@tripsolvy.com",
+  supportEmail: "infots@tripsolvy.com",
 } as const;

@@ -12,6 +12,10 @@ describe("brand", () => {
     expect(brand.domains.primary).toMatch(/^[a-z0-9-]+\.[a-z]+$/);
   });
 
+  it("uses the founder-approved support address", () => {
+    expect(brand.supportEmail).toBe("infots@tripsolvy.com");
+  });
+
   it("uses a support email on the primary domain", () => {
     expect(brand.supportEmail.endsWith(`@${brand.domains.primary}`)).toBe(true);
   });
