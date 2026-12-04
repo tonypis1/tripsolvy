@@ -15,5 +15,29 @@
     "dark": "Scuro",
     "light": "Chiaro",
     "system": "Sistema"
+  },
+  "Nav": {
+    "skip": "Vai al contenuto",
+    "main": "Principale",
+    "home": "Home di {brand}",
+    "pricing": "Prezzi",
+    "faq": "FAQ",
+    "cta": "Iscriviti alla lista d'attesa"
+  },
+  "Footer": {
+    "legal": "Note legali",
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "cookies": "Cookie",
+    "cookieSettings": "Impostazioni cookie",
+    "contact": "Contatti"
+  },
+  "Language": {
+    "label": "Lingua",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "Pricing": {
+    "title": "Prezzi"
   }
 }

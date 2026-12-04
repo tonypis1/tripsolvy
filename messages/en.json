@@ -15,5 +15,29 @@
     "dark": "Dark",
     "light": "Light",
     "system": "System"
+  },
+  "Nav": {
+    "skip": "Skip to content",
+    "main": "Main",
+    "home": "{brand} home",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "cta": "Join the waitlist"
+  },
+  "Footer": {
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "cookieSettings": "Cookie settings",
+    "contact": "Contact"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "Pricing": {
+    "title": "Pricing"
   }
 }

@@ -1,4 +1,5 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { RootDocument } from "@/components/RootDocument";
 import "./globals.css";
 
@@ -14,9 +15,11 @@ export default async function NotFound() {
 
   return (
     <RootDocument locale={locale}>
-      <main className="flex flex-1 items-center justify-center p-8">
-        <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      </main>
+      <SiteShell locale={locale}>
+        <div className="flex flex-1 items-center justify-center p-8">
+          <h1 className="text-2xl font-semibold">{t("title")}</h1>
+        </div>
+      </SiteShell>
     </RootDocument>
   );
 }

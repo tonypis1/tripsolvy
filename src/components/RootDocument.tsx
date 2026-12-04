@@ -17,6 +17,7 @@ export function RootDocument({
       className={`${fontVariables} h-full antialiased`}
       suppressHydrationWarning
     >
+      {/* eslint-disable-next-line @next/next/no-head-element -- inline theme script must run before paint (Next "prevent flash" pattern) */}
       <head>
         <ThemeScript />
       </head>

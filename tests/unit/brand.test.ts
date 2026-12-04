@@ -8,6 +8,11 @@ describe("brand", () => {
     expect(brand.name.length).toBeGreaterThan(0);
   });
 
+  it("splits the wordmark so that it rebuilds the name", () => {
+    expect(brand.wordmark.lead + brand.wordmark.accent).toBe(brand.name);
+    expect(brand.wordmark.accent.toLowerCase()).toBe("solvy");
+  });
+
   it("has a well-formed primary domain", () => {
     expect(brand.domains.primary).toMatch(/^[a-z0-9-]+\.[a-z]+$/);
   });

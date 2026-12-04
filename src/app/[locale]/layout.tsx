@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { RootDocument } from "@/components/RootDocument";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { SiteShell } from "@/components/layout/SiteShell";
 import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
@@ -41,12 +41,7 @@ export default async function LocaleLayout({
 
   return (
     <RootDocument locale={locale}>
-      <NextIntlClientProvider>
-        <div className="flex justify-end p-4">
-          <ThemeToggle />
-        </div>
-        {children}
-      </NextIntlClientProvider>
+      <SiteShell locale={locale}>{children}</SiteShell>
     </RootDocument>
   );
 }

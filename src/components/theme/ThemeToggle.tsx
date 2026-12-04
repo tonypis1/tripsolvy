@@ -54,7 +54,7 @@ export function ThemeToggle() {
           type="button"
           aria-pressed={choice === option}
           onClick={() => applyChoice(option)}
-          className="text-muted hover:text-text aria-pressed:bg-surface-2 aria-pressed:text-text focus-visible:outline-accent rounded-full px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="text-muted hover:text-text aria-pressed:bg-surface-2 aria-pressed:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t(option)}
         </button>
