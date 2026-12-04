@@ -9,5 +9,11 @@
   },
   "NotFound": {
     "title": "Pagina non trovata"
+  },
+  "Theme": {
+    "label": "Tema",
+    "dark": "Scuro",
+    "light": "Chiaro",
+    "system": "Sistema"
   }
 }

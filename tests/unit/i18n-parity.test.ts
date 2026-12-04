@@ -41,6 +41,10 @@ describe("message parity", () => {
       "Metadata.description",
       "Metadata.title",
       "NotFound.title",
+      "Theme.dark",
+      "Theme.label",
+      "Theme.light",
+      "Theme.system",
     ]);
   });
 

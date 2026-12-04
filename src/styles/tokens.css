@@ -1,0 +1,53 @@
+/*
+ * Notturno design tokens.
+ * Dark is the default; `data-theme` on <html> is set before paint by
+ * ThemeScript ("dark" | "light"; absent = follow the OS). The light values are
+ * declared twice (explicit choice and OS fallback); tests/unit/contrast.test.ts
+ * parses this file, checks the WCAG ratios and that both copies are identical.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1420;
+  --surface: #1a2133;
+  --surface-2: #232c42;
+  --text: #f2f4f8;
+  --muted: #b6c2d6;
+  --accent: #ff7a3d;
+  --accent-2: #3dd6c4;
+  --on-accent: #0f1420;
+  --danger: #ff5a5f;
+  --warning: #ffc24b;
+  --radius: 1.25rem;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #fbf7f1;
+  --surface: #ffffff;
+  --surface-2: #f1ebe0;
+  --text: #151a28;
+  --muted: #4a566b;
+  --accent: #b93e0b;
+  --accent-2: #0a6f63;
+  --on-accent: #ffffff;
+  --danger: #c62828;
+  --warning: #8a5a00;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #fbf7f1;
+    --surface: #ffffff;
+    --surface-2: #f1ebe0;
+    --text: #151a28;
+    --muted: #4a566b;
+    --accent: #b93e0b;
+    --accent-2: #0a6f63;
+    --on-accent: #ffffff;
+    --danger: #c62828;
+    --warning: #8a5a00;
+  }
+}

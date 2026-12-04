@@ -1,16 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Geist, Geist_Mono } from "next/font/google";
+import { RootDocument } from "@/components/RootDocument";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 // Unmatched URLs (including unknown paths inside a locale) render this root
 // 404 on the server, so the status code and the localized text are in the
@@ -23,15 +13,10 @@ export default async function NotFound() {
   const t = await getTranslations({ locale, namespace: "NotFound" });
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
-        <main className="flex flex-1 items-center justify-center p-8">
-          <h1 className="text-2xl font-semibold">{t("title")}</h1>
-        </main>
-      </body>
-    </html>
+    <RootDocument locale={locale}>
+      <main className="flex flex-1 items-center justify-center p-8">
+        <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      </main>
+    </RootDocument>
   );
 }

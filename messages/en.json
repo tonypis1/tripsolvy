@@ -9,5 +9,11 @@
   },
   "NotFound": {
     "title": "Page not found"
+  },
+  "Theme": {
+    "label": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
   }
 }

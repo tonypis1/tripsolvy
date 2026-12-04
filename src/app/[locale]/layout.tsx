@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
 import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Geist, Geist_Mono } from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { RootDocument } from "@/components/RootDocument";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export async function generateMetadata({
   params,
@@ -49,13 +40,13 @@ export default async function LocaleLayout({
   setRequestLocale(locale);
 
   return (
-    <html
-      lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="flex min-h-full flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
-      </body>
-    </html>
+    <RootDocument locale={locale}>
+      <NextIntlClientProvider>
+        <div className="flex justify-end p-4">
+          <ThemeToggle />
+        </div>
+        {children}
+      </NextIntlClientProvider>
+    </RootDocument>
   );
 }
