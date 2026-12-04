@@ -35,6 +35,7 @@
 **Costo ricorrente:** 0 €.
 
 ## Fase 1 — Sito pubblico (va online, D15)
+Design: [`2026-12-03-phase-1-public-site-design.it.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.it.md) · Piano dettagliato (in inglese): [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocchi, 15 task).
 **Obiettivo:** landing pubblica su `tripsolvy.com` con lista d'attesa a doppio opt-in funzionante, EN/IT, Lighthouse mobile ≥ 90.
 
 | # | Task |
