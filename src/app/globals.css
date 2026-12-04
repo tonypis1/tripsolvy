@@ -15,24 +15,28 @@
   --color-danger: var(--danger);
   --color-warning: var(--warning);
   --radius-round: var(--radius);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-heading), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-body-face), ui-sans-serif, system-ui, sans-serif;
+  --font-heading:
+    var(--font-heading-face), ui-sans-serif, system-ui, sans-serif;
 }
 
-html {
-  background: var(--bg);
-  color: var(--text);
-}
+/* In the base layer so Tailwind utilities (font-extrabold, bg-*, text-*) win. */
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+  }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-}
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
-  font-weight: 700;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+  }
 }

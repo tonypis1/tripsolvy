@@ -44,35 +44,39 @@ describe("dark theme (Notturno) contrast", () => {
     expect(tok(dark, "--bg")).toBe("#0F1420");
     expect(tok(dark, "--surface")).toBe("#1A2133");
     expect(tok(dark, "--surface-2")).toBe("#232C42");
+    expect(tok(dark, "--text")).toBe("#F2F4F8");
+    expect(tok(dark, "--muted")).toBe("#B6C2D6");
     expect(tok(dark, "--accent")).toBe("#FF7A3D");
     expect(tok(dark, "--accent-2")).toBe("#3DD6C4");
+    expect(tok(dark, "--danger")).toBe("#FF5A5F");
+    expect(tok(dark, "--warning")).toBe("#FFC24B");
+    expect(tok(dark, "--on-accent")).toBe("#0F1420");
   });
 
-  it("text on bg >= 4.5", () => {
-    expect(
-      contrastRatio(tok(dark, "--text"), tok(dark, "--bg")),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
+  const surfaces = ["--bg", "--surface", "--surface-2"];
+  const texts = [
+    "--text",
+    "--muted",
+    "--accent",
+    "--accent-2",
+    "--danger",
+    "--warning",
+  ];
 
-  it("muted on bg and on surface >= 4.5", () => {
-    expect(
-      contrastRatio(tok(dark, "--muted"), tok(dark, "--bg")),
-    ).toBeGreaterThanOrEqual(4.5);
-    expect(
-      contrastRatio(tok(dark, "--muted"), tok(dark, "--surface")),
-    ).toBeGreaterThanOrEqual(4.5);
-  });
+  for (const fg of texts) {
+    for (const bgName of surfaces) {
+      it(`${fg} on ${bgName} >= 4.5`, () => {
+        expect(
+          contrastRatio(tok(dark, fg), tok(dark, bgName)),
+        ).toBeGreaterThanOrEqual(4.5);
+      });
+    }
+  }
 
   it("button text on accent >= 4.5", () => {
     expect(
       contrastRatio(tok(dark, "--on-accent"), tok(dark, "--accent")),
     ).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it("accent-2 on bg >= 3", () => {
-    expect(
-      contrastRatio(tok(dark, "--accent-2"), tok(dark, "--bg")),
-    ).toBeGreaterThanOrEqual(3);
   });
 });
 
