@@ -28,7 +28,7 @@ const ESTIMATE = { en: /estimate/i, it: /stima/i } as const;
 // TODO(Task 11): update when the waitlist form exists.
 const JOIN_ANSWER = {
   en: /sign-up form opens on the home page soon/i,
-  it: /il modulo di iscrizione arriva a breve nella home page/i,
+  it: /il modulo di iscrizione sarà presto disponibile nella home page/i,
 } as const;
 
 const TITLES = {
