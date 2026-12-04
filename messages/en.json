@@ -8,6 +8,37 @@
     "description": "One answer, not a list: what to do now, and whether it's a trap."
   },
   "NotFound": {
-    "title": "Page not found"
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist."
+  },
+  "Theme": {
+    "label": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "system": "System"
+  },
+  "Nav": {
+    "skip": "Skip to content",
+    "main": "Main",
+    "home": "{brand} home",
+    "pricing": "Pricing",
+    "faq": "FAQ",
+    "cta": "Join the waitlist"
+  },
+  "Footer": {
+    "legal": "Legal",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "cookies": "Cookies",
+    "cookieSettings": "Cookie settings",
+    "contact": "Contact:"
+  },
+  "Language": {
+    "label": "Language",
+    "en": "English",
+    "it": "Italiano"
+  },
+  "Pricing": {
+    "title": "Pricing"
   }
 }

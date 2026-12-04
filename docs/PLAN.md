@@ -34,6 +34,7 @@
 **Recurring cost:** €0.
 
 ## Phase 1 — Public website (goes live, D15)
+Design: [`2026-12-03-phase-1-public-site-design.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.md) · Detailed plan: [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocks, 15 tasks).
 **Goal:** public landing on `tripsolvy.com` with a working double opt-in waitlist, EN/IT, Lighthouse mobile ≥ 90.
 
 | # | Task |

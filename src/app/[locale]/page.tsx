@@ -18,11 +18,11 @@ export default async function HomePage({
   const t = await getTranslations("Home");
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-2 p-8">
+    <div className="flex flex-1 flex-col items-center justify-center gap-2 p-8">
       <h1 className="text-2xl font-semibold">
         {t("title", { brand: brand.name })}
       </h1>
       <p>{t("tagline")}</p>
-    </main>
+    </div>
   );
 }

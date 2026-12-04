@@ -5,11 +5,15 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL("./src", import.meta.url)),
+      // The real package throws outside React server; tests run in plain node.
+      "server-only": fileURLToPath(
+        new URL("./tests/stubs/server-only.ts", import.meta.url),
+      ),
     },
   },
   test: {
     environment: "node",
-    // Lets modules that import `@/env` load under test without a .env.local.
+    // Lets the env modules load under test without a .env.local.
     env: { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" },
     include: ["tests/unit/**/*.test.ts"],
   },

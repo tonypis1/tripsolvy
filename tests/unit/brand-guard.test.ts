@@ -1,11 +1,14 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
 import { findBrandLiterals } from "./brand-guard";
 
-const srcDir = join(process.cwd(), "src");
+// Derive the repo root from this file, not from the process working directory.
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const srcDir = join(root, "src");
 
 function collectSourceFiles(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -26,7 +29,7 @@ describe("brand guard", () => {
 
   it("finds no brand literals in src/ outside src/config/brand.ts", () => {
     const files = collectSourceFiles(srcDir).map((full) => ({
-      path: relative(process.cwd(), full).split("\\").join("/"),
+      path: relative(root, full).split("\\").join("/"),
       content: readFileSync(full, "utf8"),
     }));
     expect(files.length).toBeGreaterThan(0);
