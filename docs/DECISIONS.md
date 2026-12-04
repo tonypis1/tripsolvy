@@ -81,3 +81,4 @@ Round 1 confirmed by founder on 2026-12-02.
 | D30 | Postal address on legal pages | **Not for now**: founder's full name + `infots@tripsolvy.com`; the lawyer decides if an address is required | Data minimisation. |
 
 - **D31 (2026-12-04):** Founder approved the Phase 1 design (`docs/superpowers/specs/2026-12-03-phase-1-public-site-design.md`, Italian `.it.md`). Next: Phase 1 detailed plan.
+- **D32 (2026-12-04):** Founder approved the Phase 1 detailed plan (`docs/superpowers/plans/2026-12-04-phase-1-public-site.md`). Execution: **subagent-driven**. Design + plan ship with the Block A PR.
