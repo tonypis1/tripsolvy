@@ -74,9 +74,12 @@
       padding-block: 7.5rem 4rem;
     }
 
+    /* No fixed height: content taller than the screen grows the hero.
+       Constraint: the 61px offsets assume Header.tsx stays one row (44px
+       controls + 2 x 8px padding + 1px border) from 640px up; if the header
+       height changes, update every 61px in this block. */
     .landing-hero {
-      height: 100svh;
-      min-height: 740px;
+      min-height: max(100svh, 740px);
       padding-top: calc(61px + 3.5rem);
     }
   }
