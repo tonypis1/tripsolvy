@@ -1,7 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { waitlist, waitlistSuppressions } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
-import { createTestDb } from "../helpers/test-db";
+import {
+  closeTestDb,
+  createTestDb,
+  PGLITE_START_TIMEOUT_MS,
+} from "../helpers/test-db";
 
 const row = (email: string) => ({
   email,
@@ -29,6 +33,10 @@ describe("database schema", () => {
 
   beforeEach(async () => {
     db = await createTestDb();
+  }, PGLITE_START_TIMEOUT_MS);
+
+  afterEach(async () => {
+    await closeTestDb(db);
   });
 
   it("applies defaults when a waitlist row is inserted", async () => {
