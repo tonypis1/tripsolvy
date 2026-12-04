@@ -284,5 +284,19 @@
         "a": "Ogni email della lista d'attesa ha un link per uscire, che cancella i tuoi dati. Puoi anche scrivere a {email}."
       }
     }
+  },
+  "Email": {
+    "confirm": {
+      "subject": "Conferma il tuo posto nella lista di {brand}",
+      "preheader": "Conferma la tua email così possiamo invitarti alla beta.",
+      "title": "Ci sei quasi. Manca un clic.",
+      "intro": "Hai chiesto di entrare nella lista d'attesa di {brand}. Tocca il pulsante e il tuo posto è salvo.",
+      "button": "Conferma",
+      "expiry": "Il pulsante funziona per 48 ore. Dopo, puoi semplicemente iscriverti di nuovo.",
+      "fallback": "Il pulsante non funziona? Copia questo link nel browser:",
+      "why": "Ricevi questa email perché qualcuno ha inserito questo indirizzo nella lista d'attesa di {brand}. Se non eri tu, ignorala: senza il tuo clic non succede niente.",
+      "promise": "Ti scriveremo solo per gli inviti alla beta e le novità sul lancio. Niente spam, e il tuo indirizzo non lo condividiamo.",
+      "unsubscribe": "Esci dalla lista e cancella i miei dati"
+    }
   }
 }

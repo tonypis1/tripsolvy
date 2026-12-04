@@ -284,5 +284,19 @@
         "a": "Every waitlist email has a link to leave the list, which deletes your details. You can also write to {email}."
       }
     }
+  },
+  "Email": {
+    "confirm": {
+      "subject": "Confirm your spot on the {brand} list",
+      "preheader": "Confirm your email so we can invite you to the beta.",
+      "title": "Almost in. One click left.",
+      "intro": "You asked to join the {brand} waitlist. Tap the button and your spot is saved.",
+      "button": "Confirm",
+      "expiry": "The button works for 48 hours. After that you can simply sign up again.",
+      "fallback": "Button not working? Copy this link into your browser:",
+      "why": "You got this email because someone entered this address on the {brand} waitlist. If it wasn't you, ignore it: nothing happens without your click.",
+      "promise": "We will only write to you about beta invitations and launch news. No spam, no sharing your address.",
+      "unsubscribe": "Leave the list and delete my details"
+    }
   }
 }

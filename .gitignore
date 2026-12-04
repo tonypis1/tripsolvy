@@ -47,3 +47,6 @@ yarn-error.log*
 # design skill working files
 /.taste-skill/
 /shots/
+
+# local email log transport (contains confirmation URLs)
+/.tmp/

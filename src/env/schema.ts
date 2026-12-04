@@ -39,6 +39,15 @@ const serverSchema = z
     WAITLIST_EMAIL_ALLOWLIST: z.string().min(1).optional(),
     EMAIL_TRANSPORT: z.enum(["resend", "log"]).optional(),
   })
+  .superRefine((value, ctx) => {
+    if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["RESEND_API_KEY"],
+        message: "Required when EMAIL_TRANSPORT is resend",
+      });
+    }
+  })
   .transform((value) => ({
     ...value,
     // Default: "resend" only in production with a key configured, otherwise "log".
