@@ -11,6 +11,8 @@ const navLink =
 export async function Header({ locale }: { locale: string }) {
   const t = await getTranslations({ locale, namespace: "Nav" });
 
+  // `nav` has no styles: it is a hook for the design-taste-frontend checker,
+  // which looks for the site header by that class.
   return (
     <header className="nav border-surface-2 relative z-10 border-b">
       <SkipLink locale={locale} />

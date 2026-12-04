@@ -40,6 +40,8 @@ export async function Hero({ locale }: { locale: string }) {
       className="landing-hero bg-bg flex flex-col pb-10 lg:pb-16"
     >
       <Container className="flex flex-1 flex-col">
+        {/* `hero-text` has no styles: it is a hook for the
+            design-taste-frontend checker, which finds the hero copy by it. */}
         <div className="hero-text grid flex-1 gap-8 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-8">
           <div className="flex flex-col lg:col-span-5">
             <p
