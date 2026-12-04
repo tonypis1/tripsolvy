@@ -35,7 +35,40 @@
     "it": "Italiano"
   },
   "Pricing": {
-    "title": "Pricing"
+    "metaTitle": "Prices — {brand}",
+    "metaDescription": "Trip Pass, Check Pack and Annual prices in euros, VAT included. Payments open with the beta.",
+    "eyebrow": "Pricing",
+    "title": "Travel app prices for your next city break",
+    "lead": "Pay for one trip, a pack of Check scans or a whole year. All prices are in euros with VAT included.",
+    "cta": "Join the waitlist",
+    "perYear": "a year",
+    "fairUse": "Trip Pass and Annual follow a fair-use limit.",
+    "tripPassName": "Trip Pass",
+    "tripPassSummary": "One city, {hours} hours",
+    "tripPass1": "Now and Check without limits for {hours} hours",
+    "tripPass2": "In the city where you first use it",
+    "tripPass3": "The {hours} hours start at first use, not at purchase",
+    "checkPackName": "Check Pack",
+    "checkPackSummary": "Only Check, when you need it",
+    "checkPack1": "{scans} Check scans",
+    "checkPack2": "No expiry",
+    "checkPack3": "Every verdict is an estimate, with how sure we are",
+    "annualName": "Annual",
+    "annualSummary": "For people who travel often",
+    "annual1": "Every trip for a year",
+    "annual2": "Now and Check in all launch cities",
+    "annual3": "Local and Escape included as they arrive",
+    "freeTitle": "Try the app free before you pay",
+    "freeLead": "Free to try: {now} Now and {check} Check, the first without an account.",
+    "free1": "Your first answer needs no account.",
+    "free2": "Then you sign up to use the other free credits.",
+    "betaTitle": "Payments open with the beta",
+    "betaBody": "There is no checkout yet. Join the waitlist and we write when the beta and payments open.",
+    "groupName": "Group Pass",
+    "groupDetail": "Up to {people} people on one trip, paid by the organiser.",
+    "groupBadge": "Arrives with Vote",
+    "groupLink": "See how Vote works",
+    "photoAlt": "Sant'Angelo bridge and St Peter's in Rome at dusk"
   },
   "Landing": {
     "hero": {
@@ -197,6 +230,58 @@
       "amsterdam": "Canal houses on the Damrak in Amsterdam at blue hour",
       "barcelona": "Plaça Reial in Barcelona at night",
       "changes": "Resized from the originals on Wikimedia Commons."
+    }
+  },
+  "Faq": {
+    "metaTitle": "FAQ — {brand}",
+    "metaDescription": "Short answers on cities, places, Check, privacy, prices and the beta.",
+    "eyebrow": "FAQ",
+    "title": "Questions about the city-break app",
+    "lead": "{count} short answers: the 5 launch cities, how we pick places, Check, privacy, prices from {from} and the beta.",
+    "photoAlt": "Sant'Angelo bridge and St Peter's in Rome at dusk",
+    "contact": "Still have a question? Write to <email>{address}</email>.",
+    "cta": "Join the waitlist",
+    "items": {
+      "what": {
+        "q": "What is {brand}?",
+        "a": "A travel app for short city breaks of 1–3 nights. You ask what to do now, and you get one clear answer plus one plan B, not a list."
+      },
+      "cities": {
+        "q": "Which cities does it cover?",
+        "a": "Rome, Paris, Barcelona, Lisbon and Amsterdam at launch, for trips of 1–3 nights."
+      },
+      "places": {
+        "q": "How do you choose the places?",
+        "a": "Only among real places with verified opening hours, near enough to walk. We never invent a place, and if we are not sure, we say so."
+      },
+      "check": {
+        "q": "Is Check reliable?",
+        "a": "A Check verdict is an estimate, not a certainty. It compares the prices in your photo with local price data and shows how sure it is."
+      },
+      "privacy": {
+        "q": "What happens to my location and photos?",
+        "a": "Location is used only with your consent. Photos are deleted after the analysis, and we keep only the data the app needs."
+      },
+      "partners": {
+        "q": "Do places pay to be picked?",
+        "a": "No. Affiliations never influence which place you get. The pick comes from your time, your budget and what is really open near you."
+      },
+      "prices": {
+        "q": "How much does it cost?",
+        "a": "{tripPass} for a {hours}-hour Trip Pass in one city, {checkPack} for {scans} Check scans, or {annual} a year. Free to try: {now} Now and {check} Check."
+      },
+      "beta": {
+        "q": "When does the beta start?",
+        "a": "We do not have a date yet. Join the waitlist and we write as soon as the beta opens in your city."
+      },
+      "join": {
+        "q": "How do I join?",
+        "a": "Sign up for the waitlist on the home page, then confirm your email with one click."
+      },
+      "delete": {
+        "q": "How do I delete my data?",
+        "a": "Every waitlist email has a link to leave the list, which deletes your details. You can also write to {email}."
+      }
     }
   }
 }
