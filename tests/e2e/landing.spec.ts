@@ -68,6 +68,31 @@ test("example place card carries a visually hidden example label", async ({
   await expect(label).toHaveCount(1);
 });
 
+// D33: every mock with invented places also shows a visible "Example" tag.
+for (const [locale, messages] of [
+  ["en", en],
+  ["it", it_],
+] as const) {
+  test(`/${locale} mocks show a visible example tag`, async ({ page }) => {
+    await page.goto(`/${locale}`);
+    for (const scope of [
+      "section[data-enter] [data-now-card]",
+      "#now [data-now-carousel]",
+      "#check",
+      "#vote",
+    ]) {
+      const container = page.locator(scope);
+      await container.scrollIntoViewIfNeeded();
+      const tag = container
+        .locator("[data-example-tag]")
+        .filter({ visible: true })
+        .first();
+      await expect(tag, scope).toBeVisible();
+      await expect(tag, scope).toHaveText(messages.Landing.mock.exampleTag);
+    }
+  });
+}
+
 test("Now carousel cycles on its own", async ({ page }) => {
   await page.goto("/en");
   await page.mouse.move(0, 0);
@@ -80,8 +105,45 @@ test("Now carousel cycles on its own", async ({ page }) => {
 test("hovering the Now carousel pauses it", async ({ page }) => {
   await page.goto("/en");
   const carousel = page.locator("[data-now-carousel]");
+  // The pause button renders only after hydration: wait for it so the hover
+  // reaches the client handlers.
+  await expect(
+    carousel.getByRole("button", { name: en.Landing.now.pause }),
+  ).toBeVisible();
   await carousel.scrollIntoViewIfNeeded();
   await carousel.hover();
+  const start = await carouselIndex(page);
+  await page.waitForTimeout(5_000);
+  expect(await carouselIndex(page)).toBe(start);
+});
+
+test("keyboard focus on a dot pauses the Now carousel", async ({ page }) => {
+  await page.goto("/en");
+  const carousel = page.locator("[data-now-carousel]");
+  await expect(
+    carousel.getByRole("button", { name: en.Landing.now.pause }),
+  ).toBeVisible();
+  await page.mouse.move(0, 0);
+  await carousel.getByRole("button", { name: "Card 1 of 3" }).focus();
+  const start = await carouselIndex(page);
+  await page.waitForTimeout(5_000);
+  expect(await carouselIndex(page)).toBe(start);
+});
+
+test("the pause button stops the Now carousel", async ({ page }) => {
+  await page.goto("/en");
+  const carousel = page.locator("[data-now-carousel]");
+  const pause = carousel.getByRole("button", { name: en.Landing.now.pause });
+  await expect(pause).toBeVisible();
+  await pause.click();
+  await expect(
+    carousel.getByRole("button", { name: en.Landing.now.play }),
+  ).toBeVisible();
+  // Move pointer and focus away so only the stopped state holds the carousel.
+  await page.mouse.move(0, 0);
+  await page.locator("body").evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur();
+  });
   const start = await carouselIndex(page);
   await page.waitForTimeout(5_000);
   expect(await carouselIndex(page)).toBe(start);
@@ -131,10 +193,19 @@ test("no element is rotated or skewed", async ({ page }) => {
       .filter((el) => {
         const cs = getComputedStyle(el);
         if (cs.rotate && cs.rotate !== "none") return true;
-        const m = cs.transform.match(/^matrix\(([^)]+)\)$/);
-        if (!m?.[1]) return false;
-        const [, b, c] = m[1].split(",").map(Number);
-        return Math.abs(b ?? 0) > 1e-6 || Math.abs(c ?? 0) > 1e-6;
+        // 2D matrix(a, b, c, d, e, f): b and c are the rotate/skew terms.
+        // matrix3d(16 values, column-major): indices 1, 2, 4, 6, 8, 9 are
+        // off-diagonal terms of the 3x3 part and are zero without rotation
+        // or skew.
+        const m2 = cs.transform.match(/^matrix\(([^)]+)\)$/);
+        const m3 = cs.transform.match(/^matrix3d\(([^)]+)\)$/);
+        const off = (values: number[], idx: number[]) =>
+          idx.some((i) => Math.abs(values[i] ?? 0) > 1e-6);
+        if (m2?.[1]) return off(m2[1].split(",").map(Number), [1, 2]);
+        if (m3?.[1]) {
+          return off(m3[1].split(",").map(Number), [1, 2, 4, 6, 8, 9]);
+        }
+        return false;
       })
       .map((el) => el.outerHTML.slice(0, 80)),
   );
@@ -146,4 +217,33 @@ test("photo credits sit in the footer", async ({ page }) => {
   await expect(page.locator("footer [data-photo-credits]")).toContainText(
     en.Landing.photos.via,
   );
+  await expect(
+    page.locator(
+      `footer [data-photo-credits] ul[aria-label="${en.Landing.photos.list}"]`,
+    ),
+  ).toHaveCount(1);
 });
+
+test("pages without city credits render no empty credits wrapper", async ({
+  page,
+}) => {
+  await page.goto("/en/pricing");
+  await expect(page.locator("[data-photo-credits]")).toHaveCount(0);
+});
+
+for (const [locale, city, messages] of [
+  ["en", "Rome", en],
+  ["it", "Roma", it_],
+] as const) {
+  test(`/${locale} hero mock is set in Rome, like the photo`, async ({
+    page,
+  }) => {
+    await page.goto(`/${locale}`);
+    const hero = page.locator("section[data-enter]");
+    await expect(hero).toContainText(`${city} · 18:40`);
+    // The hero card shows the Roman example place, not the Lisbon one.
+    await expect(hero.locator("[data-now-card]")).toContainText(
+      messages.Landing.mock.card2Name,
+    );
+  });
+}
