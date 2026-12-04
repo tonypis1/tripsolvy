@@ -13,6 +13,7 @@ import { FREE_TIER, PRICES } from "@/config/pricing";
 import { routing } from "@/i18n/routing";
 import { formatPrice } from "@/lib/format-price";
 import { buildMetadata } from "@/lib/seo";
+import { serverEnv } from "@/env/server";
 import { getSiteUrl } from "@/lib/site-url";
 
 const ITEM_IDS = [
@@ -44,6 +45,7 @@ export async function generateMetadata({
     title: t("metaTitle", { brand: brand.name }),
     description: t("metaDescription"),
     siteUrl: getSiteUrl(),
+    vercelEnv: serverEnv.VERCEL_ENV,
   });
 }
 

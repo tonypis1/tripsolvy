@@ -34,11 +34,18 @@ export function buildMetadata(args: {
   title: string;
   description: string;
   siteUrl: string;
+  vercelEnv?: string;
 }): Metadata {
-  const { locale, path, title, description } = args;
+  const { locale, path, title, description, vercelEnv } = args;
   const siteUrl = trimTrailingSlash(args.siteUrl);
   const url = localizedUrl(siteUrl, locale, path);
-  const image = `${siteUrl}/${locale}/opengraph-image`;
+  // Same size as src/app/[locale]/opengraph-image.tsx.
+  const image = {
+    url: `${siteUrl}/${locale}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    alt: title,
+  };
 
   return {
     metadataBase: new URL(siteUrl),
@@ -63,8 +70,11 @@ export function buildMetadata(args: {
       description,
       images: [image],
     },
-    // Read by the design skill's checker: the product is an app.
-    other: { "page-type": "software", "site-kind": "software" },
+    // Read by the design skill's checker (the product is an app); emitted
+    // only outside production so live pages carry no tooling markers.
+    ...(vercelEnv === "production"
+      ? {}
+      : { other: { "page-type": "software", "site-kind": "software" } }),
   };
 }
 

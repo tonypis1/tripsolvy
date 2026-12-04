@@ -43,22 +43,52 @@ describe("buildMetadata", () => {
     expect(home.alternates?.canonical).toBe("https://tripsolvy.com/en");
   });
 
-  it("sets Open Graph and Twitter with the locale OG image", () => {
+  it("sets Open Graph and Twitter with the sized locale OG image", () => {
+    const image = {
+      url: "https://tripsolvy.com/it/opengraph-image",
+      width: 1200,
+      height: 630,
+      alt: "Prezzi",
+    };
     expect(meta.openGraph).toMatchObject({
       type: "website",
       url: "https://tripsolvy.com/it/pricing",
       locale: "it_IT",
-      images: ["https://tripsolvy.com/it/opengraph-image"],
+      images: [image],
     });
     expect(meta.twitter).toMatchObject({
       card: "summary_large_image",
-      images: ["https://tripsolvy.com/it/opengraph-image"],
+      images: [image],
     });
   });
 
-  it("sets metadataBase and keeps the design-skill markers", () => {
+  it("sets metadataBase", () => {
     expect(String(meta.metadataBase)).toBe("https://tripsolvy.com/");
-    expect(meta.other).toMatchObject({ "page-type": "software" });
+  });
+
+  it("emits the design-skill markers outside production only", () => {
+    expect(meta.other).toMatchObject({
+      "page-type": "software",
+      "site-kind": "software",
+    });
+    const prod = buildMetadata({
+      locale: "en",
+      path: "",
+      title: "t",
+      description: "d",
+      siteUrl,
+      vercelEnv: "production",
+    });
+    expect(prod.other).toBeUndefined();
+    const preview = buildMetadata({
+      locale: "en",
+      path: "",
+      title: "t",
+      description: "d",
+      siteUrl,
+      vercelEnv: "preview",
+    });
+    expect(preview.other).toMatchObject({ "page-type": "software" });
   });
 });
 

@@ -35,6 +35,12 @@ for (const locale of ["en", "it"]) {
     await page.goto(`/${locale}`);
     const og = page.locator('meta[property="og:image"]');
     await expect(og).toHaveCount(1);
+    await expect(
+      page.locator('meta[property="og:image:width"]'),
+    ).toHaveAttribute("content", "1200");
+    await expect(
+      page.locator('meta[property="og:image:height"]'),
+    ).toHaveAttribute("content", "630");
     const content = await og.getAttribute("content");
     expect(content).toContain(`/${locale}/opengraph-image`);
     const url = new URL(content ?? "");

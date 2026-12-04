@@ -8,6 +8,11 @@ export const alt = brand.name;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+// Prerender one image per locale at build time.
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
 // Notturno tokens (src/styles/tokens.css); `next/og` cannot read CSS variables.
 const BG = "#0F1420";
 const TEXT = "#F2F4F8";

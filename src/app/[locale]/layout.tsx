@@ -20,6 +20,9 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "Metadata" });
   return {
+    // Resolves relative metadata URLs (e.g. the file-based OG image) on
+    // pages that do not set their own.
+    metadataBase: new URL(getSiteUrl()),
     title: t("title", { brand: brand.name }),
     description: t("description"),
   };

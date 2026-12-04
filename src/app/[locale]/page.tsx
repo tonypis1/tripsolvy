@@ -14,6 +14,7 @@ import { WaitlistSection } from "@/components/landing/WaitlistSection";
 import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
 import { buildMetadata } from "@/lib/seo";
+import { serverEnv } from "@/env/server";
 import { getSiteUrl } from "@/lib/site-url";
 
 export async function generateMetadata({
@@ -30,6 +31,7 @@ export async function generateMetadata({
     title: t("title", { brand: brand.name }),
     description: t("description"),
     siteUrl: getSiteUrl(),
+    vercelEnv: serverEnv.VERCEL_ENV,
   });
 }
 
