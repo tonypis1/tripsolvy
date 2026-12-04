@@ -42,10 +42,10 @@
     "lead": "Paghi un viaggio, un pacchetto di scansioni Check o un anno intero. Tutti i prezzi sono in euro, IVA inclusa.",
     "cta": "Iscriviti alla lista d'attesa",
     "perYear": "all'anno",
-    "fairUse": "Trip Pass e Annuale seguono un limite di uso corretto.",
+    "fairUse": "Trip Pass e Annuale seguono un limite di uso ragionevole.",
     "tripPassName": "Trip Pass",
     "tripPassSummary": "Una città, {hours} ore",
-    "tripPass1": "Now e Check senza limiti per {hours} ore",
+    "tripPass1": "Now e Check illimitati (uso ragionevole) per {hours} ore",
     "tripPass2": "Nella città in cui lo usi la prima volta",
     "tripPass3": "Le {hours} ore partono dal primo uso, non dall'acquisto",
     "checkPackName": "Check Pack",
@@ -105,7 +105,7 @@
     "mock": {
       "example": "Esempio con un posto inventato, non un consiglio reale.",
       "exampleTag": "Esempio",
-      "homeCity": "Lisbona · 18:40 · 14°",
+      "homeCity": "Roma · 18:40 · 14°",
       "homeNow": "Now",
       "homeNowHint": "E adesso?",
       "homeCheck": "Check",
@@ -171,7 +171,7 @@
     },
     "coming": {
       "title": "Altre tre funzioni dell'app in arrivo",
-      "lead": "Arrivano dopo la beta, nell'ordine in cui li chiedono i viaggiatori.",
+      "lead": "Arrivano dopo la beta, nell'ordine in cui le chiedono i viaggiatori.",
       "planTitle": "Plan costruisce 48 ore vere",
       "planBody": "Un piano che controlla chiusure e biglietti a orario, e cambia se piove o sei in ritardo.",
       "escapeTitle": "Escape propone un weekend in città",
@@ -257,7 +257,7 @@
       },
       "check": {
         "q": "Check è affidabile?",
-        "a": "Un verdetto di Check è una stima, non una certezza. Confronta i prezzi nella tua foto con i prezzi locali e ti mostra quanto è sicuro."
+        "a": "Un verdetto di Check è una stima, non una certezza. Confronta quello che vedi con i prezzi tipici della zona e ti dice quanto è sicuro."
       },
       "privacy": {
         "q": "Che fine fanno la mia posizione e le mie foto?",
@@ -273,11 +273,11 @@
       },
       "beta": {
         "q": "Quando parte la beta?",
-        "a": "Non abbiamo ancora una data. Iscriviti alla lista d'attesa e ti scriviamo appena la beta apre nella tua città."
+        "a": "Non abbiamo ancora una data. Iscriviti alla lista d'attesa e ti scriviamo quando apre la beta."
       },
       "join": {
         "q": "Come mi iscrivo?",
-        "a": "Iscriviti alla lista d'attesa dalla home page, poi conferma la tua email con un clic."
+        "a": "Il modulo di iscrizione arriva a breve nella home page; confermerai la tua email con un clic."
       },
       "delete": {
         "q": "Come cancello i miei dati?",

@@ -45,7 +45,7 @@
     "fairUse": "Trip Pass and Annual follow a fair-use limit.",
     "tripPassName": "Trip Pass",
     "tripPassSummary": "One city, {hours} hours",
-    "tripPass1": "Now and Check without limits for {hours} hours",
+    "tripPass1": "Now and Check unlimited (fair use) for {hours} hours",
     "tripPass2": "In the city where you first use it",
     "tripPass3": "The {hours} hours start at first use, not at purchase",
     "checkPackName": "Check Pack",
@@ -105,7 +105,7 @@
     "mock": {
       "example": "Example with an invented place, not a real recommendation.",
       "exampleTag": "Example",
-      "homeCity": "Lisbon · 18:40 · 14°",
+      "homeCity": "Rome · 18:40 · 14°",
       "homeNow": "Now",
       "homeNowHint": "What now?",
       "homeCheck": "Check",
@@ -257,7 +257,7 @@
       },
       "check": {
         "q": "Is Check reliable?",
-        "a": "A Check verdict is an estimate, not a certainty. It compares the prices in your photo with local price data and shows how sure it is."
+        "a": "A Check verdict is an estimate, not a certainty. It compares what you see with typical local prices and tells you how sure it is."
       },
       "privacy": {
         "q": "What happens to my location and photos?",
@@ -273,11 +273,11 @@
       },
       "beta": {
         "q": "When does the beta start?",
-        "a": "We do not have a date yet. Join the waitlist and we write as soon as the beta opens in your city."
+        "a": "We do not have a date yet. Join the waitlist and we write when the beta opens."
       },
       "join": {
         "q": "How do I join?",
-        "a": "Sign up for the waitlist on the home page, then confirm your email with one click."
+        "a": "The sign-up form opens on the home page soon; you will confirm your email with one click."
       },
       "delete": {
         "q": "How do I delete my data?",

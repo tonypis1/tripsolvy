@@ -70,6 +70,9 @@ export default async function FaqPage({
     now: FREE_TIER.now,
     check: FREE_TIER.check,
   };
+  // TODO(Task 11): restore the "join" answer to "sign up on the home page,
+  // then confirm your email" once the waitlist form exists; until then
+  // Faq.items.join.a says the form opens soon.
   const items = ITEM_IDS.map((id) => ({
     id,
     question: t(`items.${id}.q`, values),

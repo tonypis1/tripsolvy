@@ -115,13 +115,15 @@ export async function Hero({ locale }: { locale: string }) {
               </ul>
               <NowCard
                 size="sm"
+                // The Roman example card (aperitivo at 18:40), matching the
+                // Rome photo and the "Rome · 18:40" status line.
                 content={{
-                  name: t("mock.card1Name"),
-                  why: t("mock.card1Why"),
+                  name: t("mock.card2Name"),
+                  why: t("mock.card2Why"),
                   walk: t("mock.walk", { minutes: 6 }),
                   openUntil: t("mock.openUntil", { time: "23:00" }),
-                  price: t("mock.card1Price"),
-                  planB: t("mock.card1PlanB"),
+                  price: t("mock.card2Price"),
+                  planB: t("mock.card2PlanB"),
                 }}
                 labels={{
                   example: t("mock.example"),
