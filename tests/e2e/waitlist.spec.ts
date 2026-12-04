@@ -56,6 +56,12 @@ async function useOwnIp(page: Page) {
   await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() });
 }
 
+// Interactions that rely on React (focus, disabled-while-pending) must wait for
+// hydration: the language switcher's links carry data-ready once hydrated.
+async function waitForHydration(page: Page) {
+  await expect(page.locator("a[data-ready]").first()).toBeAttached();
+}
+
 const COPY = {
   it: {
     email: "La tua email",
@@ -113,6 +119,7 @@ test.describe("waitlist", () => {
     const copy = COPY.it;
 
     await page.goto("/it#waitlist");
+    await waitForHydration(page);
     const form = await fillForm(page, "it", address);
     await form.getByRole("button", { name: copy.submit }).click();
     await expect(page.locator("#waitlist").getByRole("status")).toContainText(
@@ -146,6 +153,7 @@ test.describe("waitlist", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       copy.unsubscribePrompt,
     );
+    await waitForHydration(page);
     await page.getByRole("button", { name: copy.unsubscribeButton }).click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
       copy.unsubscribed,
@@ -171,6 +179,7 @@ test.describe("waitlist", () => {
       const response = await page.goto(url);
       expect(response?.status(), url).toBe(200);
       if (url.includes("unsubscribe") && url.includes("AAAA")) {
+        await waitForHydration(page);
         await page
           .getByRole("button", { name: COPY.en.unsubscribeButton })
           .click();
@@ -186,6 +195,7 @@ test.describe("waitlist", () => {
   }, testInfo) => {
     await useOwnIp(page);
     await page.goto("/it#waitlist");
+    await waitForHydration(page);
     const form = await fillForm(page, "it", uniqueAddress(testInfo), {
       consent: false,
     });
@@ -208,6 +218,7 @@ test.describe("waitlist", () => {
     await useOwnIp(page);
     const address = uniqueAddress(testInfo);
     await page.goto("/en#waitlist");
+    await waitForHydration(page);
     const form = await fillForm(page, "en", address);
     await form.getByRole("button", { name: COPY.en.submit }).dblclick();
     await expect(page.locator("#waitlist").getByRole("status")).toContainText(
