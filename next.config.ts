@@ -10,6 +10,11 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Local-only data (.tmp/emails.jsonl, .tmp/pglite) is reachable through
+  // process.cwd() paths, so file tracing would copy it into every server function.
+  outputFileTracingExcludes: {
+    "**": [".tmp/**"],
+  },
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,
