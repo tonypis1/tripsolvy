@@ -25,6 +25,22 @@ const PRICING_NOTES = {
 
 const ESTIMATE = { en: /estimate/i, it: /stima/i } as const;
 
+// TODO(Task 11): update when the waitlist form exists.
+const JOIN_ANSWER = {
+  en: /sign-up form opens on the home page soon/i,
+  it: /il modulo di iscrizione arriva a breve nella home page/i,
+} as const;
+
+const TITLES = {
+  en: { pricing: /^Prices — /, faq: /^FAQ — / },
+  it: { pricing: /^Prezzi — /, faq: /^FAQ — / },
+} as const;
+
+const PLAN_NAMES = {
+  en: ["Trip Pass", "Check Pack", "Annual"],
+  it: ["Trip Pass", "Check Pack", "Annuale"],
+} as const;
+
 for (const locale of ["en", "it"] as const) {
   test.describe(`/${locale}`, () => {
     test("pricing page lists every price from the price config", async ({
@@ -32,10 +48,30 @@ for (const locale of ["en", "it"] as const) {
     }) => {
       const response = await page.goto(`/${locale}/pricing`);
       expect(response?.status()).toBe(200);
+      await expect(page).toHaveTitle(TITLES[locale].pricing);
       await expect(page.locator("h1")).toHaveCount(1);
       const text = normalize(await page.locator("main").innerText());
       for (const price of PRICE_TEXT[locale]) {
         expect(text).toContain(price);
+      }
+    });
+
+    test("pricing page headings are sequential and name each plan", async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/pricing`);
+      const levels = await page
+        .locator("main :is(h1, h2, h3, h4, h5, h6)")
+        .evaluateAll((els) => els.map((el) => Number(el.tagName.slice(1))));
+      expect(levels[0]).toBe(1);
+      for (let i = 1; i < levels.length; i++) {
+        const prev = levels[i - 1] ?? 1;
+        expect(levels[i] ?? 0, `heading ${i}`).toBeLessThanOrEqual(prev + 1);
+      }
+      for (const name of PLAN_NAMES[locale]) {
+        await expect(
+          page.getByRole("heading", { name, exact: true }),
+        ).toHaveCount(1);
       }
     });
 
@@ -66,6 +102,7 @@ for (const locale of ["en", "it"] as const) {
     }) => {
       const response = await page.goto(`/${locale}/faq`);
       expect(response?.status()).toBe(200);
+      await expect(page).toHaveTitle(TITLES[locale].faq);
       await expect(page.locator("h1")).toHaveCount(1);
       const items = page.locator("main details");
       const count = await items.count();
@@ -90,8 +127,17 @@ for (const locale of ["en", "it"] as const) {
       page,
     }) => {
       await page.goto(`/${locale}/faq`);
-      const check = page.locator("main details", { hasText: "Check" }).first();
+      const check = page.locator("#faq-check");
       await expect(check).toContainText(ESTIMATE[locale]);
+    });
+
+    test("FAQ answer about joining does not promise a form that is not there yet", async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/faq`);
+      await expect(page.locator("#faq-join")).toContainText(
+        JOIN_ANSWER[locale],
+      );
     });
 
     test("landing FAQ teaser links to the FAQ page", async ({ page }) => {

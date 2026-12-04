@@ -18,6 +18,7 @@ import { FREE_TIER, PRICES } from "@/config/pricing";
 import { routing } from "@/i18n/routing";
 import { formatPrice } from "@/lib/format-price";
 import { buildMetadata } from "@/lib/seo";
+import { serverEnv } from "@/env/server";
 import { getSiteUrl } from "@/lib/site-url";
 
 const order = (i: number) => ({ "--i": i }) as CSSProperties;
@@ -36,6 +37,7 @@ export async function generateMetadata({
     title: t("metaTitle", { brand: brand.name }),
     description: t("metaDescription"),
     siteUrl: getSiteUrl(),
+    vercelEnv: serverEnv.VERCEL_ENV,
   });
 }
 
@@ -132,9 +134,11 @@ export default async function PricingPage({
                   className="flex"
                 >
                   <Card className="flex flex-1 flex-col lg:p-8">
-                    <p className="font-heading text-2xl font-extrabold">
+                    {/* Plan names are h2 under the page h1, so the outline
+                        stays sequential (h1 → h2 → h3). */}
+                    <h2 className="font-heading text-2xl font-extrabold">
                       {plan.name}
-                    </p>
+                    </h2>
                     <p className="text-muted mt-1 text-sm">{plan.summary}</p>
                     <p className="mt-6 flex items-baseline gap-2">
                       <span className="font-heading text-[44px] leading-none font-extrabold tracking-tight">
