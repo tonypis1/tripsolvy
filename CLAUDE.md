@@ -44,7 +44,7 @@ Next.js 16.4.6 (App Router, `cacheComponents` on, Turbopack), React 19.3.1, Tail
 
 - **Brand:** the literal brand name lives only in `src/config/brand.ts`. UI text uses the `{brand}` placeholder. `tests/unit/brand-guard.test.ts` fails if it appears elsewhere in `src/**/*.ts(x)`.
 - **Text:** only in `messages/en.json` and `messages/it.json`; a parity test enforces identical keys.
-- **Env:** read only through `src/env.ts` (validated with Zod at build, imported by `next.config.ts`). It is server-only: never import it from client components (it throws in the browser). Local dev needs `.env.local` copied from `.env.example`; tests get `NEXT_PUBLIC_SITE_URL` from the vitest/playwright config.
+- **Env:** read only through `src/env/server.ts` (`serverEnv`, starts with `import "server-only"`, never import it from client components) and `src/env/public.ts` (`publicEnv`, client-safe, `NEXT_PUBLIC_*` only). `src/env/schema.ts` holds the pure Zod parsing and `EnvError`; `next.config.ts` uses it to validate at build. A secret becomes production-required (the `PRODUCTION_REQUIRED` list in `schema.ts`, enforced when `VERCEL_ENV=production`) only when the feature that uses it ships. Local dev needs `.env.local` copied from `.env.example`; tests get `NEXT_PUBLIC_SITE_URL` from the vitest/playwright config.
 - **Protected file:** `eslint.config.mjs` is guarded by a local safety hook. Agents must not edit it or work around the hook; the founder decides if it changes.
 - Prettier formats everything except `docs/`; run `pnpm format` before committing.
 
