@@ -85,6 +85,8 @@ export type Deps = {
   now: () => Date;
   /** Resolves false when the key is over its limit (Task 11 provides Upstash). */
   rateLimit: (key: string) => Promise<boolean>;
+  /** Keyed hash (HMAC) of a normalized email, used for its rate-limit key. */
+  emailKey: (email: string) => string;
   /** Site origin, e.g. https://example.com (trailing slashes are stripped). */
   baseUrl: string;
 };

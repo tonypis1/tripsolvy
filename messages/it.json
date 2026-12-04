@@ -215,12 +215,11 @@
     },
     "waitlist": {
       "title": "Il tuo posto in lista d'attesa per la beta",
-      "lead": "Il modulo di iscrizione arriva qui a breve. Lasci la tua email e ti scriviamo quando parte la beta.",
+      "lead": "Lascia la tua email e ti scriviamo quando apre la beta. Solo inviti alla beta e novità sul lancio, nient'altro.",
       "nextTitle": "I prossimi passi in lista d'attesa",
       "next1": "Confermi la tua email con un clic.",
       "next2": "Ti scriviamo quando la beta apre nella tua città.",
-      "next3": "Puoi uscire dalla lista quando vuoi.",
-      "soon": "In arrivo"
+      "next3": "Puoi uscire dalla lista quando vuoi."
     },
     "photos": {
       "via": "Foto via Wikimedia Commons",
@@ -277,7 +276,7 @@
       },
       "join": {
         "q": "Come mi iscrivo?",
-        "a": "Il modulo di iscrizione sarà presto disponibile nella home page; confermerai la tua email con un clic."
+        "a": "Iscriviti dalla home page, poi conferma la tua email con un clic."
       },
       "delete": {
         "q": "Come cancello i miei dati?",
@@ -294,9 +293,98 @@
       "button": "Conferma",
       "expiry": "Il pulsante funziona per 48 ore. Dopo, puoi semplicemente iscriverti di nuovo.",
       "fallback": "Il pulsante non funziona? Copia questo link nel browser:",
-      "why": "Ricevi questa email perché qualcuno ha inserito questo indirizzo nella lista d'attesa di {brand}. Se non eri tu, ignorala: senza il tuo clic non succede niente.",
+      "why": "Ricevi questa email perché questo indirizzo è stato inserito nella lista d'attesa di {brand}. Se non l'hai chiesto tu, ignorala: il tuo indirizzo viene cancellato automaticamente dopo 7 giorni.",
       "promise": "Ti scriveremo solo per gli inviti alla beta e le novità sul lancio. Niente spam, e il tuo indirizzo non lo condividiamo.",
       "unsubscribe": "Esci dalla lista e cancella i miei dati"
+    }
+  },
+  "Waitlist": {
+    "form": {
+      "email": "La tua email",
+      "emailHint": "Ti mandiamo una sola email per confermare che sei proprio tu.",
+      "city": "Prossima città",
+      "party": "Con chi viaggi",
+      "optional": "facoltativo",
+      "choose": "Non so ancora",
+      "cities": {
+        "rome": "Roma",
+        "paris": "Parigi",
+        "barcelona": "Barcellona",
+        "lisbon": "Lisbona",
+        "amsterdam": "Amsterdam",
+        "other": "Altrove"
+      },
+      "parties": {
+        "solo": "Da solo/a",
+        "couple": "In coppia",
+        "friends": "Con gli amici",
+        "family": "Famiglia con bambini",
+        "work": "Viaggio di lavoro",
+        "other": "Altro"
+      },
+      "consent": "Mandami l'email di conferma, poi inviti alla beta e novità sul lancio. Ho letto <link>come vengono usati i miei dati</link>.",
+      "honeypot": "Lascia vuoto questo campo",
+      "submit": "Entra in lista",
+      "pending": "Invio…",
+      "errors": {
+        "email": "Scrivi il tuo indirizzo email con la @, tipo nome@esempio.it.",
+        "consent": "Spunta la casella così possiamo mandarti l'email di conferma.",
+        "rate_limited": "Troppi tentativi in poco tempo. Aspetta qualche minuto e riprova.",
+        "server": "Qualcosa non ha funzionato da parte nostra. Le tue risposte sono ancora qui: riprova tra qualche minuto."
+      },
+      "successTitle": "Controlla la posta",
+      "success": "Se questo indirizzo non è ancora confermato, ti arriva un link di conferma. Toccalo entro 48 ore per tenerti il posto."
+    },
+    "confirm": {
+      "metaTitle": "Conferma il tuo posto",
+      "checking": "Controlliamo il link…",
+      "confirmed": {
+        "title": "Ci sei!",
+        "body": "Il tuo posto in lista d'attesa è salvo. Cosa succede adesso:",
+        "next1": "Ti scriviamo quando apre la beta.",
+        "next2": "Fino ad allora, nessun'altra email.",
+        "next3": "Ogni email ha un link per uscire dalla lista."
+      },
+      "already_confirmed": {
+        "title": "Sei già in lista",
+        "body": "Questo indirizzo era già confermato. Non devi fare altro: ti scriviamo quando apre la beta."
+      },
+      "expired": {
+        "title": "Questo link è scaduto",
+        "body": "I link di conferma valgono 48 ore. Iscriviti di nuovo qui sotto e te ne mandiamo uno nuovo."
+      },
+      "invalid": {
+        "title": "Questo link non funziona",
+        "body": "Forse è stato usato per uscire dalla lista, o è stato copiato solo in parte. Puoi iscriverti di nuovo dalla home page."
+      },
+      "error": {
+        "title": "Non siamo riusciti a controllare il link",
+        "body": "Qualcosa non ha funzionato da parte nostra. Riapri il link tra qualche minuto."
+      },
+      "home": "Vai al modulo di iscrizione"
+    },
+    "unsubscribe": {
+      "metaTitle": "Esci dalla lista d'attesa",
+      "checking": "Caricamento…",
+      "prompt": {
+        "title": "Vuoi uscire dalla lista d'attesa?",
+        "body": "Cancelliamo la tua email e le tue risposte. Teniamo solo un'impronta cifrata dell'indirizzo, così non ti scriviamo mai più."
+      },
+      "button": "Esci dalla lista e cancella i miei dati",
+      "pending": "Cancellazione…",
+      "unsubscribed": {
+        "title": "Sei fuori dalla lista",
+        "body": "La tua email e le tue risposte sono cancellate. Hai cambiato idea? Puoi iscriverti di nuovo dalla home page."
+      },
+      "invalid": {
+        "title": "Questo link non funziona",
+        "body": "Forse questo indirizzo è già uscito dalla lista, o il link è stato copiato solo in parte."
+      },
+      "error": {
+        "title": "Non siamo ancora riusciti a cancellare i tuoi dati",
+        "body": "Qualcosa non ha funzionato da parte nostra. Riprova il pulsante tra qualche minuto."
+      },
+      "home": "Torna alla home page"
     }
   }
 }

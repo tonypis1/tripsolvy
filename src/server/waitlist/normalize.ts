@@ -6,7 +6,7 @@ export function normalizeEmail(raw: string): string {
   return raw.trim().toLowerCase();
 }
 
-/** sha256 hex of the normalized email (used for suppressions and rate-limit keys). */
+/** sha256 hex of the normalized email (used for suppressions). */
 export function hashEmail(email: string): string {
   return createHash("sha256").update(normalizeEmail(email)).digest("hex");
 }

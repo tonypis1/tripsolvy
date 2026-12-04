@@ -36,7 +36,8 @@ The schema lives in `src/server/db/schema.ts` (Drizzle ORM, Postgres on Neon in 
 1. Change `src/server/db/schema.ts`.
 2. Run `pnpm db:generate` (offline, no database needed) and review the new file in `drizzle/`.
 3. Unit tests apply every migration to an in-memory PGlite database, so `pnpm test` checks them with no network or secrets.
-4. Applying migrations to Neon is a manual step done by the founder or controller: `DATABASE_URL=<neon url> pnpm db:migrate`. Migrations never run automatically on deploy, and destructive migrations need explicit founder approval.
+4. Locally (`pnpm dev`, `pnpm start`, e2e), when `DATABASE_URL` is unset and the app is not on Vercel, `getDb()` opens a PGlite database in `.tmp/pglite` (git-ignored) and applies the migrations itself. Delete that folder to start from an empty list. Previews and production always use Neon.
+5. Applying migrations to Neon is a manual step done by the founder or controller: `DATABASE_URL=<neon url> pnpm db:migrate`. Migrations never run automatically on deploy, and destructive migrations need explicit founder approval.
 
 ## Documentation
 

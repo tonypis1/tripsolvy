@@ -16,15 +16,29 @@ export class EnvError extends Error {
 
 type Source = Record<string, string | undefined>;
 
-// Secrets that must be set when VERCEL_ENV === "production". Empty for now: the
-// features that use them are not live yet. Add a name here when its feature ships.
-const PRODUCTION_REQUIRED: readonly (keyof ServerEnv)[] = [];
+// A required entry is one variable, or a list of alternatives where any one counts
+// (the Vercel Marketplace Upstash integration injects the KV_* names; a manual
+// Upstash setup uses UPSTASH_REDIS_*; @upstash/redis reads both).
+type Requirement = keyof ServerEnv | readonly (keyof ServerEnv)[];
+
+// Secrets that must be set when VERCEL_ENV === "production" (the waitlist uses them).
+// Add a name here when its feature ships.
+const PRODUCTION_REQUIRED: readonly Requirement[] = [
+  "DATABASE_URL",
+  "RESEND_API_KEY",
+  "IP_HASH_SECRET",
+  "CRON_SECRET",
+  ["UPSTASH_REDIS_REST_URL", "KV_REST_API_URL"],
+  ["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"],
+];
 
 const serverSchema = z
   .object({
     NODE_ENV: z
       .enum(["development", "test", "production"])
       .default("development"),
+    // "1" on every Vercel build and function (system variable), unset locally.
+    VERCEL: z.string().min(1).optional(),
     VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
     VERCEL_URL: z.string().min(1).optional(),
     VERCEL_PROJECT_PRODUCTION_URL: z.string().min(1).optional(),
@@ -33,6 +47,9 @@ const serverSchema = z
     RESEND_API_KEY: z.string().min(1).optional(),
     UPSTASH_REDIS_REST_URL: z.string().min(1).optional(),
     UPSTASH_REDIS_REST_TOKEN: z.string().min(1).optional(),
+    // Same values under the names the Vercel Marketplace Upstash integration injects.
+    KV_REST_API_URL: z.string().min(1).optional(),
+    KV_REST_API_TOKEN: z.string().min(1).optional(),
     CRON_SECRET: z.string().min(1).optional(),
     IP_HASH_SECRET: z.string().min(1).optional(),
     // Comma-separated list of recipients allowed to receive mail from previews.
@@ -89,17 +106,23 @@ function parseWith<T extends z.ZodType>(
 
 export function parseServerEnv(
   source: Source,
-  options: { productionRequired?: readonly (keyof ServerEnv)[] } = {},
+  options: { productionRequired?: readonly Requirement[] } = {},
 ): ServerEnv {
   const env = parseWith(serverSchema, source);
   if (env.VERCEL_ENV !== "production") return env;
 
   const required = options.productionRequired ?? PRODUCTION_REQUIRED;
-  const missing = required.filter((key) => env[key] === undefined);
+  const missing = required
+    .map((entry) => (typeof entry === "string" ? [entry] : entry))
+    .filter((names) => names.every((key) => env[key] === undefined))
+    .map((names) => names.join("|"));
   if (missing.length > 0) {
     throw new EnvError(
-      missing.map(String),
-      missing.map((key) => `- ${key}: Required when VERCEL_ENV is production`),
+      missing,
+      missing.map(
+        (name) =>
+          `- ${name.replaceAll("|", " or ")}: Required when VERCEL_ENV is production`,
+      ),
     );
   }
   return env;

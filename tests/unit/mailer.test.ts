@@ -226,6 +226,128 @@ describe("createMailer with the log transport", () => {
   });
 });
 
+describe("mailer hardening", () => {
+  it("writes '48 ore' in the Italian body", async () => {
+    const sink = vi.fn<(msg: SentEmail) => void>();
+    const mailer = createMailer(
+      env({ EMAIL_TRANSPORT: "log", RESEND_API_KEY: undefined }),
+      { logSink: sink },
+    );
+    await mailer.sendConfirmation({
+      to: "ada@example.com",
+      locale: "it",
+      confirmUrl,
+      unsubscribeUrl,
+    });
+    const msg = sink.mock.calls[0]![0];
+    expect(msg.html).toContain("48 ore");
+    expect(msg.text).toContain("48 ore");
+  });
+
+  it("does not claim that nothing is stored in the 'why' line", async () => {
+    const sink = vi.fn<(msg: SentEmail) => void>();
+    const mailer = createMailer(
+      env({ EMAIL_TRANSPORT: "log", RESEND_API_KEY: undefined }),
+      { logSink: sink },
+    );
+    for (const locale of ["en", "it"] as const) {
+      await mailer.sendConfirmation({
+        to: "ada@example.com",
+        locale,
+        confirmUrl,
+        unsubscribeUrl,
+      });
+    }
+    expect(sink.mock.calls[0]![0].text).toMatch(/after 7 days/);
+    expect(sink.mock.calls[1]![0].text).toMatch(/dopo 7 giorni/);
+  });
+
+  it("trims and lowercases the recipient", async () => {
+    const { resend, send } = fakeResend();
+    const mailer = createMailer(env(), { resend });
+    await mailer.sendConfirmation({
+      to: "  Ada@Example.COM ",
+      locale: "en",
+      confirmUrl,
+      unsubscribeUrl,
+    });
+    const payload = send.mock.calls[0]![0] as unknown as Payload;
+    expect(payload.to).toEqual(["ada@example.com"]);
+  });
+
+  it("applies the preview allowlist to the log transport too", async () => {
+    const sink = vi.fn();
+    const warn = vi.fn();
+    const mailer = createMailer(
+      env({
+        EMAIL_TRANSPORT: "log",
+        RESEND_API_KEY: undefined,
+        VERCEL_ENV: "preview",
+        WAITLIST_EMAIL_ALLOWLIST: "founder@example.com",
+      }),
+      { logSink: sink, warn },
+    );
+    await mailer.sendConfirmation({
+      to: "stranger@example.org",
+      locale: "en",
+      confirmUrl,
+      unsubscribeUrl,
+    });
+    expect(sink).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects the log transport in production before rendering anything", async () => {
+    const sink = vi.fn();
+    const mailer = createMailer(
+      env({
+        EMAIL_TRANSPORT: "log",
+        RESEND_API_KEY: undefined,
+        VERCEL_ENV: "production",
+      }),
+      { logSink: sink },
+    );
+    // An unknown locale makes translation/rendering fail with a different error:
+    // the production check must come first.
+    await expect(
+      mailer.sendConfirmation({
+        to: "ada@example.com",
+        locale: "xx" as "en",
+        confirmUrl,
+        unsubscribeUrl,
+      }),
+    ).rejects.toThrow(/not allowed in production/);
+  });
+
+  it("on Vercel the log transport writes no file: one masked line, no URLs", async () => {
+    const warn = vi.fn();
+    const mailer = createMailer(
+      env({
+        EMAIL_TRANSPORT: "log",
+        RESEND_API_KEY: undefined,
+        VERCEL: "1",
+        VERCEL_ENV: "preview",
+        WAITLIST_EMAIL_ALLOWLIST: "founder@example.com",
+      }),
+      { warn },
+    );
+    await expect(
+      mailer.sendConfirmation({
+        to: "founder@example.com",
+        locale: "en",
+        confirmUrl,
+        unsubscribeUrl,
+      }),
+    ).resolves.toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(1);
+    const line = String(warn.mock.calls[0]![0]);
+    expect(line).toContain("f***@example.com");
+    expect(line).not.toContain("founder@example.com");
+    expect(line).not.toContain("http");
+    expect(line).not.toContain("abc123");
+  });
+});
+
 describe("maskEmail", () => {
   it("keeps the first character and the domain", () => {
     expect(maskEmail("ada@example.com")).toBe("a***@example.com");

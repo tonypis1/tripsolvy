@@ -41,12 +41,43 @@ describe("parseServerEnv", () => {
     expect(result.RESEND_API_KEY).toBeUndefined();
   });
 
-  it("accepts a production environment with no secrets for now", () => {
+  it("requires every waitlist secret in production", () => {
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "production" }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual([
+      "DATABASE_URL",
+      "RESEND_API_KEY",
+      "IP_HASH_SECRET",
+      "CRON_SECRET",
+      "UPSTASH_REDIS_REST_URL|KV_REST_API_URL",
+      "UPSTASH_REDIS_REST_TOKEN|KV_REST_API_TOKEN",
+    ]);
+  });
+
+  it("accepts the Upstash variables under the Vercel KV names in production", () => {
+    const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, ...rest } =
+      productionSecrets;
+    void UPSTASH_REDIS_REST_URL;
+    void UPSTASH_REDIS_REST_TOKEN;
     const result = parseServerEnv({
       NODE_ENV: "production",
       VERCEL_ENV: "production",
+      ...rest,
+      KV_REST_API_URL: "https://redis.example.com",
+      KV_REST_API_TOKEN: "token",
     });
-    expect(result.EMAIL_TRANSPORT).toBe("log");
+    expect(result.KV_REST_API_URL).toBe("https://redis.example.com");
+    expect(result.EMAIL_TRANSPORT).toBe("resend");
+  });
+
+  it("does not require the waitlist secrets on previews", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+    });
+    expect(result.DATABASE_URL).toBeUndefined();
   });
 
   it("enforces the production-required list when it is non-empty", () => {

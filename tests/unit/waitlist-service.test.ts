@@ -22,6 +22,7 @@ import {
 } from "@/server/waitlist/service";
 import { hashEmail, normalizeEmail } from "@/server/waitlist/normalize";
 import { hashToken, newToken } from "@/server/waitlist/tokens";
+import { hmacHex } from "@/server/ip-hash";
 import type {
   ClaimSendInput,
   Deps,
@@ -39,6 +40,7 @@ type SentConfirmation = Parameters<Mailer["sendConfirmation"]>[0];
 
 const START = new Date("2026-12-04T10:00:00.000Z");
 const BASE_URL = "https://example.test";
+const KEY_SECRET = "test-key-secret";
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 
@@ -104,7 +106,14 @@ describe("waitlist service", () => {
         sent.push(args);
       },
     };
-    deps = { repo, mailer, now: () => clock, rateLimit, baseUrl: BASE_URL };
+    deps = {
+      repo,
+      mailer,
+      now: () => clock,
+      rateLimit,
+      emailKey: (email) => hmacHex(email, KEY_SECRET),
+      baseUrl: BASE_URL,
+    };
   });
 
   describe("helpers", () => {
@@ -339,16 +348,21 @@ describe("waitlist service", () => {
       expect(sent).toHaveLength(0);
     });
 
-    it("rate-limits by hashed email and IP hash, never the raw address", async () => {
-      await subscribe(input({ ipHash: "abc123" }), deps);
+    it("rate-limits by keyed email hash and IP hash, never the raw address", async () => {
+      await subscribe(
+        input({ email: " Anna@Example.COM ", ipHash: "abc123" }),
+        deps,
+      );
 
       const keys = rateLimit.mock.calls.map(([key]) => key);
       expect(keys).toEqual(
         expect.arrayContaining([
-          `email:${hashEmail("anna@example.com")}`,
+          `email:${hmacHex("anna@example.com", KEY_SECRET)}`,
           "ip:abc123",
         ]),
       );
+      // Not the plain (unkeyed) sha256 that anyone could recompute.
+      expect(keys).not.toContain(`email:${hashEmail("anna@example.com")}`);
       expect(keys.join(" ")).not.toContain("anna@example.com");
     });
 

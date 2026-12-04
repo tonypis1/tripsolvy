@@ -81,17 +81,31 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
     }
     resend = new Resend(env.RESEND_API_KEY) as unknown as ResendLike;
   }
-  const logSink = deps.logSink ?? appendToLocalLog;
   const warn = deps.warn ?? ((message: string) => console.warn(message));
+  // Vercel's filesystem is read-only (previews without RESEND_API_KEY use the log
+  // transport): there, log one masked line instead of writing a file.
+  const logSink =
+    deps.logSink ??
+    (env.VERCEL
+      ? (msg: SentEmail) =>
+          warn(
+            `[email] log transport: confirmation for ${maskEmail(msg.to)} not sent (no RESEND_API_KEY)`,
+          )
+      : appendToLocalLog);
   const allowlist = parseAllowlist(env.WAITLIST_EMAIL_ALLOWLIST);
 
   return {
-    async sendConfirmation({ to, locale, confirmUrl, unsubscribeUrl }) {
-      if (env.VERCEL_ENV === "preview" && !allowlist.has(to.toLowerCase())) {
+    async sendConfirmation({ to: rawTo, locale, confirmUrl, unsubscribeUrl }) {
+      const to = rawTo.trim().toLowerCase();
+      if (env.VERCEL_ENV === "preview" && !allowlist.has(to)) {
         warn(
           `[email] dropped confirmation to ${maskEmail(to)}: preview recipient not in the allowlist`,
         );
         return;
+      }
+      // Checked before rendering: production never logs recipients and tokens.
+      if (env.EMAIL_TRANSPORT === "log" && env.VERCEL_ENV === "production") {
+        throw new Error("The log email transport is not allowed in production");
       }
 
       const t = createTranslator({
@@ -123,11 +137,6 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
       const text = toPlainText(html);
 
       if (env.EMAIL_TRANSPORT === "log") {
-        if (env.VERCEL_ENV === "production") {
-          throw new Error(
-            "The log email transport is not allowed in production",
-          );
-        }
         await logSink({ to, subject, html, text, confirmUrl, unsubscribeUrl });
         return;
       }

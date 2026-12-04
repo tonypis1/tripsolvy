@@ -25,10 +25,9 @@ const PRICING_NOTES = {
 
 const ESTIMATE = { en: /estimate/i, it: /stima/i } as const;
 
-// TODO(Task 11): update when the waitlist form exists.
 const JOIN_ANSWER = {
-  en: /sign-up form opens on the home page soon/i,
-  it: /il modulo di iscrizione sarà presto disponibile nella home page/i,
+  en: /sign up on the home page, then confirm your email with one click/i,
+  it: /iscriviti dalla home page, poi conferma la tua email con un clic/i,
 } as const;
 
 const TITLES = {

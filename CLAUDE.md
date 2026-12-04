@@ -40,6 +40,7 @@ Next.js 16.4.6 (App Router, `cacheComponents` on, Turbopack), React 19.3.1, Tail
 - `src/proxy.ts` is the Next 16 name for middleware (next-intl); matcher excludes only `api`, `_next`, `_vercel`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `opengraph-image*` and `images/`; other dotted paths still go through locale routing. To add a root static file (`icon.png`, `manifest.webmanifest`, `/.well-known/...`), extend the matcher in `src/proxy.ts`.
 - The 404 uses `experimental.globalNotFound` + `src/app/global-not-found.tsx`; pages must not rely on `notFound()` for server-rendered localized 404 text.
 - `/api/health` returns `{ status: "ok", commit }`, dynamic via `await connection()`.
+- Waitlist (`src/server/waitlist/*`): wiring in `runtime.ts` (`getWaitlistDeps()`); `getDb()` is async and falls back to PGlite in `.tmp/pglite` only off Vercel without `DATABASE_URL`; emails are sent via `after()` so responses do not reveal membership; log errors only through `src/server/log.ts` (name + code, never `console.error(err)`). Daily purge: `GET /api/cron/waitlist-purge` (Bearer `CRON_SECRET`, `vercel.json` cron).
 
 ## Conventions
 

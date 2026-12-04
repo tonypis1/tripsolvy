@@ -5,7 +5,7 @@ import {
   WAITLIST_LOCALES,
   WAITLIST_TRAVEL_PARTIES,
 } from "@/server/db/schema";
-import { hashEmail, parseEmail, pickAllowed } from "./normalize";
+import { parseEmail, pickAllowed } from "./normalize";
 import { hashToken, isWellFormedToken, newToken } from "./tokens";
 import type {
   ConfirmResult,
@@ -42,7 +42,9 @@ export async function subscribe(
   if (!email) return { ok: false, error: "invalid_email" };
   if (input.consent !== true) return { ok: false, error: "consent_required" };
 
-  const keys = [`email:${hashEmail(email)}`];
+  // Keyed hash (HMAC): the limiter is a third party, and a plain sha256 of an
+  // address can be recomputed by anyone who guesses the address.
+  const keys = [`email:${deps.emailKey(email)}`];
   if (input.ipHash) keys.push(`ip:${input.ipHash}`);
   for (const key of keys) {
     if (!(await deps.rateLimit(key)))
