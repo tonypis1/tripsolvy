@@ -31,6 +31,7 @@ export async function VoteSection({ locale }: { locale: string }) {
             <VoteSwipeMock
               text={{
                 example: t("mock.example"),
+                exampleTag: t("mock.exampleTag"),
                 progress: t("mock.voteProgress"),
                 title: t("mock.voteCardTitle"),
                 meta: t("mock.voteCardMeta"),

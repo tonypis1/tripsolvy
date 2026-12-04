@@ -57,6 +57,7 @@ export async function NowSection({ locale }: { locale: string }) {
             )}
             labels={{
               example: t("mock.example"),
+              exampleTag: t("mock.exampleTag"),
               nowLabel: t("mock.nowLabel"),
               planB: t("mock.planB"),
               go: t("mock.go"),

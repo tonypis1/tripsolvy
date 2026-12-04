@@ -1,4 +1,5 @@
 import { Clock, Footprints, Sparkles } from "lucide-react";
+import { ExampleTag } from "@/components/mocks/ExampleTag";
 
 export type NowCardContent = {
   name: string;
@@ -11,15 +12,16 @@ export type NowCardContent = {
 
 export type NowCardLabels = {
   example: string;
+  exampleTag: string;
   nowLabel: string;
   planB: string;
   go: string;
   spin: string;
 };
 
-// Mock of the Now proposal card with invented example content. The
-// visually-hidden label says so to screen readers; the card is straight and
-// keeps the aqua offset shadow from the Notturno mockup.
+// Mock of the Now proposal card with invented example content. A visible
+// "Example" chip (D33) and a visually-hidden label say so; the card is
+// straight and keeps the aqua offset shadow from the Notturno mockup.
 export function NowCard({
   content,
   labels,
@@ -37,10 +39,13 @@ export function NowCard({
       className={`bg-surface text-text rounded-[20px] shadow-[6px_6px_0_0_var(--accent-2)] ${small ? "p-4" : "p-6"}`}
     >
       <span className="sr-only">{labels.example}</span>
-      <p className="text-accent-2 flex items-center gap-1.5 text-xs font-semibold">
-        <Sparkles aria-hidden="true" className="size-3.5" />
-        {labels.nowLabel}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-accent-2 flex items-center gap-1.5 text-xs font-semibold">
+          <Sparkles aria-hidden="true" className="size-3.5" />
+          {labels.nowLabel}
+        </p>
+        <ExampleTag label={labels.exampleTag} />
+      </div>
       <p
         className={`font-heading mt-2 font-extrabold ${small ? "text-xl" : "text-2xl lg:text-[28px]"}`}
       >

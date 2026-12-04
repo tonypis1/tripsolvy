@@ -1,7 +1,9 @@
 import { Heart, Users, X } from "lucide-react";
+import { ExampleTag } from "@/components/mocks/ExampleTag";
 
 export type VoteSwipeText = {
   example: string;
+  exampleTag: string;
   progress: string;
   title: string;
   meta: string;
@@ -11,7 +13,8 @@ export type VoteSwipeText = {
 };
 
 // Mock of a Vote swipe screen: a straight card stack (offset, never rotated),
-// the group match line and the two answers. Invented example content.
+// the group match line and the two answers. Invented example content, tagged
+// "Example" (D33).
 export function VoteSwipeMock({ text }: { text: VoteSwipeText }) {
   return (
     <div className="flex flex-col gap-3">
@@ -29,7 +32,10 @@ export function VoteSwipeMock({ text }: { text: VoteSwipeText }) {
           className="bg-surface-2 absolute inset-x-4 bottom-0 h-8 rounded-[20px]"
         />
         <div className="bg-surface relative rounded-[20px] p-4">
-          <p className="font-heading text-lg font-extrabold">{text.title}</p>
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-heading text-lg font-extrabold">{text.title}</p>
+            <ExampleTag label={text.exampleTag} />
+          </div>
           <p className="text-muted text-xs">{text.meta}</p>
         </div>
       </div>

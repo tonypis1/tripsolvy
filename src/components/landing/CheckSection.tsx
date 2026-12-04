@@ -41,6 +41,7 @@ export async function CheckSection({ locale }: { locale: string }) {
           <CheckVerdictMock
             text={{
               example: t("mock.example"),
+              exampleTag: t("mock.exampleTag"),
               menuTitle: t("mock.menuTitle"),
               items: items.map((n) => ({
                 name: t(`mock.menuItem${n}`),

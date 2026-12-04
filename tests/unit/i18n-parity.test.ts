@@ -134,6 +134,7 @@ describe("message parity", () => {
       "Landing.mock.card3Why",
       "Landing.mock.confidence",
       "Landing.mock.example",
+      "Landing.mock.exampleTag",
       "Landing.mock.go",
       "Landing.mock.homeCheck",
       "Landing.mock.homeCheckHint",

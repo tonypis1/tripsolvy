@@ -104,6 +104,7 @@
     },
     "mock": {
       "example": "Example with an invented place, not a real recommendation.",
+      "exampleTag": "Example",
       "homeCity": "Lisbon · 18:40 · 14°",
       "homeNow": "Now",
       "homeNowHint": "What now?",

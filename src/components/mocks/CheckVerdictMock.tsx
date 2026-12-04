@@ -5,9 +5,11 @@ import {
   CircleAlert,
   Gauge,
 } from "lucide-react";
+import { ExampleTag } from "@/components/mocks/ExampleTag";
 
 export type CheckVerdictText = {
   example: string;
+  exampleTag: string;
   menuTitle: string;
   items: { name: string; price: string }[];
   verdictLabel: string;
@@ -19,7 +21,7 @@ export type CheckVerdictText = {
 };
 
 // Mock of Check: a photographed menu (drawn in HTML) and the traffic-light
-// verdict it returns. Invented example content.
+// verdict it returns. Invented example content, tagged "Example" (D33).
 export function CheckVerdictMock({ text }: { text: CheckVerdictText }) {
   return (
     <div
@@ -49,7 +51,12 @@ export function CheckVerdictMock({ text }: { text: CheckVerdictText }) {
         <ArrowRight className="hidden size-6 sm:block" />
       </span>
       <div className="bg-surface-2 rounded-[20px] p-6">
-        <p className="text-muted text-xs font-semibold">{text.verdictLabel}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-muted text-xs font-semibold">
+            {text.verdictLabel}
+          </p>
+          <ExampleTag label={text.exampleTag} tone="surface" />
+        </div>
         <div className="mt-2 flex items-center gap-3">
           <span aria-hidden="true" className="flex gap-1.5">
             <span className="bg-danger/25 size-3.5 rounded-full" />
