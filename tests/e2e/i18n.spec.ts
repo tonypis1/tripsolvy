@@ -49,8 +49,22 @@ test("unknown API path is a JSON 404 on the first request", async ({
 test("unknown non-API path is a 404 on the first request", async ({
   request,
 }) => {
-  // The proxy redirects /nope to /en/nope, which renders the locale not-found.
+  // The proxy redirects /nope to /en/nope, which renders the root global-not-found page.
   const response = await request.get("/nope");
   expect(response.url()).toMatch(/\/en\/nope$/);
   expect(response.status()).toBe(404);
+});
+
+test("404 pages have a localized title in the raw server HTML", async ({
+  request,
+}) => {
+  const en = await request.get("/en/xyz");
+  expect(en.status()).toBe(404);
+  expect(await en.text()).toMatch(/<title>Page not found — [^<]+<\/title>/);
+
+  const it = await request.get("/it/xyz");
+  expect(it.status()).toBe(404);
+  const html = await it.text();
+  expect(html).toMatch(/<title>Pagina non trovata — [^<]+<\/title>/);
+  expect(html).toMatch(/<html[^>]*lang="it"/);
 });

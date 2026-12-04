@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { EnvError } from "@/env/public";
 import { parseServerEnv } from "@/env/server";
@@ -24,7 +25,10 @@ const productionSecrets = {
 
 describe("parseServerEnv", () => {
   it("starts server.ts with the server-only marker", () => {
-    const source = readFileSync("src/env/server.ts", "utf8");
+    const source = readFileSync(
+      fileURLToPath(new URL("../../src/env/server.ts", import.meta.url)),
+      "utf8",
+    );
     expect(source.startsWith('import "server-only";')).toBe(true);
   });
 

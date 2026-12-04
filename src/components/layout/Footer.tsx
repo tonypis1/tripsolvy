@@ -45,7 +45,7 @@ export async function Footer({
           </button>
         </nav>
         <p className="text-muted text-sm">
-          {t("contact")}:{" "}
+          {t("contact")}{" "}
           <a
             href={`mailto:${brand.supportEmail}`}
             className="hover:text-text focus-visible:outline-accent rounded underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"

@@ -8,7 +8,8 @@
     "description": "Una risposta, non una lista: cosa fare adesso e se è una trappola."
   },
   "NotFound": {
-    "title": "Pagina non trovata"
+    "title": "Pagina non trovata",
+    "description": "La pagina che cerchi non esiste."
   },
   "Theme": {
     "label": "Tema",
@@ -30,7 +31,7 @@
     "terms": "Termini",
     "cookies": "Cookie",
     "cookieSettings": "Impostazioni cookie",
-    "contact": "Contatti"
+    "contact": "Contatti:"
   },
   "Language": {
     "label": "Lingua",

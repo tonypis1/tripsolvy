@@ -13,8 +13,8 @@ const linkClass =
 function Links({ locale, query }: { locale: string; query: string }) {
   const t = useTranslations("Language");
   const pathname = usePathname();
-  // next-intl's Link adds the locale prefix and keeps the hash; the query
-  // string (e.g. a confirmation ?token=) is appended here.
+  // next-intl's Link adds the locale prefix; the query string (e.g. a
+  // confirmation ?token=) is appended here. The hash is not kept.
   const href = query ? `${pathname}?${query}` : pathname;
 
   return routing.locales.map((target) => (
@@ -23,6 +23,7 @@ function Links({ locale, query }: { locale: string; query: string }) {
       href={href}
       locale={target}
       lang={target}
+      hrefLang={target}
       aria-current={target === locale ? "page" : undefined}
       className={linkClass}
     >

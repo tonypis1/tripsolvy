@@ -1,4 +1,6 @@
+import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { brand } from "@/config/brand";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { RootDocument } from "@/components/RootDocument";
 import "./globals.css";
@@ -8,6 +10,15 @@ import "./globals.css";
 // first HTML response. `notFound()` thrown from a page cannot do that: Next
 // answers it with an empty error shell and renders the text on the client.
 export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale, namespace: "NotFound" });
+  return {
+    title: `${t("title")} — ${brand.name}`,
+    description: t("description"),
+  };
+}
 
 export default async function NotFound() {
   const locale = await getLocale();

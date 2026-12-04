@@ -55,6 +55,7 @@ describe("message parity", () => {
       "Nav.main",
       "Nav.pricing",
       "Nav.skip",
+      "NotFound.description",
       "NotFound.title",
       "Pricing.title",
       "Theme.dark",
