@@ -3,16 +3,39 @@
 import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+
+const subscribeNever = () => () => {};
+
+// false in the server HTML and during hydration, true right after it.
+function useHydrated() {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  );
+}
 
 const linkClass =
   "text-muted hover:text-text aria-[current=page]:bg-surface-2 aria-[current=page]:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
 
-function Links({ locale, query }: { locale: string; query: string }) {
+function Links({
+  locale,
+  query,
+  ready = false,
+}: {
+  locale: string;
+  query: string;
+  // True for the copy that reads the query (not the Suspense fallback). Once
+  // that copy is also hydrated, links carry data-ready="" so tests can wait
+  // for hydration before clicking.
+  ready?: boolean;
+}) {
   const t = useTranslations("Language");
   const pathname = usePathname();
+  const hydrated = useHydrated();
   // next-intl's Link adds the locale prefix; the query string (e.g. a
   // confirmation ?token=) is appended here. The hash is not kept.
   const href = query ? `${pathname}?${query}` : pathname;
@@ -25,6 +48,7 @@ function Links({ locale, query }: { locale: string; query: string }) {
       lang={target}
       hrefLang={target}
       aria-current={target === locale ? "page" : undefined}
+      data-ready={ready && hydrated ? "" : undefined}
       className={linkClass}
     >
       {t(target)}
@@ -37,7 +61,7 @@ function Links({ locale, query }: { locale: string; query: string }) {
 // the server HTML is never wrong.
 function WithQuery({ locale }: { locale: string }) {
   const query = useSearchParams().toString();
-  return <Links locale={locale} query={query} />;
+  return <Links locale={locale} query={query} ready />;
 }
 
 export function LanguageSwitcher({ locale }: { locale: string }) {
