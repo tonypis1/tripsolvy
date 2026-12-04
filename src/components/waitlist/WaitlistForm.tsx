@@ -47,6 +47,7 @@ export function WaitlistForm({ locale }: { locale: string }) {
     party: `${id}-party`,
     consent: `${id}-consent`,
     consentError: `${id}-consent-error`,
+    consentPrivacy: `${id}-consent-privacy`,
     honeypot: `${id}-website`,
   };
   const emailRef = useRef<HTMLInputElement>(null);
@@ -68,7 +69,7 @@ export function WaitlistForm({ locale }: { locale: string }) {
     }
   }, [state]);
 
-  const consentText = t.rich("consent", {
+  const privacyText = t.rich("consentPrivacy", {
     link: (chunks) => (
       <Link
         href="/faq#faq-privacy"
@@ -104,7 +105,7 @@ export function WaitlistForm({ locale }: { locale: string }) {
                   ? `${ids.emailError} ${ids.emailHint}`
                   : ids.emailHint
               }
-              className={`${field} ${errors?.email ? "border-danger" : "border-current/25"}`}
+              className={`${field} ${errors?.email ? "border-danger" : "border-muted"}`}
             />
             <p id={ids.emailHint} className="text-muted text-sm">
               {t("emailHint")}
@@ -158,16 +159,20 @@ export function WaitlistForm({ locale }: { locale: string }) {
                 defaultChecked={values?.consent}
                 aria-invalid={errors?.consent ? true : undefined}
                 aria-describedby={
-                  errors?.consent ? ids.consentError : undefined
+                  errors?.consent
+                    ? `${ids.consentError} ${ids.consentPrivacy}`
+                    : ids.consentPrivacy
                 }
                 className="accent-accent focus-visible:outline-accent mt-0.5 size-6 shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2"
               />
-              <label
-                htmlFor={ids.consent}
-                className="cursor-pointer text-sm leading-relaxed"
-              >
-                {consentText}
-              </label>
+              <div className="flex flex-col gap-1 text-sm leading-relaxed">
+                <label htmlFor={ids.consent} className="cursor-pointer">
+                  {t("consent")}
+                </label>
+                {/* Outside the label, so clicking the link never toggles the box;
+                    tied to the checkbox through aria-describedby. */}
+                <p id={ids.consentPrivacy}>{privacyText}</p>
+              </div>
             </div>
             {errors?.consent && (
               <p
@@ -251,7 +256,7 @@ function SelectField({
           id={id}
           name={name}
           defaultValue={defaultValue ?? ""}
-          className={`${field} cursor-pointer appearance-none border-current/25 pr-11`}
+          className={`${field} border-muted cursor-pointer appearance-none pr-11`}
         >
           <option value="">{placeholder}</option>
           {options.map((option) => (

@@ -218,7 +218,7 @@
       "lead": "Leave your email and we write to you when the beta opens. Only beta invites and launch news, nothing else.",
       "nextTitle": "Your next steps on the waitlist",
       "next1": "You confirm your email with one click.",
-      "next2": "We write when the beta opens for your city.",
+      "next2": "We write to you when the beta opens.",
       "next3": "You can leave the list at any time."
     },
     "photos": {
@@ -322,7 +322,8 @@
         "work": "Work trip",
         "other": "Other"
       },
-      "consent": "Send me the confirmation email, then beta invites and launch news. I've read <link>how my data is used</link>.",
+      "consent": "Send me the confirmation email, then beta invites and launch news.",
+      "consentPrivacy": "Read <link>how your data is used</link>.",
       "honeypot": "Leave this field empty",
       "submit": "Join the waitlist",
       "pending": "Sending…",
@@ -333,7 +334,7 @@
         "server": "Something went wrong on our side. Your answers are still here: try again in a few minutes."
       },
       "successTitle": "Check your inbox",
-      "success": "If this address isn't confirmed yet, a confirmation link is on its way. Tap it within 48 hours to keep your spot."
+      "success": "If this address isn't confirmed yet, a confirmation link is on its way. Tap it within 48 hours to keep your spot. If you asked more than once, use the latest email we sent."
     },
     "confirm": {
       "metaTitle": "Confirm your spot",
@@ -355,7 +356,7 @@
       },
       "invalid": {
         "title": "This link doesn't work",
-        "body": "It may have been used to leave the list, or copied only in part. You can sign up again from the home page."
+        "body": "It may have been used to leave the list, replaced by a newer link we sent, or copied only in part. You can sign up again from the home page."
       },
       "error": {
         "title": "We couldn't check your link",
@@ -368,7 +369,7 @@
       "checking": "Loading…",
       "prompt": {
         "title": "Leave the waitlist?",
-        "body": "We delete your email and your answers. We keep only a scrambled fingerprint of the address, so we never write to it again."
+        "body": "We delete your email and your answers. We keep only a non-reversible fingerprint of the address, so we don't write to it again unless it is signed up again."
       },
       "button": "Leave the list and delete my data",
       "pending": "Deleting…",

@@ -218,7 +218,7 @@
       "lead": "Lascia la tua email e ti scriviamo quando apre la beta. Solo inviti alla beta e novità sul lancio, nient'altro.",
       "nextTitle": "I prossimi passi in lista d'attesa",
       "next1": "Confermi la tua email con un clic.",
-      "next2": "Ti scriviamo quando la beta apre nella tua città.",
+      "next2": "Ti scriviamo quando apre la beta.",
       "next3": "Puoi uscire dalla lista quando vuoi."
     },
     "photos": {
@@ -322,7 +322,8 @@
         "work": "Viaggio di lavoro",
         "other": "Altro"
       },
-      "consent": "Mandami l'email di conferma, poi inviti alla beta e novità sul lancio. Ho letto <link>come vengono usati i miei dati</link>.",
+      "consent": "Mandami l'email di conferma, poi inviti alla beta e novità sul lancio.",
+      "consentPrivacy": "Leggi <link>come vengono usati i tuoi dati</link>.",
       "honeypot": "Lascia vuoto questo campo",
       "submit": "Entra in lista",
       "pending": "Invio…",
@@ -333,7 +334,7 @@
         "server": "Qualcosa non ha funzionato da parte nostra. Le tue risposte sono ancora qui: riprova tra qualche minuto."
       },
       "successTitle": "Controlla la posta",
-      "success": "Se questo indirizzo non è ancora confermato, ti arriva un link di conferma. Toccalo entro 48 ore per tenerti il posto."
+      "success": "Se questo indirizzo non è ancora confermato, ti arriva un link di conferma. Toccalo entro 48 ore per tenerti il posto. Se l'hai chiesto più volte, usa l'ultima email che ti abbiamo mandato."
     },
     "confirm": {
       "metaTitle": "Conferma il tuo posto",
@@ -355,7 +356,7 @@
       },
       "invalid": {
         "title": "Questo link non funziona",
-        "body": "Forse è stato usato per uscire dalla lista, o è stato copiato solo in parte. Puoi iscriverti di nuovo dalla home page."
+        "body": "Forse è stato usato per uscire dalla lista, sostituito da un link più recente che ti abbiamo mandato, o copiato solo in parte. Puoi iscriverti di nuovo dalla home page."
       },
       "error": {
         "title": "Non siamo riusciti a controllare il link",
@@ -368,7 +369,7 @@
       "checking": "Caricamento…",
       "prompt": {
         "title": "Vuoi uscire dalla lista d'attesa?",
-        "body": "Cancelliamo la tua email e le tue risposte. Teniamo solo un'impronta cifrata dell'indirizzo, così non ti scriviamo mai più."
+        "body": "Cancelliamo la tua email e le tue risposte. Teniamo solo un'impronta non reversibile dell'indirizzo, così non ti scriviamo più, a meno che l'indirizzo non venga iscritto di nuovo."
       },
       "button": "Esci dalla lista e cancella i miei dati",
       "pending": "Cancellazione…",

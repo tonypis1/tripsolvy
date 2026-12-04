@@ -294,6 +294,7 @@ describe("message parity", () => {
       "Waitlist.form.cities.rome",
       "Waitlist.form.city",
       "Waitlist.form.consent",
+      "Waitlist.form.consentPrivacy",
       "Waitlist.form.email",
       "Waitlist.form.emailHint",
       "Waitlist.form.errors.consent",
