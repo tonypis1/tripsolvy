@@ -1,38 +1,119 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { EnvError, parseEnv } from "@/env";
+import { EnvError } from "@/env/public";
+import { parseServerEnv } from "@/env/server";
+import { parsePublicEnv } from "@/env/schema";
 
-describe("parseEnv", () => {
-  it("returns the validated values for a valid source", () => {
-    const result = parseEnv({
-      NODE_ENV: "production",
-      NEXT_PUBLIC_SITE_URL: "https://example.com",
-    });
-    expect(result.NODE_ENV).toBe("production");
-    expect(result.NEXT_PUBLIC_SITE_URL).toBe("https://example.com");
+function catchError(fn: () => unknown): unknown {
+  try {
+    fn();
+  } catch (e) {
+    return e;
+  }
+  return undefined;
+}
+
+const productionSecrets = {
+  DATABASE_URL: "postgres://user:pass@host/db",
+  RESEND_API_KEY: "re_test",
+  UPSTASH_REDIS_REST_URL: "https://redis.example.com",
+  UPSTASH_REDIS_REST_TOKEN: "token",
+  CRON_SECRET: "cron",
+  IP_HASH_SECRET: "hash",
+};
+
+describe("parseServerEnv", () => {
+  it("starts server.ts with the server-only marker", () => {
+    const source = readFileSync("src/env/server.ts", "utf8");
+    expect(source.startsWith('import "server-only";')).toBe(true);
   });
 
-  it("throws an EnvError naming the missing NEXT_PUBLIC_SITE_URL", () => {
-    let error: unknown;
-    try {
-      parseEnv({ NODE_ENV: "production" });
-    } catch (e) {
-      error = e;
-    }
+  it("defaults to the log transport and accepts no secrets outside production", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+    });
+    expect(result.EMAIL_TRANSPORT).toBe("log");
+    expect(result.RESEND_API_KEY).toBeUndefined();
+  });
+
+  it("requires every production secret when VERCEL_ENV is production", () => {
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "production" }),
+    );
     expect(error).toBeInstanceOf(EnvError);
-    const envError = error as EnvError;
-    expect(envError.variables).toEqual(["NEXT_PUBLIC_SITE_URL"]);
-    expect(envError.message).toContain("NEXT_PUBLIC_SITE_URL");
+    expect((error as EnvError).variables).toEqual(
+      expect.arrayContaining([
+        "DATABASE_URL",
+        "RESEND_API_KEY",
+        "UPSTASH_REDIS_REST_URL",
+        "UPSTASH_REDIS_REST_TOKEN",
+        "CRON_SECRET",
+        "IP_HASH_SECRET",
+      ]),
+    );
+  });
+
+  it("names only the missing secret", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "production",
+        ...productionSecrets,
+        RESEND_API_KEY: undefined,
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual(["RESEND_API_KEY"]);
+  });
+
+  it("accepts a complete production environment with the resend transport", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "production",
+      EMAIL_TRANSPORT: "resend",
+      ...productionSecrets,
+    });
+    expect(result.EMAIL_TRANSPORT).toBe("resend");
+  });
+
+  it("treats empty strings as unset", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "development",
+      RESEND_API_KEY: "",
+    });
+    expect(result.RESEND_API_KEY).toBeUndefined();
+  });
+
+  it("rejects an invalid NODE_ENV", () => {
+    const error = catchError(() => parseServerEnv({ NODE_ENV: "staging" }));
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toContain("NODE_ENV");
+  });
+});
+
+describe("parsePublicEnv", () => {
+  it("applies the EU PostHog host default", () => {
+    const result = parsePublicEnv({
+      NEXT_PUBLIC_SITE_URL: "https://example.com",
+    });
+    expect(result.NEXT_PUBLIC_SITE_URL).toBe("https://example.com");
+    expect(result.NEXT_PUBLIC_POSTHOG_HOST).toBe("https://eu.i.posthog.com");
+    expect(result.NEXT_PUBLIC_POSTHOG_KEY).toBeUndefined();
+  });
+
+  it("throws an EnvError naming a missing NEXT_PUBLIC_SITE_URL", () => {
+    const error = catchError(() => parsePublicEnv({}));
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual(["NEXT_PUBLIC_SITE_URL"]);
+    expect((error as EnvError).message).toContain("NEXT_PUBLIC_SITE_URL");
   });
 
   it("throws an EnvError when NEXT_PUBLIC_SITE_URL is not a URL", () => {
-    let error: unknown;
-    try {
-      parseEnv({ NODE_ENV: "production", NEXT_PUBLIC_SITE_URL: "not a url" });
-    } catch (e) {
-      error = e;
-    }
+    const error = catchError(() =>
+      parsePublicEnv({ NEXT_PUBLIC_SITE_URL: "not a url" }),
+    );
     expect(error).toBeInstanceOf(EnvError);
     expect((error as EnvError).variables).toContain("NEXT_PUBLIC_SITE_URL");
-    expect((error as EnvError).message).toContain("NEXT_PUBLIC_SITE_URL");
   });
 });
