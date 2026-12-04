@@ -82,14 +82,14 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
     resend = new Resend(env.RESEND_API_KEY) as unknown as ResendLike;
   }
   const warn = deps.warn ?? ((message: string) => console.warn(message));
-  // Vercel's filesystem is read-only (previews without RESEND_API_KEY use the log
-  // transport): there, log one masked line instead of writing a file.
+  // Vercel's filesystem is read-only (a deployment can still be configured with the
+  // log transport): there, log one masked line instead of writing a file.
   const logSink =
     deps.logSink ??
     (env.VERCEL
       ? (msg: SentEmail) =>
           warn(
-            `[email] log transport: confirmation for ${maskEmail(msg.to)} not sent (no RESEND_API_KEY)`,
+            `[email] log transport: confirmation for ${maskEmail(msg.to)} not sent (EMAIL_TRANSPORT=log)`,
           )
       : appendToLocalLog);
   const allowlist = parseAllowlist(env.WAITLIST_EMAIL_ALLOWLIST);

@@ -67,10 +67,13 @@ const serverSchema = z
   })
   .transform((value) => ({
     ...value,
-    // Default: "resend" only in production with a key configured, otherwise "log".
+    // Default: "resend" on Vercel production and previews when a key is configured
+    // (previews deliver only to WAITLIST_EMAIL_ALLOWLIST, enforced by the mailer);
+    // otherwise "log", so local runs and tests never send real email.
     EMAIL_TRANSPORT:
       value.EMAIL_TRANSPORT ??
-      (value.VERCEL_ENV === "production" && value.RESEND_API_KEY
+      ((value.VERCEL_ENV === "production" || value.VERCEL_ENV === "preview") &&
+      value.RESEND_API_KEY
         ? "resend"
         : "log"),
   }));

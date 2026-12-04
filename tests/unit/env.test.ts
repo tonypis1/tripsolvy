@@ -41,6 +41,34 @@ describe("parseServerEnv", () => {
     expect(result.RESEND_API_KEY).toBeUndefined();
   });
 
+  it("defaults to resend on production and previews when a key is set", () => {
+    for (const VERCEL_ENV of ["production", "preview"] as const) {
+      const result = parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        RESEND_API_KEY: "re_x",
+        ...(VERCEL_ENV === "production"
+          ? { ...productionSecrets, VERCEL_ENV }
+          : {}),
+      });
+      expect(result.EMAIL_TRANSPORT, VERCEL_ENV).toBe("resend");
+    }
+  });
+
+  it("defaults to log locally or in development even with a key", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development", RESEND_API_KEY: "re_x" })
+        .EMAIL_TRANSPORT,
+    ).toBe("log");
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        VERCEL_ENV: "development",
+        RESEND_API_KEY: "re_x",
+      }).EMAIL_TRANSPORT,
+    ).toBe("log");
+  });
+
   it("requires every waitlist secret in production", () => {
     const error = catchError(() =>
       parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "production" }),

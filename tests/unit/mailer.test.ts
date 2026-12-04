@@ -345,6 +345,9 @@ describe("mailer hardening", () => {
     expect(line).not.toContain("founder@example.com");
     expect(line).not.toContain("http");
     expect(line).not.toContain("abc123");
+    // The transport is "log" by configuration; the line must not guess why.
+    expect(line).toContain("EMAIL_TRANSPORT=log");
+    expect(line).not.toContain("RESEND_API_KEY");
   });
 });
 
