@@ -17,6 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: `${t("title")} — ${brand.name}`,
     description: t("description"),
+    robots: { index: false },
   };
 }
 

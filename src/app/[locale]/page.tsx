@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
-import { setRequestLocale } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CheckSection } from "@/components/landing/CheckSection";
 import { ComingSoon } from "@/components/landing/ComingSoon";
@@ -11,13 +11,27 @@ import { NowSection } from "@/components/landing/NowSection";
 import { PricingTeaser } from "@/components/landing/PricingTeaser";
 import { VoteSection } from "@/components/landing/VoteSection";
 import { WaitlistSection } from "@/components/landing/WaitlistSection";
+import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
+import { buildMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
-// Read by the design skill's checker (design-taste-frontend): this page is a
-// software landing (the product is an app).
-export const metadata: Metadata = {
-  other: { "page-type": "software", "site-kind": "software" },
-};
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "Metadata" });
+  return buildMetadata({
+    locale,
+    path: "",
+    title: t("title", { brand: brand.name }),
+    description: t("description"),
+    siteUrl: getSiteUrl(),
+  });
+}
 
 export default async function HomePage({
   params,

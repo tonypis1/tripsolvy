@@ -12,6 +12,8 @@ import { brand } from "@/config/brand";
 import { FREE_TIER, PRICES } from "@/config/pricing";
 import { routing } from "@/i18n/routing";
 import { formatPrice } from "@/lib/format-price";
+import { buildMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 const ITEM_IDS = [
   "what",
@@ -34,13 +36,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale, namespace: "Faq" });
-  return {
+  return buildMetadata({
+    locale,
+    path: "/faq",
     title: t("metaTitle", { brand: brand.name }),
     description: t("metaDescription"),
-    // Read by the design skill's checker: the product is an app.
-    other: { "page-type": "software", "site-kind": "software" },
-  };
+    siteUrl: getSiteUrl(),
+  });
 }
 
 export default async function FaqPage({
