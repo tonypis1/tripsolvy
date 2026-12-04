@@ -63,3 +63,21 @@ Round 1 confirmed by founder on 2026-12-02.
 ## 2026-12-02 — Plan approval
 
 - **D22:** Founder approved `PLAN.md` (roadmap) and the Phase 0 detailed plan. Execution mode: **subagent-driven** (fresh implementer + reviewer per task, whole-branch review at the end).
+
+## 2026-12-03 — Phase 0 closed
+
+- **D23:** Phase 0 merged (PR #1, merge commit `bb50271`); production deploy live on `tripsolvy.vercel.app`. Founder asked Claude to merge.
+
+## 2026-12-03 — Phase 1 brainstorming
+
+| # | Topic | Decision | Notes |
+|---|---|---|---|
+| D24 | Domain & trademark | **`tripsolvy.com` bought by the founder at Hostinger**; founder checked EUIPO/TMview — no registered marks with this name | DNS is managed at Hostinger (guide needed for Vercel + Resend records). |
+| D25 | Legal pages identity | **Founder's full name + a dedicated contact email** (e.g. `privacy@tripsolvy.com`) as natural-person data controller | Lawyer review before go-live (D15). |
+| D26 | Waitlist fields | **Email + two optional questions**: next city to visit, who you travel with | Helps pick a varied ~50-person beta (D14) while keeping data minimal. |
+| D27 | How to choose the brand look | **Approach A**: three clickable throwaway mockups of the first screen, founder picks or mixes | Rejected: design system first (too abstract), AI-generated images (not real pages). |
+| D28 | Brand direction | **3 · Notturno** — night blue `#0F1420`, surface `#1A2133`, tangerine `#FF7A3D`, aqua `#3DD6C4`, light text `#F2F4F8`; Bricolage Grotesque (headings) + Figtree (text); playful, complicit tone ("E adesso? Te lo diciamo noi."); Now proposal shown as a card to "spin" | Mockup: `.superpowers/brainstorm/…/brand-directions.html` (local, not committed). |
+| D29 | Email on the domain | **Single mailbox `infots@tripsolvy.com`** (Hostinger) for contact, privacy requests, and as sender/reply-to of waitlist emails | No `privacy@`/`ciao@` addresses. |
+| D30 | Postal address on legal pages | **Not for now**: founder's full name + `infots@tripsolvy.com`; the lawyer decides if an address is required | Data minimisation. |
+
+- **D31 (2026-12-04):** Founder approved the Phase 1 design (`docs/superpowers/specs/2026-12-03-phase-1-public-site-design.md`, Italian `.it.md`). Next: Phase 1 detailed plan.
