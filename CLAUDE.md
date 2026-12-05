@@ -10,6 +10,7 @@ Travel web app that gives travellers one clear answer (plus one plan B) instead 
 - [Architecture](docs/ARCHITECTURE.md) — stack and technical choices
 - [Plan](docs/PLAN.md) — phases and tasks
 - [Vercel setup guide (IT)](docs/guides/vercel-setup.it.md) — founder-side deploy steps
+- [Waitlist setup guide (IT)](docs/guides/waitlist-setup.it.md) — founder-side Neon, Upstash, Resend, secrets, migration, preview smoke test
 
 English is the reference; keep the `docs/*.it.md` Italian translations in sync with their English originals.
 
