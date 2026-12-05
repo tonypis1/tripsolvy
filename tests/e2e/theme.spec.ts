@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 const DARK_BG = "rgb(15, 20, 32)"; // #0F1420
 const LIGHT_BG = "rgb(251, 247, 241)"; // #FBF7F1
 
+// The toggle works only once hydrated; the language switcher's links carry
+// data-ready after hydration (see shell.spec.ts), so wait for them first.
+const waitForHydration = (page: import("@playwright/test").Page) =>
+  expect(page.locator("a[data-ready]").first()).toBeAttached();
+
 const htmlBackground = (page: import("@playwright/test").Page) =>
   page.evaluate(
     () => getComputedStyle(document.documentElement).backgroundColor,
@@ -20,6 +25,7 @@ test.describe("system light", () => {
     page,
   }) => {
     await page.goto("/en");
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Dark" }).click();
     expect(await htmlBackground(page)).toBe(DARK_BG);
     expect(await page.evaluate(() => localStorage.getItem("ts_theme"))).toBe(
@@ -48,6 +54,7 @@ test.describe("system dark", () => {
   test("defaults to dark and the Light choice persists", async ({ page }) => {
     await page.goto("/it");
     expect(await htmlBackground(page)).toBe(DARK_BG);
+    await waitForHydration(page);
     await page.getByRole("button", { name: "Chiaro" }).click();
     await page.reload();
     expect(await htmlBackground(page)).toBe(LIGHT_BG);

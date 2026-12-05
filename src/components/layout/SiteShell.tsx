@@ -9,7 +9,7 @@ import { MAIN_ID } from "@/components/layout/SkipLink";
 
 // Only these namespaces are used by client components; the rest of the
 // messages stay on the server so the page payload stays small.
-const CLIENT_NAMESPACES = ["Theme", "Language"] as const;
+const CLIENT_NAMESPACES = ["Theme", "Language", "Waitlist"] as const;
 
 // Skip link, header, <main>, footer. Shared by the locale layout and the root
 // 404 (which renders outside the locale layout), so they cannot drift apart.

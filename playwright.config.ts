@@ -20,6 +20,16 @@ export default defineConfig({
     env: {
       NEXT_PUBLIC_SITE_URL:
         process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+      // The waitlist e2e never calls real services: emails go to .tmp/emails.jsonl,
+      // the database is the local PGlite one (empty DATABASE_URL counts as unset)
+      // and the rate limiter is in memory (no Upstash variables).
+      EMAIL_TRANSPORT: "log",
+      DATABASE_URL: "",
+      UPSTASH_REDIS_REST_URL: "",
+      UPSTASH_REDIS_REST_TOKEN: "",
+      KV_REST_API_URL: "",
+      KV_REST_API_TOKEN: "",
+      RESEND_API_KEY: "",
     },
   },
   projects: [

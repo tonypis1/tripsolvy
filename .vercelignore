@@ -1,0 +1,2 @@
+# Local-only data never uploaded with a CLI deploy (git-ignored too).
+.tmp
