@@ -135,12 +135,12 @@ Sono due stringhe casuali lunghe, **diverse tra loro**. Le generi sul tuo comput
 2. Incolla questo comando e premi Invio:
 
    ```powershell
-   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); ($b | ForEach-Object { $_.ToString("x2") }) -join ""
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Set-Clipboard -Value (($b | ForEach-Object { $_.ToString("x2") }) -join "")
    ```
 
-3. Esce una stringa di 64 caratteri (lettere e numeri). Copiala.
+3. Il comando non mostra niente: mette direttamente negli appunti una stringa di 64 caratteri (lettere e numeri). **Non copiarla dal terminale**: se va a capo, la copia porta con sé un "a capo" invisibile e Vercel blocca il deploy (errore `INVALID_CRON_SECRET`).
 4. In Vercel → **Settings → Environment Variables → Add**:
-   - **Key:** `CRON_SECRET`, **Value:** la stringa, **Environments:** Production e Preview, tipo **Secret**. Salva.
+   - **Key:** `CRON_SECRET`, **Value:** incolla con Ctrl+V (deve essere una sola riga, senza spazi prima o dopo), **Environments:** Production e Preview, tipo **Secret**. Salva.
 5. Ripeti i punti 2-4 per generare una **nuova** stringa e salvarla come `IP_HASH_SECRET` (Production e Preview, Secret).
 6. Chiudi PowerShell: le stringhe non restano salvate da nessuna parte.
 
