@@ -188,6 +188,8 @@ Se preferisci, fai questa parte insieme a me: avvisami e ti guido in diretta.
 
 Cosa dovresti vedere: in Neon, **Tables**, le tabelle `waitlist` e `waitlist_suppressions`.
 
+**Branch dell'anteprima.** L'anteprima non usa il branch principale ma una copia, `preview/feat/p1-waitlist`, che Neon crea al primo deploy dell'anteprima. Se quella copia è nata **prima** della migrazione, è senza tabelle e il modulo risponde "Qualcosa non ha funzionato da parte nostra". In questo caso: in Neon → **Branches** → `preview/feat/p1-waitlist` → menu **⋯ → Reset from parent** e conferma. La copia riparte dal branch principale con le tabelle. Contiene solo dati di prova, quindi non si perde niente di importante. Non serve rifare il deploy.
+
 ---
 
 ## Parte 7 - Prova sull'anteprima
