@@ -215,12 +215,11 @@
     },
     "waitlist": {
       "title": "Your place on the beta waitlist",
-      "lead": "The sign-up form opens here soon. Leave your email then, and we write when the beta starts.",
+      "lead": "Leave your email and we write to you when the beta opens. Only beta invites and launch news, nothing else.",
       "nextTitle": "Your next steps on the waitlist",
       "next1": "You confirm your email with one click.",
-      "next2": "We write when the beta opens for your city.",
-      "next3": "You can leave the list at any time.",
-      "soon": "Coming soon"
+      "next2": "We write to you when the beta opens.",
+      "next3": "You can leave the list at any time."
     },
     "photos": {
       "via": "Photos via Wikimedia Commons",
@@ -277,12 +276,116 @@
       },
       "join": {
         "q": "How do I join?",
-        "a": "The sign-up form opens on the home page soon; you will confirm your email with one click."
+        "a": "Sign up on the home page, then confirm your email with one click."
       },
       "delete": {
         "q": "How do I delete my data?",
         "a": "Every waitlist email has a link to leave the list, which deletes your details. You can also write to {email}."
       }
+    }
+  },
+  "Email": {
+    "confirm": {
+      "subject": "Confirm your spot on the {brand} list",
+      "preheader": "Confirm your email so we can invite you to the beta.",
+      "title": "Almost in. One click left.",
+      "intro": "You asked to join the {brand} waitlist. Tap the button and your spot is saved.",
+      "button": "Confirm",
+      "expiry": "The button works for 48 hours. After that you can simply sign up again.",
+      "fallback": "Button not working? Copy this link into your browser:",
+      "why": "You got this email because this address was entered on the {brand} waitlist. If you didn't ask for this, ignore it: your address is deleted automatically after 7 days.",
+      "promise": "We will only write to you about beta invitations and launch news. No spam, no sharing your address.",
+      "unsubscribe": "Leave the list and delete my details"
+    }
+  },
+  "Waitlist": {
+    "form": {
+      "email": "Your email",
+      "emailHint": "We send one email to confirm it's really you.",
+      "city": "Next city",
+      "party": "Who you travel with",
+      "optional": "optional",
+      "choose": "Not sure yet",
+      "cities": {
+        "rome": "Rome",
+        "paris": "Paris",
+        "barcelona": "Barcelona",
+        "lisbon": "Lisbon",
+        "amsterdam": "Amsterdam",
+        "other": "Somewhere else"
+      },
+      "parties": {
+        "solo": "Solo",
+        "couple": "As a couple",
+        "friends": "With friends",
+        "family": "Family with kids",
+        "work": "Work trip",
+        "other": "Other"
+      },
+      "consent": "Send me the confirmation email, then beta invites and launch news.",
+      "consentPrivacy": "Read <link>how your data is used</link>.",
+      "honeypot": "Leave this field empty",
+      "submit": "Join the waitlist",
+      "pending": "Sending…",
+      "errors": {
+        "email": "Write your email address with an @, like name@example.com.",
+        "consent": "Tick the box so we can send you the confirmation email.",
+        "rate_limited": "That's a lot of tries in a short time. Wait a few minutes, then try again.",
+        "server": "Something went wrong on our side. Your answers are still here: try again in a few minutes."
+      },
+      "successTitle": "Check your inbox",
+      "success": "If this address isn't confirmed yet, a confirmation link is on its way. Tap it within 48 hours to keep your spot. If you asked more than once, use the latest email we sent."
+    },
+    "confirm": {
+      "metaTitle": "Confirm your spot",
+      "checking": "Checking your link…",
+      "confirmed": {
+        "title": "You're in!",
+        "body": "Your spot on the waitlist is saved. What happens next:",
+        "next1": "We write to you when the beta opens.",
+        "next2": "Until then, no other emails.",
+        "next3": "Every email has a link to leave the list."
+      },
+      "already_confirmed": {
+        "title": "You're already on the list",
+        "body": "This address was confirmed before. Nothing else to do: we write when the beta opens."
+      },
+      "expired": {
+        "title": "This link has expired",
+        "body": "Confirmation links work for 48 hours. Sign up again below and we send you a fresh one."
+      },
+      "invalid": {
+        "title": "This link doesn't work",
+        "body": "It may have been used to leave the list, replaced by a newer link we sent, or copied only in part. You can sign up again from the home page."
+      },
+      "error": {
+        "title": "We couldn't check your link",
+        "body": "Something went wrong on our side. Open the link again in a few minutes."
+      },
+      "home": "Go to the sign-up form"
+    },
+    "unsubscribe": {
+      "metaTitle": "Leave the waitlist",
+      "checking": "Loading…",
+      "prompt": {
+        "title": "Leave the waitlist?",
+        "body": "We delete your email and your answers. We keep only a non-reversible fingerprint of the address, so we don't write to it again unless it is signed up again."
+      },
+      "button": "Leave the list and delete my data",
+      "pending": "Deleting…",
+      "unsubscribed": {
+        "title": "You're off the list",
+        "body": "Your email and answers are deleted. Changed your mind? You can sign up again from the home page."
+      },
+      "invalid": {
+        "title": "This link doesn't work",
+        "body": "This address may have left the list already, or the link was copied only in part."
+      },
+      "error": {
+        "title": "We couldn't delete your data yet",
+        "body": "Something went wrong on our side. Try the button again in a few minutes."
+      },
+      "home": "Back to the home page"
     }
   }
 }

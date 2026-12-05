@@ -16,5 +16,8 @@ export default defineConfig({
     // Lets the env modules load under test without a .env.local.
     env: { NEXT_PUBLIC_SITE_URL: "http://localhost:3000" },
     include: ["tests/unit/**/*.test.ts"],
+    // next-intl's navigation imports `next/navigation` without an extension, which
+    // plain Node ESM cannot resolve; inlining lets Vite resolve it (render tests).
+    server: { deps: { inline: ["next-intl"] } },
   },
 });
