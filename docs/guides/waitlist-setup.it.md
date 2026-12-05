@@ -176,11 +176,15 @@ Se preferisci, fai questa parte insieme a me: avvisami e ti guido in diretta.
 4. Scrivi questo comando, incollando la stringa al posto di `INCOLLA-QUI` (dentro le virgolette), e premi Invio:
 
    ```powershell
-   $env:DATABASE_URL="INCOLLA-QUI"; pnpm db:migrate
+   $env:DATABASE_URL="INCOLLA-QUI"; & "C:\Program Files\nodejs\node.exe" .\node_modules\drizzle-kit\bin.cjs migrate
    ```
+
+   Il comando usa Node direttamente, quindi funziona anche se PowerShell non trova `pnpm`. Chi ha `pnpm` nel PATH può usare `pnpm db:migrate`, che fa la stessa cosa.
 
 5. Alla fine dovresti vedere un messaggio che conferma che le migrazioni sono state applicate, senza errori in rosso.
 6. Chiudi PowerShell (così la stringa sparisce dalla memoria).
+
+> **Attenzione:** quel terminale ora contiene la password del database. **Non allegarlo e non copiarlo in chat.** Se c'è un errore, scrivimi solo il messaggio di errore, senza la riga con `DATABASE_URL`.
 
 Cosa dovresti vedere: in Neon, **Tables**, le tabelle `waitlist` e `waitlist_suppressions`.
 
