@@ -14,13 +14,13 @@ Questa informativa spiega quali dati personali raccoglie {brand} su questo sito,
 
 ### Quando ti iscrivi alla lista d'attesa
 
-- **Cosa:** il tuo indirizzo email; la lingua della pagina da cui ti sei iscritto; se vuoi, la prossima città che pensi di visitare e con chi viaggi (solo se li scegli); la versione del testo di consenso che hai accettato; le date di iscrizione, di conferma e delle email che ti abbiamo inviato (con un contatore che limita quante te ne mandiamo); un'impronta (hash) del link di conferma, che scade dopo 48 ore.
+- **Cosa:** il tuo indirizzo email; la lingua della pagina da cui ti sei iscritto; se vuoi, la prossima città che pensi di visitare e con chi viaggi (solo se li scegli); la versione del testo di consenso che hai accettato; le date di iscrizione, di conferma e delle email che ti abbiamo inviato (con un contatore che limita quante te ne mandiamo); un'impronta (hash) del codice contenuto nei link che ti inviamo via email: il link di conferma smette di funzionare dopo 48 ore, mentre quello per lasciare la lista funziona finché sei iscritto.
 - **Perché:** per verificare che l'indirizzo sia davvero tuo (doppia conferma), per invitarti alla beta e per avvisarti quando l'app sarà disponibile. Le due risposte facoltative ci aiutano a invitare un gruppo di tester vario. Non usiamo i tuoi dati per nient'altro e non li vendiamo mai.
 - **Base giuridica:** il tuo consenso (art. 6, par. 1, lett. a) GDPR), che dai spuntando la casella del modulo. Puoi revocarlo in qualsiasi momento con il link presente in ogni email o scrivendo a {contactEmail}.
 
 ### Per proteggere il modulo dagli abusi
 
-- **Cosa:** finché la tua iscrizione attende la conferma, conserviamo un hash con chiave segreta (HMAC) del tuo indirizzo IP, mai l'indirizzo IP in chiaro; lo cancelliamo appena confermi. Per limitare i tentativi ripetuti usiamo anche dei contatori di breve durata, legati a un hash del tuo indirizzo IP e del tuo indirizzo email, che scadono dopo circa 10 minuti.
+- **Cosa:** finché la tua iscrizione attende la conferma, conserviamo un hash con chiave segreta (HMAC) del tuo indirizzo IP, mai l'indirizzo IP in chiaro; lo cancelliamo appena confermi. Per limitare i tentativi ripetuti usiamo anche dei contatori di breve durata, legati a un hash del tuo indirizzo IP e del tuo indirizzo email, che scadono dopo circa 20 minuti.
 - **Perché:** per bloccare iscrizioni automatiche o ripetute e mantenere il servizio sicuro.
 - **Base giuridica:** il nostro legittimo interesse a mantenere sicuri il sito e la lista d'attesa (art. 6, par. 1, lett. f) GDPR).
 
@@ -32,7 +32,7 @@ Questa informativa spiega quali dati personali raccoglie {brand} su questo sito,
 
 ### Statistiche d'uso, solo se accetti
 
-- **Cosa:** solo se accetti le statistiche nel banner dei cookie, contiamo le visite e alcune azioni con PostHog: pagina vista, modulo della lista d'attesa inviato, iscrizione confermata, pulsanti cliccati, lingua cambiata, prezzi visti, domanda delle FAQ aperta. PostHog assegna al tuo browser un identificativo casuale e riceve l'indirizzo della pagina, il tipo di browser e di dispositivo e, come per qualsiasi richiesta web, il tuo indirizzo IP, da cui può ricavare una posizione approssimativa. Non inviamo mai la tua email né quello che scrivi nei moduli: il tracciamento automatico dei clic e la registrazione delle sessioni sono disattivati, e il codice del link di conferma viene tolto dagli indirizzi delle pagine prima di qualsiasi invio.
+- **Cosa:** solo se accetti le statistiche nel banner dei cookie, contiamo le visite e alcune azioni con PostHog: home page vista, modulo della lista d'attesa inviato, iscrizione confermata, pulsanti cliccati, lingua cambiata, prezzi visti, domanda delle FAQ aperta. PostHog assegna al tuo browser un identificativo casuale e riceve l'indirizzo della pagina, il tipo di browser e di dispositivo e, come per qualsiasi richiesta web, il tuo indirizzo IP, da cui può ricavare una posizione approssimativa. Non inviamo mai la tua email né quello che scrivi nei moduli: il tracciamento automatico dei clic e la registrazione delle sessioni sono disattivati, e il codice del link di conferma viene tolto dagli indirizzi delle pagine prima di qualsiasi invio.
 - **Perché:** per capire quali pagine sono utili a chi visita il sito e migliorarlo.
 - **Base giuridica:** il tuo consenso (art. 6, par. 1, lett. a) GDPR e art. 122 del Codice privacy). Senza consenso lo strumento di statistica non viene nemmeno caricato. Puoi cambiare scelta in qualsiasi momento da "Impostazioni cookie", in fondo a ogni pagina.
 
@@ -49,8 +49,8 @@ Per navigare sul sito non devi darci alcun dato personale. Senza un indirizzo em
 - **Iscrizioni non confermate:** cancellate in automatico 7 giorni dopo l'iscrizione.
 - **Hash dell'indirizzo IP:** cancellato quando confermi, oppure insieme all'iscrizione non confermata dopo 7 giorni.
 - **Iscrizioni confermate:** conservate finché non lasci la lista o fino alla fine della selezione dei tester della beta, se avviene prima.
-- **Quando lasci la lista:** cancelliamo il tuo indirizzo email e le tue risposte. Conserviamo solo un'impronta non reversibile (hash SHA-256) dell'indirizzo, per non scriverti mai più. Se ti iscrivi di nuovo e confermi, l'impronta viene eliminata.
-- **Contatori contro gli abusi:** circa 10 minuti.
+- **Quando lasci la lista:** cancelliamo il tuo indirizzo email e le tue risposte. Conserviamo solo un'impronta non reversibile (hash SHA-256) dell'indirizzo, per non scriverti più, a meno che l'indirizzo non venga iscritto di nuovo. Se ti iscrivi di nuovo e confermi, l'impronta viene eliminata.
+- **Contatori contro gli abusi:** circa 20 minuti.
 - **Statistiche d'uso:** fino a 12 mesi.
 - **Log tecnici:** per il breve periodo stabilito dal fornitore di hosting.
 - **Email che ci invii:** per il tempo necessario a gestire la tua richiesta.
@@ -66,11 +66,11 @@ Usiamo questi fornitori (responsabili del trattamento), ciascuno vincolato da un
 | Resend (Plus Five Five, Inc.) | Invia le email di conferma e della lista d'attesa     | Le email partono dall'Irlanda (eu-west-1); Resend conserva i dati dell'account e i log delle email negli Stati Uniti                             |
 | Upstash, Inc.                 | Conserva i contatori di breve durata contro gli abusi | Regione UE                                                                                                                                       |
 | PostHog, Inc.                 | Statistiche d'uso, solo dopo il tuo consenso          | PostHog EU Cloud, Francoforte (Germania)                                                                                                         |
-| Hostinger                     | Ospita la nostra casella {contactEmail}               | Data center nell'UE (Francia o Germania)                                                                                                         |
+| Hostinger International Ltd.  | Ospita la nostra casella {contactEmail}               | Data center nell'UE (Francia o Germania)                                                                                                         |
 
 ## Trasferimenti fuori dall'Unione europea
 
-Alcuni fornitori hanno sede negli Stati Uniti (Vercel, Resend) e possono trattare lì una parte dei tuoi dati. Questi trasferimenti sono coperti dalle Clausole contrattuali standard della Commissione europea e, se il fornitore è certificato, dall'EU-U.S. Data Privacy Framework. Puoi chiederci maggiori informazioni su queste garanzie a {contactEmail}.
+Diversi nostri fornitori sono società statunitensi: Vercel, Resend, Neon (Databricks), Upstash e PostHog. Due di loro conservano una parte dei tuoi dati negli Stati Uniti: Vercel (per esempio i log tecnici) e Resend (dati dell'account e log delle email). Gli altri conservano i tuoi dati in regioni UE ma, in quanto società statunitensi, possono accedervi da fuori dall'UE, per esempio per assistenza o manutenzione. Questi trasferimenti ed eventuali accessi sono coperti dalle Clausole contrattuali standard della Commissione europea e, se il fornitore è certificato, dall'EU-U.S. Data Privacy Framework. Puoi chiederci maggiori informazioni su queste garanzie a {contactEmail}.
 
 ## I tuoi diritti
 
@@ -84,7 +84,7 @@ Hai diritto di:
 - opporti ai trattamenti basati sul nostro legittimo interesse;
 - revocare il consenso in qualsiasi momento, senza effetti su quanto fatto prima.
 
-Per esercitare questi diritti scrivi a {contactEmail}. Ti risponderemo entro un mese. Ogni email della lista d'attesa contiene anche un link che cancella i tuoi dati con un clic.
+Per esercitare questi diritti scrivi a {contactEmail}. Ti risponderemo entro un mese. Ogni email della lista d'attesa contiene anche un link che ti permette di cancellare i tuoi dati.
 
 Se ritieni che trattiamo i tuoi dati in modo illecito, puoi presentare reclamo al Garante per la protezione dei dati personali ([www.garanteprivacy.it](https://www.garanteprivacy.it)) o all'autorità del Paese UE in cui vivi o lavori.
 

@@ -26,7 +26,7 @@ Non usare il sito in modo improprio: per esempio non iscrivere altre persone sen
 
 ## Proprietà intellettuale
 
-Il nome, il logotipo, i testi e la grafica del sito appartengono a {controllerName} o sono usati su licenza. Le fotografie sono accreditate nella pagina in cui compaiono. Non puoi copiarli o riutilizzarli senza permesso, oltre a quanto consentito dalla legge.
+Il nome, il logotipo, i testi e la grafica del sito appartengono a {controllerName} o sono usati su licenza: non puoi copiarli o riutilizzarli senza permesso, oltre a quanto consentito dalla legge. Le fotografie sono usate secondo le rispettive licenze e i crediti richiesti dalle licenze sono elencati nella home page; il riutilizzo di una fotografia segue la sua licenza.
 
 ## Responsabilità
 

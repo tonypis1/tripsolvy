@@ -26,7 +26,7 @@ Do not misuse the website: for example, do not sign up other people without thei
 
 ## Intellectual property
 
-The name, wordmark, texts and design of the website belong to {controllerName} or are used under licence. Photographs are credited on the page where they appear. You may not copy or reuse them without permission, beyond what the law allows.
+The name, wordmark, texts and design of the website belong to {controllerName} or are used under licence: you may not copy or reuse them without permission, beyond what the law allows. Photographs are used under their own licences, and the credits their licences require are listed on the home page; reuse of a photograph follows its licence.
 
 ## Liability
 

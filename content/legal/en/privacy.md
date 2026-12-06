@@ -14,13 +14,13 @@ This notice explains what personal data {brand} collects on this website, why, f
 
 ### When you join the waitlist
 
-- **What:** your email address; the language of the page you signed up from; optionally, the next city you plan to visit and who you travel with (only if you pick them); the version of the consent text you accepted; the dates of sign-up, confirmation and of the emails we sent you (with a counter that limits how many we send); a fingerprint (hash) of the confirmation link, which expires after 48 hours.
+- **What:** your email address; the language of the page you signed up from; optionally, the next city you plan to visit and who you travel with (only if you pick them); the version of the consent text you accepted; the dates of sign-up, confirmation and of the emails we sent you (with a counter that limits how many we send); a fingerprint (hash) of the code in the links we email you: the confirmation link stops working after 48 hours, while the link to leave the list keeps working for as long as you are on it.
 - **Why:** to confirm the address is really yours (double opt-in), to invite you to the beta and to tell you when the app launches. The two optional answers help us invite a varied group of beta testers. We use your data for nothing else, and we never sell it.
 - **Legal basis:** your consent (Article 6(1)(a) GDPR), given by ticking the box on the form. You can withdraw it at any time with the link in every email or by writing to {contactEmail}.
 
 ### To protect the form from abuse
 
-- **What:** while your sign-up is waiting for confirmation, we keep a keyed hash (HMAC) of your IP address, never the IP address itself; it is deleted as soon as you confirm. To limit repeated attempts we also keep short-lived counters keyed by a hash of your IP address and of your email address, which expire after about 10 minutes.
+- **What:** while your sign-up is waiting for confirmation, we keep a keyed hash (HMAC) of your IP address, never the IP address itself; it is deleted as soon as you confirm. To limit repeated attempts we also keep short-lived counters keyed by a hash of your IP address and of your email address, which expire after about 20 minutes.
 - **Why:** to stop automated or repeated sign-ups and to keep the service secure.
 - **Legal basis:** our legitimate interest in keeping the website and the waitlist secure (Article 6(1)(f) GDPR).
 
@@ -32,7 +32,7 @@ This notice explains what personal data {brand} collects on this website, why, f
 
 ### Usage statistics, only if you accept
 
-- **What:** only if you accept analytics in the cookie banner, we count visits and a few actions with PostHog: page viewed, waitlist form sent, waitlist confirmed, buttons clicked, language switched, pricing viewed, FAQ question opened. PostHog assigns your browser a random identifier and receives the page address, your browser and device type and, as with any web request, your IP address, from which it can work out an approximate location. We never send your email or anything you type into a form: automatic click tracking and session recording are switched off, and the confirmation-link token is removed from page addresses before anything is sent.
+- **What:** only if you accept analytics in the cookie banner, we count visits and a few actions with PostHog: home page viewed, waitlist form sent, waitlist confirmed, buttons clicked, language switched, pricing viewed, FAQ question opened. PostHog assigns your browser a random identifier and receives the page address, your browser and device type and, as with any web request, your IP address, from which it can work out an approximate location. We never send your email or anything you type into a form: automatic click tracking and session recording are switched off, and the confirmation-link token is removed from page addresses before anything is sent.
 - **Why:** to understand which pages help visitors and improve the website.
 - **Legal basis:** your consent (Article 6(1)(a) GDPR and Article 122 of the Italian Privacy Code). Without it, the analytics tool is not even loaded. You can change your choice at any time from "Cookie settings" at the bottom of every page.
 
@@ -49,8 +49,8 @@ You do not have to give us any personal data to browse the website. Without an e
 - **Sign-ups not confirmed:** deleted automatically 7 days after sign-up.
 - **IP address hash:** deleted when you confirm, or with the unconfirmed sign-up after 7 days.
 - **Confirmed sign-ups:** kept until you leave the list or until beta recruitment ends, whichever comes first.
-- **When you leave the list:** your email address and answers are deleted. We keep only a non-reversible fingerprint (SHA-256 hash) of the address, so that we never write to it again. If you sign up again and confirm, the fingerprint is removed.
-- **Abuse-prevention counters:** about 10 minutes.
+- **When you leave the list:** your email address and answers are deleted. We keep only a non-reversible fingerprint (SHA-256 hash) of the address, so that we do not write to it again unless it is signed up again. If you sign up again and confirm, the fingerprint is removed.
+- **Abuse-prevention counters:** about 20 minutes.
 - **Usage statistics:** up to 12 months.
 - **Technical logs:** for the short period set by our hosting provider.
 - **Emails you send us:** as long as needed to handle your request.
@@ -66,11 +66,11 @@ We use these providers (data processors), each bound by a data processing agreem
 | Resend (Plus Five Five, Inc.) | Sends the confirmation and waitlist emails       | Emails are sent from Ireland (eu-west-1); Resend stores account data and email logs in the United States                 |
 | Upstash, Inc.                 | Stores the short-lived abuse-prevention counters | EU region                                                                                                                |
 | PostHog, Inc.                 | Usage statistics, only after your consent        | PostHog EU Cloud, Frankfurt (Germany)                                                                                    |
-| Hostinger                     | Hosts our mailbox {contactEmail}                 | EU data centres (France or Germany)                                                                                      |
+| Hostinger International Ltd.  | Hosts our mailbox {contactEmail}                 | EU data centres (France or Germany)                                                                                      |
 
 ## Transfers outside the European Union
 
-Some providers are based in the United States (Vercel, Resend) and may process some of your data there. These transfers are covered by the European Commission's Standard Contractual Clauses and, where the provider is certified, by the EU-U.S. Data Privacy Framework. You can ask us for more information on these safeguards at {contactEmail}.
+Several of our providers are US companies: Vercel, Resend, Neon (Databricks), Upstash and PostHog. Two of them store some of your data in the United States: Vercel (for example technical logs) and Resend (account data and email logs). The others keep your data in EU regions, but as US companies they may access it from outside the EU, for example for support or maintenance. These transfers and any such access are covered by the European Commission's Standard Contractual Clauses and, where the provider is certified, by the EU-U.S. Data Privacy Framework. You can ask us for more information on these safeguards at {contactEmail}.
 
 ## Your rights
 
@@ -84,7 +84,7 @@ You have the right to:
 - object to processing based on our legitimate interest;
 - withdraw your consent at any time, without affecting what was done before.
 
-To use any of these rights, write to {contactEmail}. We will reply within one month. Every waitlist email also has a link that deletes your data in one click.
+To use any of these rights, write to {contactEmail}. We will reply within one month. Every waitlist email also has a link that lets you delete your data.
 
 If you believe we are handling your data unlawfully, you can lodge a complaint with the Italian data protection authority, the Garante per la protezione dei dati personali ([www.garanteprivacy.it](https://www.garanteprivacy.it)), or with the authority of the EU country where you live or work.
 
