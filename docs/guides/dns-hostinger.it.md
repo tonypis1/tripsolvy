@@ -11,6 +11,8 @@ Tempo stimato: 20-30 minuti, più l'attesa perché i nuovi indirizzi si diffonda
 - `https://www.tripsolvy.com` che porta automaticamente a `https://tripsolvy.com`.
 - La casella `infots@tripsolvy.com` che continua a funzionare come prima.
 
+**Quando farla:** solo dopo l'ok del legale e dopo il passaggio a Vercel Pro (passi 1 e 2 di `go-live-checklist.it.md`). Collegare il dominio rende il sito pubblico su `tripsolvy.com`.
+
 **Cosa ti serve**
 
 - L'accesso al pannello **Hostinger** (hPanel) del dominio `tripsolvy.com`.

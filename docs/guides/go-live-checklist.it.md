@@ -39,7 +39,9 @@ Se in qualunque passo ti viene chiesta una carta di credito che non è quella di
 | 8 | Prova finale in produzione | Claude | questa lista, passo 8 |
 | 9 | Annuncio | Tu | questa lista, passo 9 |
 
-I passi 3, 4 e 5 si possono fare in parallelo mentre aspetti il legale. Il passo 7 va dopo il 3. Il passo 8 va dopo tutti gli altri.
+**Ordine obbligatorio:** il dominio `tripsolvy.com` si collega (passo 3) e il sito di produzione si rifà (passo 7) **solo dopo** l'ok del legale (passo 1) **e** dopo il passaggio a Vercel Pro (passo 2). Prima, il sito non deve essere raggiungibile pubblicamente su `tripsolvy.com`: raccoglierebbe iscrizioni vere con testi legali ancora in bozza e su un piano (Hobby) che non ammette uso commerciale.
+
+Mentre aspetti il legale puoi preparare, **senza collegare il dominio**: il passo 4 (Resend: dominio verificato ed email) e il passo 5 (PostHog: account, impostazioni, chiave su Vercel). Il passo 6 si può fare in qualsiasi momento. Il passo 3 e il passo 7 partono solo dopo i passi 1 e 2. Il passo 8 va dopo tutti gli altri.
 
 ---
 
@@ -49,14 +51,18 @@ I testi legali sono **bozze scritte da noi**: finché un legale non li approva, 
 
 ### 1.1 - Cosa mandare al legale
 
-Manda al legale questi link (aprili sull'indirizzo che usi per la prova, in italiano e in inglese; sostituisci `tripsolvy.com` con l'indirizzo dell'anteprima se il dominio non è ancora pronto):
+Il legale **non ha accesso a Vercel** e le anteprime di Vercel sono dietro il tuo login: non mandargli link di anteprima. Per far leggere i testi senza dargli accesso, scrivi a Claude **"prepara i testi per il legale"**: Claude ti consegna i sei testi legali (italiano e inglese) come file da allegare a una tua email (i file markdown nella cartella `content/legal`, oppure, se preferisci, in PDF). In alternativa, quando il sito sarà pubblico (dopo il passo 7), puoi mandargli gli indirizzi pubblici. Ma il passo 7 viene dopo l'ok del legale: per questo la strada normale è mandare i file.
 
-- Informativa privacy: `/it/privacy` e `/en/privacy`
-- Termini d'uso: `/it/terms` e `/en/terms`
-- Informativa cookie: `/it/cookies` e `/en/cookies`
+I testi da fargli leggere sono questi (in italiano e in inglese):
+
+- Informativa privacy (italiano e inglese)
+- Termini d'uso (italiano e inglese)
+- Informativa cookie (italiano e inglese)
 - Il testo del consenso nel modulo della lista d'attesa (la frase sotto la casella e il link all'informativa): nel file `messages/it.json` la chiave `Waitlist.form.consent` e `Waitlist.form.consentPrivacy`; in inglese `messages/en.json`, stesse chiavi. Puoi chiedere a Claude di mandarti le due frasi già pronte da incollare in un messaggio.
 - L'email di conferma che riceve chi si iscrive (oggetto e testo): chiedi a Claude di inviarti il testo in italiano e in inglese, oppure iscriviti tu con un indirizzo tuo e inoltra l'email al legale.
 - Il testo del banner dei cookie: chiave `Consent` in `messages/it.json` e `messages/en.json`.
+
+Il messaggio al legale lo mandi **tu**: Claude non scrive mai a terzi.
 
 Spiega al legale che: il titolare è tu come persona fisica (decisione D34, per ora, in attesa di una società); il sito è informativo, **senza acquisti**; i prezzi sono quelli previsti per il futuro; non c'è un indirizzo postale nell'informativa (decisione D30).
 
@@ -94,7 +100,7 @@ Cosa dovresti vedere (dopo il merge): le pagine `/it/privacy`, `/it/terms` e `/i
 
 ## Passo 2 - Passare a Vercel Pro (Tu)
 
-Vercel Hobby è solo per uso personale e non commerciale: per il sito pubblico serve Pro (decisione D15, il tuo ok è già dato).
+Vercel Hobby è solo per uso personale e non commerciale: per il sito pubblico serve Pro (decisione D15, il tuo ok è già dato). **Quando:** dopo l'ok del legale (passo 1) e **prima** di collegare il dominio (passo 3). Non prima dell'ok del legale, per non pagare mesi di abbonamento in attesa.
 
 1. Segui la sezione "Cose da sapere sul piano" in `vercel-setup.it.md` e poi: dashboard Vercel → **Settings** → **Billing** → sotto **Plan** clicca **Upgrade**.
 2. Controlla il **prezzo mostrato nella schermata di pagamento** (circa 20 dollari al mese, IVA esclusa). Se è diverso, fermati e scrivimi.
@@ -105,6 +111,8 @@ Cosa dovresti vedere: in alto, accanto al tuo nome, "Pro" al posto di "Hobby".
 ---
 
 ## Passo 3 - Dominio e DNS (Tu)
+
+**Non iniziare** finché non hai l'ok del legale (passo 1) e Vercel Pro attivo (passo 2): da qui in poi il sito diventa pubblico su `tripsolvy.com`.
 
 Segui `dns-hostinger.it.md`, dalla Parte 1 alla Parte 5. Ricorda: su Hostinger si aggiunge e non si cancella; **i record `MX` della posta non si toccano mai**.
 
@@ -169,8 +177,8 @@ Controllato il 2026-12-06 sulle pagine ufficiali:
 | Resend | Niente: si accetta con i termini di servizio. Resend scrive che la copia eseguita si vede nel pannello Resend. | <https://resend.com/legal/dpa> |
 | Hostinger | Niente: il DPA è allegato ai termini di servizio. | <https://www.hostinger.com/legal/dpa> |
 | PostHog | **Da fare tu, in 5 minuti:** vai su <https://app.posthog.com/legal> (ti porta alla tua regione), clicca **+ New**, scegli **Data Processing Agreement (DPA)**, inserisci i dati richiesti (vedi sotto) e clicca **Send for signature**. Ti arriva un'email con PandaDoc: firma lì (PostHog ha già firmato). Alla fine ricevi il documento firmato: salvalo. È disponibile anche sul piano gratuito. | <https://posthog.com/docs/privacy> (testo di anteprima: <https://posthog.com/dpa>) |
-| Neon | La pagina pubblica non dice se serva un'azione. **Non fare niente: ne parlo io con il legale** (domanda 15). | <https://neon.com/dpa> |
-| Upstash | Il testo del DPA è pubblico (è un file PDF), ma non ho potuto leggerne il contenuto per capire se si accetta in automatico. **Non fare niente: ne parlo io con il legale** (domanda 15). | <https://upstash.com/trust/dpa.pdf> |
+| Neon | La pagina pubblica non dice se serva un'azione. **Non fare niente: è la domanda 15 della lista, la mandi tu al legale.** | <https://neon.com/dpa> |
+| Upstash | Il testo del DPA è pubblico (è un file PDF), ma non ho potuto leggerne il contenuto per capire se si accetta in automatico. **Non fare niente: è la domanda 15 della lista, la mandi tu al legale.** | <https://upstash.com/trust/dpa.pdf> |
 
 Per il modulo di PostHog: PostHog chiede la "ragione sociale". Finché non esiste la società, scrivi il tuo nome e cognome come persona fisica (lo stesso dell'informativa privacy) e indica come contatto `infots@tripsolvy.com`. Se il modulo non lo accetta, fermati e scrivimi.
 
@@ -188,7 +196,7 @@ Cosa dovresti vedere: una regione europea (Frankfurt o Ireland).
 
 ## Passo 7 - Indirizzo del sito e nuovo deploy (Tu, oppure Claude dopo il tuo ok)
 
-Quando il dominio funziona (passo 3), il sito deve sapere il suo indirizzo: segui `dns-hostinger.it.md`, **Parte 6** (cambia `NEXT_PUBLIC_SITE_URL` in Production in `https://tripsolvy.com` e fai **Redeploy** della produzione). Questo deploy porta con sé anche `NEXT_PUBLIC_POSTHOG_KEY` (passo 5).
+Quando il dominio funziona (passo 3, quindi dopo i passi 1 e 2), il sito deve sapere il suo indirizzo: segui `dns-hostinger.it.md`, **Parte 6** (cambia `NEXT_PUBLIC_SITE_URL` in Production in `https://tripsolvy.com` e fai **Redeploy** della produzione). Questo deploy porta con sé anche `NEXT_PUBLIC_POSTHOG_KEY` (passo 5).
 
 Poi controlla **tu** le variabili di produzione. In Vercel → **Settings** → **Environment Variables**, devono esserci tutte, con questi nomi (i valori non si guardano e non si mandano a nessuno):
 
@@ -204,7 +212,7 @@ Poi controlla **tu** le variabili di produzione. In Vercel → **Settings** → 
 | `NEXT_PUBLIC_POSTHOG_KEY` | solo Production | Passo 5. Senza, le statistiche restano spente |
 | `ENABLE_EXPERIMENTAL_COREPACK` | tutti | Vale `1` |
 
-Se una manca, la costruzione della produzione si ferma con un errore che dice quale (le quattro obbligatorie sono database, `RESEND_API_KEY`, `IP_HASH_SECRET`, `CRON_SECRET` e Redis).
+Se una manca, la costruzione della produzione si ferma con un errore che dice quale (le cinque obbligatorie sono database, `RESEND_API_KEY`, `IP_HASH_SECRET`, `CRON_SECRET` e Redis).
 
 ---
 
