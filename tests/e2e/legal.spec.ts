@@ -7,19 +7,20 @@ const DRAFT = {
   it: "Bozza — in revisione legale",
 } as const;
 
-// While LEGAL.reviewedByLawyer is false every legal page carries the draft
-// banner. These pages are static and must be complete without JavaScript.
+// The lawyer approved the texts (LEGAL.reviewedByLawyer is true, D35), so no
+// legal page carries the draft banner. These pages are static and must be
+// complete without JavaScript.
 test.describe("legal pages without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
 
   for (const locale of ["en", "it"] as const) {
     for (const slug of SLUGS) {
-      test(`/${locale}/${slug} renders with the draft banner`, async ({
+      test(`/${locale}/${slug} renders without the draft banner`, async ({
         page,
       }) => {
         const response = await page.goto(`/${locale}/${slug}`);
         expect(response?.status()).toBe(200);
-        await expect(page.getByText(DRAFT[locale])).toBeVisible();
+        await expect(page.getByText(DRAFT[locale])).toHaveCount(0);
         await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
         await expect(
           page.locator("main h2").first(),
