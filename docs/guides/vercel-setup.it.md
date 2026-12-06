@@ -33,8 +33,12 @@ Cosa dovresti vedere: la tua dashboard di Vercel, con scritto "Hobby" in alto ac
 Cose da sapere sul piano:
 
 - **Ora usiamo Hobby (gratis).** Non devi inserire nessuna carta di credito.
-- **Al lancio pubblico (Fase 1) passeremo a Pro** (decisione D15 del progetto), perché il piano Hobby è pensato per sviluppare e provare, a uso personale e non commerciale (vedi i Termini di Vercel, link in fondo). Non farlo adesso.
-- Con Hobby i server funzionano in **una sola regione** (per noi Francoforte, `fra1`). Va benissimo.
+- **Hobby è solo per uso personale e non commerciale.** I Termini di Vercel dicono che il piano Hobby si usa per scopi personali o non commerciali (link in fondo). Va bene per sviluppare e provare, **non per il sito pubblico e commerciale**.
+- **Al lancio pubblico (Fase 1) passiamo a Pro** (decisione D15 del progetto, il tuo ok è già dato). Non farlo adesso: si fa nella lista di controllo di lancio (`go-live-checklist.it.md`), dopo l'ok del legale.
+- **Quanto costa Pro:** secondo le pagine ufficiali di Vercel (controllate il 2026-12-06) il piano Pro costa **20 dollari al mese** per un posto che può pubblicare (il tuo), con **20 dollari al mese di credito d'uso inclusi**. I prezzi sono in dollari **IVA esclusa**: l'IVA si aggiunge in base all'indirizzo di fatturazione. Gli utenti che possono solo guardare (Viewer) sono gratis; ogni posto in più che pubblica costa altri 20 dollari al mese. Controlla sempre il prezzo sulla schermata di pagamento prima di confermare.
+- **Come si passa a Pro (quando sarà il momento):** dashboard → **Settings** → **Billing** → sotto **Plan** il pulsante **Upgrade** → (aggiungi eventuali colleghi: non serve) → inserisci la carta → **Confirm and Upgrade**. La carta la inserisci tu, solo nella pagina di Vercel.
+- Con Hobby i server funzionano in **una sola regione** (per noi Francoforte, `fra1`). Va benissimo. Passando a Pro la regione resta quella indicata nel file `vercel.json` (Francoforte).
+- Il dominio `tripsolvy.com` si collega a Vercel con un'altra guida: `dns-hostinger.it.md`.
 
 ---
 
@@ -189,5 +193,8 @@ Fai uno screenshot e mandacelo: le schermate di Vercel e GitHub cambiano spesso.
 - Corepack e `ENABLE_EXPERIMENTAL_COREPACK`: <https://vercel.com/docs/builds/configure-a-build#corepack>
 - Impostazioni di build e Framework Preset: <https://vercel.com/docs/builds/configure-a-build>
 - Prezzi e piani: <https://vercel.com/docs/pricing>
+- Piano Pro (20 dollari al mese, IVA esclusa, credito incluso, posti Viewer gratuiti): <https://vercel.com/docs/plans/pro-plan>
+- Passare da Hobby a Pro (percorso **Settings** → **Billing** → **Upgrade**): <https://vercel.com/docs/plans/hobby>
+- Pagina prezzi: <https://vercel.com/pricing>
 - Termini di Vercel (uso corretto, piano Hobby): <https://vercel.com/legal/terms#fair-use>
 - Push protection di GitHub: <https://docs.github.com/en/code-security/secret-scanning/enabling-secret-scanning-features/enabling-push-protection-for-your-repository>

@@ -9,7 +9,7 @@ Tempo stimato: 45-60 minuti, più l'attesa per la verifica del dominio email (di
 
 - Un database in Europa (Neon, Francoforte) dove vengono salvate le iscrizioni.
 - Il servizio anti-abuso (Upstash Redis) che limita i tentativi ripetuti.
-- L'invio delle email di conferma da `infots@tripsolvy.com` (Resend, server in Irlanda).
+- L'invio delle email di conferma da `infots@tripsolvy.com` (Resend: le email partono dalla regione europea di Irlanda, ma Resend conserva i dati dell'account e i registri delle email negli Stati Uniti).
 - Le chiavi segrete per la pulizia notturna e per cifrare gli indirizzi IP.
 - Un'anteprima funzionante, su cui provare iscrizione, conferma e cancellazione prima di pubblicare.
 
@@ -75,9 +75,11 @@ Se vedi nomi diversi da questi due gruppi, scrivimi quali sono (solo i **nomi**,
 
 ---
 
-## Parte 3 - Email: Resend (Irlanda)
+## Parte 3 - Email: Resend (invio dall'Irlanda)
 
 Resend invia le email di conferma. Prima si aggiunge il dominio (regione europea), poi si crea la chiave.
+
+Una precisione sulla regione: scegliendo **eu-west-1 (Ireland)** le email vengono inviate da server in Irlanda. Resend però conserva i dati dell'account, i metadati e i registri (log) delle email **negli Stati Uniti**, qualunque regione tu scelga (fonte: <https://resend.com/docs/dashboard/domains/regions>). Per questo l'informativa privacy lo dice apertamente.
 
 ### 3a. Aggiungere il dominio con regione europea
 
@@ -103,7 +105,7 @@ Questi record dicono alle caselle di posta che le email partite da Resend sono d
 
 Cosa dovresti vedere: il dominio `tripsolvy.com` su Resend con lo stato **Verified**.
 
-> Il record DMARC (protezione extra contro chi finge di essere noi) lo aggiungiamo insieme al lancio, con la guida del dominio.
+> Il record DMARC (protezione extra contro chi finge di essere noi) e il controllo dettagliato dei record sono nella guida `resend-setup.it.md`, da seguire prima del lancio.
 
 ### 3c. Creare la chiave API
 
