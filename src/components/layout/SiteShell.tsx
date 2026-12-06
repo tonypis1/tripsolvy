@@ -1,6 +1,8 @@
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import type { ReactNode } from "react";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { PhotoCredits } from "@/components/landing/PhotoCredits";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -9,7 +11,7 @@ import { MAIN_ID } from "@/components/layout/SkipLink";
 
 // Only these namespaces are used by client components; the rest of the
 // messages stay on the server so the page payload stays small.
-const CLIENT_NAMESPACES = ["Theme", "Language", "Waitlist"] as const;
+const CLIENT_NAMESPACES = ["Theme", "Language", "Waitlist", "Consent"] as const;
 
 // Skip link, header, <main>, footer. Shared by the locale layout and the root
 // 404 (which renders outside the locale layout), so they cannot drift apart.
@@ -48,6 +50,8 @@ export async function SiteShell({
           </HomeOnly>
         }
       />
+      <ConsentBanner />
+      <AnalyticsProvider />
     </NextIntlClientProvider>
   );
 }

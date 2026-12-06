@@ -1,4 +1,5 @@
 import { CircleCheck } from "lucide-react";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { Button } from "@/components/ui/Button";
 import type { ConfirmResult } from "@/server/waitlist/types";
 import { WaitlistForm } from "./WaitlistForm";
@@ -22,6 +23,7 @@ export function ConfirmOutcomeView({
   if (outcome === "confirmed") {
     return (
       <>
+        <TrackView event="waitlist_confirmed" />
         <CircleCheck
           aria-hidden="true"
           className="text-accent-2 mb-6 size-14"

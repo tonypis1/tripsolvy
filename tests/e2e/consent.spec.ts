@@ -1,0 +1,263 @@
+import { gunzipSync } from "node:zlib";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import en from "../../messages/en.json";
+import it_ from "../../messages/it.json";
+
+// playwright.config.ts sets NEXT_PUBLIC_POSTHOG_KEY=phc_e2e_test so the PostHog
+// code paths run. Every request to a PostHog host is intercepted here, counted
+// and answered locally: the tests never reach the real network.
+
+const POSTHOG = /^https:\/\/[^/]*posthog\.com\//;
+
+type Capture = { count: number; bodies: string[] };
+
+// Event payloads may be gzip-compressed or base64 form-encoded depending on the
+// SDK's transport; decode all of them to plain text.
+function decodeBody(buffer: Buffer | null): string {
+  if (!buffer || buffer.length === 0) return "";
+  if (buffer[0] === 0x1f && buffer[1] === 0x8b) {
+    return gunzipSync(buffer).toString("utf8");
+  }
+  const text = buffer.toString("utf8");
+  if (text.startsWith("data=")) {
+    const data = decodeURIComponent(text.slice(5).split("&")[0] ?? "");
+    return Buffer.from(data, "base64").toString("utf8");
+  }
+  return text;
+}
+
+async function interceptPostHog(context: BrowserContext): Promise<Capture> {
+  const capture: Capture = { count: 0, bodies: [] };
+  await context.route(POSTHOG, async (route) => {
+    capture.count += 1;
+    capture.bodies.push(decodeBody(route.request().postDataBuffer()));
+    const url = route.request().url();
+    if (url.endsWith(".js") || url.includes(".js?")) {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/javascript",
+        body: "",
+      });
+    } else {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: "{}",
+      });
+    }
+  });
+  // PostHog drops events from automated browsers (navigator.webdriver and a
+  // headless brand). Hide both in the test browser only, so the real capture
+  // path is exercised without a test-only flag in the app.
+  await context.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, "webdriver", {
+      get: () => false,
+    });
+    // Headless Chromium also reports a "HeadlessChrome" brand here.
+    Object.defineProperty(Navigator.prototype, "userAgentData", {
+      get: () => undefined,
+    });
+  });
+  return capture;
+}
+
+// The language switcher's links carry data-ready once hydrated.
+async function waitForHydration(page: Page) {
+  await expect(page.locator("a[data-ready]").first()).toBeAttached();
+}
+
+const banner = (page: Page) =>
+  page.getByRole("region", {
+    name: new RegExp(
+      `^(${en.Consent.bannerLabel}|${it_.Consent.bannerLabel})$`,
+    ),
+  });
+
+test.describe("consent banner", () => {
+  test("first visit: equal Reject/Accept, and no PostHog before a choice", async ({
+    page,
+    context,
+  }) => {
+    const ph = await interceptPostHog(context);
+    await page.goto("/en");
+    await waitForHydration(page);
+
+    const region = banner(page);
+    await expect(region).toBeVisible();
+    const reject = region.getByRole("button", { name: en.Consent.reject });
+    const accept = region.getByRole("button", { name: en.Consent.accept });
+    await expect(reject).toBeVisible();
+    await expect(accept).toBeVisible();
+    await expect(
+      region.getByRole("button", { name: en.Consent.settings }),
+    ).toBeVisible();
+
+    const metrics = (el: HTMLElement) => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return {
+        fontSize: s.fontSize,
+        fontWeight: s.fontWeight,
+        padding: s.padding,
+        width: Math.round(r.width),
+        height: Math.round(r.height),
+      };
+    };
+    expect(await reject.evaluate(metrics)).toEqual(
+      await accept.evaluate(metrics),
+    );
+
+    // Escape does not dismiss the banner without a choice.
+    await accept.focus();
+    await page.keyboard.press("Escape");
+    await expect(region).toBeVisible();
+
+    await page.waitForTimeout(1_000);
+    expect(ph.count).toBe(0);
+  });
+
+  test("Reject: banner gone after reload, still no PostHog", async ({
+    page,
+    context,
+  }) => {
+    const ph = await interceptPostHog(context);
+    await page.goto("/en");
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: en.Consent.reject }).click();
+    await expect(banner(page)).toHaveCount(0);
+
+    const cookie = (await context.cookies()).find(
+      (c) => c.name === "ts_consent",
+    );
+    expect(cookie?.path).toBe("/");
+    expect(cookie?.sameSite).toBe("Lax");
+    // About six months.
+    const days = ((cookie?.expires ?? 0) * 1000 - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(180);
+    expect(days).toBeLessThan(183);
+
+    await page.reload();
+    await waitForHydration(page);
+    await page.waitForTimeout(1_000);
+    await expect(banner(page)).toHaveCount(0);
+    expect(ph.count).toBe(0);
+  });
+
+  test("Accept: PostHog loads and a waitlist sign-up is captured", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const ph = await interceptPostHog(context);
+    const octet = () => Math.floor(Math.random() * 254) + 1;
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}`,
+    });
+    await page.goto("/en");
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: en.Consent.accept }).click();
+    await expect(banner(page)).toHaveCount(0);
+    await expect.poll(() => ph.count, { timeout: 10_000 }).toBeGreaterThan(0);
+
+    const address = `e2e-consent-${Date.now()}-${testInfo.project.name}@example.com`;
+    const form = page.locator("#waitlist form");
+    await form.getByLabel(en.Waitlist.form.email).fill(address);
+    await form.getByLabel(en.Waitlist.form.city).selectOption("rome");
+    await form.getByLabel(/Send me the confirmation email/).check();
+    await form.getByRole("button", { name: en.Waitlist.form.submit }).click();
+    await expect(page.locator("#waitlist").getByRole("status")).toContainText(
+      /Check your inbox/,
+      { timeout: 20_000 },
+    );
+
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("waitlist_submitted")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    const body = ph.bodies.find((b) => b.includes("waitlist_submitted"))!;
+    // Never the address or free text.
+    expect(body).not.toContain(address);
+    expect(body).not.toContain("example.com");
+    expect(body).toContain('"has_city":true');
+    expect(body).toContain('"has_party":false');
+
+    // A later visit with consent stored: the landing's mount event is sent.
+    await page.reload();
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("landing_viewed")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+  });
+
+  test("Settings from the banner, and the footer reopens them", async ({
+    page,
+    context,
+  }) => {
+    const ph = await interceptPostHog(context);
+    await page.goto("/en");
+    await waitForHydration(page);
+
+    await banner(page)
+      .getByRole("button", { name: en.Consent.settings })
+      .click();
+    const dialog = page.getByRole("dialog", { name: en.Consent.settingsTitle });
+    await expect(dialog).toBeVisible();
+    const analytics = dialog.getByRole("switch", {
+      name: en.Consent.analyticsTitle,
+    });
+    await expect(analytics).not.toBeChecked();
+    // Save with analytics off = a rejection.
+    await dialog.getByRole("button", { name: en.Consent.save }).click();
+    await expect(dialog).toBeHidden();
+    await expect(banner(page)).toHaveCount(0);
+    // The banner (and its Settings button) is gone: focus lands on <main>.
+    await expect(page.locator("main")).toBeFocused();
+    expect(ph.count).toBe(0);
+
+    const opener = page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: en.Footer.cookieSettings });
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator(":focus")).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await analytics.check();
+    await dialog.getByRole("button", { name: en.Consent.save }).click();
+    await expect(dialog).toBeHidden();
+    await expect.poll(() => ph.count, { timeout: 10_000 }).toBeGreaterThan(0);
+  });
+
+  test("at 360 px the banner does not cover the h1", async ({
+    page,
+    context,
+  }) => {
+    await interceptPostHog(context);
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of ["/en", "/it"]) {
+      await page.goto(path);
+      await waitForHydration(page);
+      const region = await banner(page).boundingBox();
+      const h1 = await page.locator("h1").boundingBox();
+      expect(region, path).not.toBeNull();
+      expect(h1, path).not.toBeNull();
+      expect(h1!.y + h1!.height, path).toBeLessThanOrEqual(region!.y);
+    }
+  });
+});
+
+test.describe("without JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("no banner and the content is fully visible", async ({ page }) => {
+    await page.goto("/en");
+    await expect(page.locator("[data-consent-banner]")).toHaveCount(0);
+    await expect(page.locator("h1")).toBeVisible();
+    await expect(page.locator("#waitlist form")).toBeVisible();
+    await expect(page.getByRole("contentinfo")).toBeVisible();
+  });
+});

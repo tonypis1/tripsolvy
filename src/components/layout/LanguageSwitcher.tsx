@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { track } from "@/lib/analytics";
 
 const subscribeNever = () => () => {};
 
@@ -49,6 +50,11 @@ function Links({
       hrefLang={target}
       aria-current={target === locale ? "page" : undefined}
       data-ready={ready && hydrated ? "" : undefined}
+      onClick={
+        target === locale
+          ? undefined
+          : () => track("locale_switched", { to: target })
+      }
       className={linkClass}
     >
       {t(target)}

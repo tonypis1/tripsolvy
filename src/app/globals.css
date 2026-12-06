@@ -39,6 +39,23 @@
     font-family: var(--font-heading);
     font-weight: 700;
   }
+
+  /* While the consent banner is shown it sets --consent-h (its height): the
+     page gets that much room at the bottom so the footer can scroll above the
+     banner and focused elements are never hidden under it. */
+  html {
+    scroll-padding-bottom: var(--consent-h, 0px);
+  }
+
+  body {
+    padding-bottom: var(--consent-h, 0px);
+  }
+
+  /* The cookie settings button needs scripts (the banner is a client
+     component): without them it is hidden rather than dead. */
+  html:not(.js) [data-consent-open] {
+    display: none;
+  }
 }
 
 /* Landing layout (design-taste-frontend): every section is one or two

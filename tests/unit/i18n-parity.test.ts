@@ -36,6 +36,21 @@ describe("message parity", () => {
 
   it("has the expected keys", () => {
     expect(Object.keys(enFlat).sort()).toEqual([
+      "Consent.accept",
+      "Consent.alwaysOn",
+      "Consent.analyticsBody",
+      "Consent.analyticsTitle",
+      "Consent.bannerLabel",
+      "Consent.body",
+      "Consent.close",
+      "Consent.necessaryBody",
+      "Consent.necessaryTitle",
+      "Consent.reject",
+      "Consent.save",
+      "Consent.settings",
+      "Consent.settingsLead",
+      "Consent.settingsTitle",
+      "Consent.title",
       "Email.confirm.button",
       "Email.confirm.expiry",
       "Email.confirm.fallback",

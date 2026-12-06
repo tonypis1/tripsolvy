@@ -42,6 +42,7 @@ Next.js 16.4.6 (App Router, `cacheComponents` on, Turbopack), React 19.3.1, Tail
 - The 404 uses `experimental.globalNotFound` + `src/app/global-not-found.tsx`; pages must not rely on `notFound()` for server-rendered localized 404 text.
 - `/api/health` returns `{ status: "ok", commit }`, dynamic via `await connection()`.
 - Waitlist (`src/server/waitlist/*`): wiring in `runtime.ts` (`getWaitlistDeps()`); `getDb()` is async and falls back to PGlite in `.tmp/pglite` only off Vercel without `DATABASE_URL`; emails are sent via `after()` so responses do not reveal membership; log errors only through `src/server/log.ts` (name + code, never `console.error(err)`). Daily purge: `GET /api/cron/waitlist-purge` (Bearer `CRON_SECRET`, `vercel.json` cron).
+- Consent + analytics: `src/lib/consent.ts` (`ts_consent` cookie, client store), `ConsentBanner` + `AnalyticsProvider` rendered in `SiteShell`. `track()` from `src/lib/analytics.ts` is a no-op until analytics consent; posthog-js is dynamically imported only then (and only with `NEXT_PUBLIC_POSTHOG_KEY`). Server components add events through markup (`data-track-cta="<location>"`, FAQ `<details id="faq-…">`) or the `TrackView` island, so pages stay static. Event props never carry email or free text.
 
 ## Conventions
 

@@ -387,5 +387,22 @@
       },
       "home": "Torna alla home page"
     }
+  },
+  "Consent": {
+    "bannerLabel": "Scelta dei cookie",
+    "title": "Cookie, in breve",
+    "body": "Usiamo quelli necessari per ricordare la lingua e questa scelta. Se ci dai l'OK contiamo anche le visite (server UE, niente email) per capire cosa ti serve. <link>Come trattiamo i tuoi dati</link>",
+    "reject": "Rifiuta",
+    "accept": "Accetta",
+    "settings": "Impostazioni",
+    "settingsTitle": "Impostazioni cookie",
+    "settingsLead": "Scegli tu cosa va bene. Puoi cambiare idea quando vuoi dal fondo della pagina.",
+    "necessaryTitle": "Necessari",
+    "necessaryBody": "La lingua e questa scelta. Sempre attivi, altrimenti il sito si scorda di te.",
+    "alwaysOn": "Sempre attivi",
+    "analyticsTitle": "Statistiche",
+    "analyticsBody": "Conteggio delle visite con PostHog su server UE: niente email, niente contenuti dei moduli. Spente finché non le accendi tu.",
+    "save": "Salva le scelte",
+    "close": "Chiudi"
   }
 }

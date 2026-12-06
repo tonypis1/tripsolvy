@@ -70,20 +70,22 @@ test("footer shows the support address and the shell controls", async ({
   await expect(footer.getByRole("group", { name: "Theme" })).toBeVisible();
 });
 
-test("footer renders no legal link or cookie button before those pages exist", async ({
+test("footer renders the cookie settings button but no legal link before those pages exist", async ({
   page,
 }) => {
-  // FOOTER_LEGAL_LINKS stays empty until the legal pages and the consent
-  // banner ship (Tasks 12/13), so nothing 404s and no dead button renders.
+  // FOOTER_LEGAL_LINKS lists the cookie settings button (Task 12) and no legal
+  // page links until those pages ship (Task 13), so nothing 404s.
   await page.goto("/en");
   const footer = page.getByRole("contentinfo");
-  await expect(footer.getByRole("navigation", { name: "Legal" })).toHaveCount(
-    0,
-  );
+  const legal = footer.getByRole("navigation", { name: "Legal" });
+  await expect(legal).toBeVisible();
+  await expect(
+    legal.getByRole("button", { name: "Cookie settings" }),
+  ).toBeVisible();
   await expect(footer.locator('a[href$="/privacy"]')).toHaveCount(0);
   await expect(footer.locator('a[href$="/terms"]')).toHaveCount(0);
   await expect(footer.locator('a[href$="/cookies"]')).toHaveCount(0);
-  await expect(footer.locator("[data-consent-open]")).toHaveCount(0);
+  await expect(footer.locator("[data-consent-open]")).toHaveCount(1);
 });
 
 test("header and footer also appear on the 404 page", async ({ page }) => {
