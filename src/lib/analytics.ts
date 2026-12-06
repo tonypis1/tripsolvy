@@ -60,13 +60,22 @@ function stripTokenFromUrl(value: string): string {
   }
 }
 
-function stripRecord<T>(record: T): T {
-  if (!record || typeof record !== "object") return record;
+// Walks nested objects and arrays: any string that is a URL with a `token`
+// parameter is cleaned, wherever it sits in the payload.
+function stripDeep(value: unknown, depth = 0): unknown {
+  if (typeof value === "string") return stripTokenFromUrl(value);
+  if (!value || typeof value !== "object" || depth > 10) return value;
+  if (Array.isArray(value)) return value.map((v) => stripDeep(v, depth + 1));
   const out: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(record)) {
-    out[key] = typeof value === "string" ? stripTokenFromUrl(value) : value;
+  for (const [key, v] of Object.entries(value)) {
+    // A URL used as an object key (e.g. $heatmap_data) is cleaned too.
+    out[stripTokenFromUrl(key)] = stripDeep(v, depth + 1);
   }
-  return out as T;
+  return out;
+}
+
+function stripRecord<T>(record: T): T {
+  return stripDeep(record) as T;
 }
 
 export function stripTokens(event: CaptureResult | null): CaptureResult | null {
@@ -79,6 +88,9 @@ export function stripTokens(event: CaptureResult | null): CaptureResult | null {
   };
 }
 
+// No `$opt_in` event: it is not in the documented event list.
+const OPT_IN_OPTIONS = { captureEventName: false } as const;
+
 async function load(key: string, host: string): Promise<PostHog> {
   const { default: posthog } = await import("posthog-js");
   posthog.init(key, {
@@ -88,6 +100,13 @@ async function load(key: string, host: string): Promise<PostHog> {
     capture_pageleave: false,
     disable_session_recording: true,
     disable_surveys: true,
+    // Everything below can otherwise be switched on from the PostHog project
+    // settings (remote config); the privacy notices list a closed set of data.
+    enable_heatmaps: false,
+    capture_dead_clicks: false,
+    capture_exceptions: false,
+    capture_performance: false,
+    rageclick: false,
     // No /flags request: its body carries initial person properties (e.g.
     // $initial_current_url) that never pass through before_send.
     advanced_disable_flags: true,
@@ -104,7 +123,8 @@ async function load(key: string, host: string): Promise<PostHog> {
   });
   // A revocation on an earlier visit is persisted by the SDK; the visitor has
   // just accepted again, so that stored opt-out no longer applies.
-  if (posthog.has_opted_out_capturing()) posthog.opt_in_capturing();
+  if (posthog.has_opted_out_capturing())
+    posthog.opt_in_capturing(OPT_IN_OPTIONS);
   return posthog;
 }
 
@@ -128,7 +148,7 @@ export async function applyConsent(
   }
 
   if (client) {
-    if (!enabled) client.opt_in_capturing();
+    if (!enabled) client.opt_in_capturing(OPT_IN_OPTIONS);
     enabled = true;
     flush();
     return;

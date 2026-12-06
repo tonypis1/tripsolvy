@@ -65,8 +65,8 @@ export async function LegalPage({
         <div
           className="legal-prose mt-6"
           // Sanitized at build time by renderLegalMarkdown (allow-listed tags
-          // and attributes; links: https, mailto or same-site relative paths); the source is our own
-          // markdown in the repository.
+          // and attributes; links: https, mailto or same-site relative
+          // paths); the source is our own markdown in the repository.
           dangerouslySetInnerHTML={{ __html: doc.html }}
         />
       </Container>

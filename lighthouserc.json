@@ -8,7 +8,8 @@
         "http://localhost:3100/en",
         "http://localhost:3100/it",
         "http://localhost:3100/en/pricing",
-        "http://localhost:3100/en/faq"
+        "http://localhost:3100/en/faq",
+        "http://localhost:3100/en/privacy"
       ],
       "numberOfRuns": 3,
       "settings": {

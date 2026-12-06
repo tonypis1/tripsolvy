@@ -154,6 +154,11 @@ describe("analytics", () => {
       mask_personal_data_properties: true,
       custom_personal_data_properties: ["token"],
       opt_out_persistence_by_default: true,
+      enable_heatmaps: false,
+      capture_dead_clicks: false,
+      capture_exceptions: false,
+      capture_performance: false,
+      rageclick: false,
     });
     expect(typeof options.before_send).toBe("function");
 
@@ -176,7 +181,9 @@ describe("analytics", () => {
     // Accepting again opts back in without a second init.
     await applyConsent(consent, config);
     expect(posthogMock.init).toHaveBeenCalledTimes(1);
-    expect(posthogMock.opt_in_capturing).toHaveBeenCalled();
+    expect(posthogMock.opt_in_capturing).toHaveBeenCalledWith({
+      captureEventName: false,
+    });
     track("landing_viewed");
     expect(posthogMock.capture).toHaveBeenCalledTimes(1);
   });
@@ -223,5 +230,27 @@ describe("analytics", () => {
       "https://example.com/en/waitlist/unsubscribe",
     );
     expect(out?.properties.locale).toBe("it");
+  });
+
+  it("strips the token from nested objects, arrays and URL keys", async () => {
+    const { stripTokens } = await import("@/lib/analytics");
+    const url = "https://example.com/en/waitlist/confirm?token=SECRET";
+    const event = {
+      uuid: "u",
+      event: "$heatmap",
+      properties: {
+        $heatmap_data: { [url]: [{ x: 1, y: 2, target_fixed: false }] },
+        nested: { deep: { list: [url, { again: `${url}&a=1` }] } },
+        count: 3,
+        flag: true,
+      },
+    };
+    const out = stripTokens(event as never);
+    expect(JSON.stringify(out)).not.toContain("SECRET");
+    expect(out?.properties.count).toBe(3);
+    expect(out?.properties.flag).toBe(true);
+    expect(
+      (out?.properties.nested as { deep: { list: unknown[] } }).deep.list[0],
+    ).toBe("https://example.com/en/waitlist/confirm");
   });
 });
