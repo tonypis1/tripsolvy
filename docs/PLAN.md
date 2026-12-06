@@ -36,6 +36,7 @@
 ## Phase 1 — Public website (goes live, D15)
 Design: [`2026-12-03-phase-1-public-site-design.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.md) · Detailed plan: [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocks, 15 tasks).
 **Goal:** public landing on `tripsolvy.com` with a working double opt-in waitlist, EN/IT, Lighthouse mobile ≥ 90.
+**Status (2026-12-06):** Blocks A–C merged (shell, landing, pricing, FAQ, waitlist on `tripsolvy.vercel.app`, unannounced). Block D (consent + PostHog, legal drafts, accessibility and Lighthouse CI, go-live guides) is in a PR. **Go-live is pending founder steps:** lawyer approval of the legal drafts, Vercel Pro, domain + DNS, verified Resend domain, PostHog key and DPAs, then a production smoke test. Follow [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
 
 | # | Task |
 |---|---|
