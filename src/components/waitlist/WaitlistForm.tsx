@@ -79,7 +79,7 @@ export function WaitlistForm({ locale }: { locale: string }) {
   const privacyText = t.rich("consentPrivacy", {
     link: (chunks) => (
       <Link
-        href="/faq#faq-privacy"
+        href="/privacy"
         className="text-accent font-semibold underline underline-offset-2"
       >
         {chunks}

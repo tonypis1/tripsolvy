@@ -70,11 +70,11 @@ test("footer shows the support address and the shell controls", async ({
   await expect(footer.getByRole("group", { name: "Theme" })).toBeVisible();
 });
 
-test("footer renders the cookie settings button but no legal link before those pages exist", async ({
+test("footer renders the legal links and the cookie settings button", async ({
   page,
 }) => {
-  // FOOTER_LEGAL_LINKS lists the cookie settings button (Task 12) and no legal
-  // page links until those pages ship (Task 13), so nothing 404s.
+  // FOOTER_LEGAL_LINKS: the three legal pages (Task 13) and the cookie
+  // settings button (Task 12).
   await page.goto("/en");
   const footer = page.getByRole("contentinfo");
   const legal = footer.getByRole("navigation", { name: "Legal" });
@@ -82,9 +82,11 @@ test("footer renders the cookie settings button but no legal link before those p
   await expect(
     legal.getByRole("button", { name: "Cookie settings" }),
   ).toBeVisible();
-  await expect(footer.locator('a[href$="/privacy"]')).toHaveCount(0);
-  await expect(footer.locator('a[href$="/terms"]')).toHaveCount(0);
-  await expect(footer.locator('a[href$="/cookies"]')).toHaveCount(0);
+  for (const slug of ["privacy", "terms", "cookies"]) {
+    await expect(legal.locator(`a[href="/en/${slug}"]`)).toHaveCount(1);
+    const response = await page.request.get(`/en/${slug}`);
+    expect(response.status(), slug).toBe(200);
+  }
   await expect(footer.locator("[data-consent-open]")).toHaveCount(1);
 });
 

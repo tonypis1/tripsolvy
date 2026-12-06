@@ -391,7 +391,7 @@
   "Consent": {
     "bannerLabel": "Scelta dei cookie",
     "title": "Cookie, in breve",
-    "body": "Usiamo quelli necessari per ricordare la lingua e questa scelta. Se ci dai l'OK contiamo anche le visite (server UE, niente email) per capire cosa ti serve. <link>Come trattiamo i tuoi dati</link>",
+    "body": "Usiamo quelli necessari per ricordare la lingua e questa scelta. Se ci dai l'OK contiamo anche le visite (server UE, niente email) per capire cosa ti serve. <link>Quali cookie usiamo</link>",
     "reject": "Rifiuta",
     "accept": "Accetta",
     "settings": "Impostazioni",
@@ -404,5 +404,14 @@
     "analyticsBody": "Conteggio delle visite con PostHog su server UE: niente email, niente contenuti dei moduli. Spente finché non le accendi tu.",
     "save": "Salva le scelte",
     "close": "Chiudi"
+  },
+  "Legal": {
+    "draftTitle": "Bozza — in revisione legale",
+    "draftBody": "Questo testo è una bozza non ancora verificata da un avvocato. Descrive come funziona il sito oggi; può cambiare prima del lancio.",
+    "meta": {
+      "privacy": "Cosa raccoglie {brand} su questo sito, perché, per quanto tempo, chi lo tratta e come esercitare i tuoi diritti.",
+      "terms": "Le regole per usare il sito di {brand} prima del lancio: niente acquisti, lista d'attesa gratuita, legge italiana.",
+      "cookies": "Tutti i cookie e i dati salvati nel browser da {brand}, a cosa servono e quanto durano. Statistiche solo con il tuo OK."
+    }
   }
 }

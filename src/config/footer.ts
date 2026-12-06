@@ -2,8 +2,7 @@
 // entry appears only once its page or feature exists: no link that 404s, no
 // dead button.
 // - Task 12 added the cookie settings button (consent banner).
-// - Task 13 adds the pages: { kind: "link", path: "/privacy", label: "privacy" },
-//   then "/terms" and "/cookies".
+// - Task 13 added the legal pages.
 // `label` is a key of the "Footer" messages namespace.
 
 export type FooterLabel = "privacy" | "terms" | "cookies" | "cookieSettings";
@@ -14,5 +13,8 @@ export type FooterLegalEntry =
   | { kind: "consent"; label: FooterLabel };
 
 export const FOOTER_LEGAL_LINKS: readonly FooterLegalEntry[] = [
+  { kind: "link", path: "/privacy", label: "privacy" },
+  { kind: "link", path: "/terms", label: "terms" },
+  { kind: "link", path: "/cookies", label: "cookies" },
   { kind: "consent", label: "cookieSettings" },
 ];

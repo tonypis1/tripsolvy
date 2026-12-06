@@ -103,9 +103,8 @@ export function ConsentBanner() {
               <p id={`${id}-body`} className="text-muted mt-0.5">
                 {t.rich("body", {
                   link: (chunks) => (
-                    // TODO(Task 13): point to /cookies once the page exists.
                     <Link
-                      href="/faq#faq-privacy"
+                      href="/cookies"
                       className="text-text font-semibold underline underline-offset-2"
                     >
                       {chunks}
