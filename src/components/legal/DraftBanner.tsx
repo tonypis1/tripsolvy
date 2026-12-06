@@ -12,7 +12,7 @@ export async function DraftBanner({ locale }: { locale: string }) {
     <aside
       aria-label={t("draftTitle")}
       data-legal-draft=""
-      className="border-warning bg-surface flex items-start gap-3 rounded-[16px] border-l-4 p-4"
+      className="border-warning/40 bg-warning/10 flex items-start gap-3 rounded-[16px] border p-4"
     >
       <TriangleAlert
         aria-hidden="true"

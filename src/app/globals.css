@@ -104,7 +104,7 @@ html:not(.js) [data-consent-open] {
 }
 
 /* Legal documents (sanitized HTML from content/legal): readable prose width,
-   theme colours only, wide tables scroll inside their own box at 360px. */
+   theme colours only, tables that wrap to fit 360px (see below). */
 @layer components {
   .legal-prose {
     max-width: 68ch;

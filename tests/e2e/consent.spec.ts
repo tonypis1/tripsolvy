@@ -251,6 +251,52 @@ test.describe("consent banner", () => {
       .toBe(true);
   });
 
+  test("withdrawing consent removes the PostHog identifier from the browser", async ({
+    page,
+    context,
+  }) => {
+    // /cookies promises this: after a withdrawal the ph_<key>_posthog cookie
+    // and every ph_* local storage entry are gone. The tab-scoped session
+    // storage entries (window id) stay until the tab closes, as /cookies says.
+    const ph = await interceptPostHog(context);
+    await page.goto("/en");
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: en.Consent.accept }).click();
+    await page
+      .locator("section[data-enter]")
+      .getByRole("link", { name: en.Landing.hero.cta })
+      .click();
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("cta_clicked")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+    const phCookies = async () =>
+      (await context.cookies())
+        .map((c) => c.name)
+        .filter((name) => /^ph_.*_posthog$/.test(name));
+    const phStorage = () =>
+      page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => key.startsWith("ph_")),
+      );
+    await expect.poll(phCookies).not.toEqual([]);
+    await expect.poll(phStorage).not.toEqual([]);
+
+    await page
+      .getByRole("contentinfo")
+      .getByRole("button", { name: en.Footer.cookieSettings })
+      .click();
+    const dialog = page.getByRole("dialog", { name: en.Consent.settingsTitle });
+    await dialog
+      .getByRole("switch", { name: en.Consent.analyticsTitle })
+      .uncheck();
+    await dialog.getByRole("button", { name: en.Consent.save }).click();
+    await expect(dialog).toBeHidden();
+
+    await expect.poll(phCookies).toEqual([]);
+    await expect.poll(phStorage).toEqual([]);
+  });
+
   test("a confirmation token in the URL never reaches PostHog", async ({
     page,
     context,

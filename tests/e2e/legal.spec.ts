@@ -37,6 +37,21 @@ test.describe("legal pages without JavaScript", () => {
   }
 });
 
+test("NEXT_LOCALE is set for 1 year on a page in another language than the browser's", async ({
+  page,
+  context,
+}) => {
+  await page.setExtraHTTPHeaders({ "accept-language": "en-US,en;q=0.9" });
+  await page.goto("/it/cookies");
+  const cookie = (await context.cookies()).find(
+    (c) => c.name === "NEXT_LOCALE",
+  );
+  expect(cookie?.value).toBe("it");
+  const days = ((cookie?.expires ?? 0) - Date.now() / 1000) / 86_400;
+  expect(days).toBeGreaterThan(364);
+  expect(days).toBeLessThan(366);
+});
+
 test("footer links to the three legal pages", async ({ page }) => {
   await page.goto("/it");
   const legal = page

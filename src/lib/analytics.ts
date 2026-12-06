@@ -96,6 +96,11 @@ async function load(key: string, host: string): Promise<PostHog> {
     mask_personal_data_properties: true,
     custom_personal_data_properties: ["token"],
     before_send: stripTokens,
+    // Opting out (consent withdrawn) also deletes the SDK's ph_<key>_posthog
+    // cookie and local storage entry, as /cookies states. The opt-out record
+    // (__ph_opt_in_out_<key>) and the tab-scoped session storage window id
+    // stay (the latter until the tab closes).
+    opt_out_persistence_by_default: true,
   });
   // A revocation on an earlier visit is persisted by the SDK; the visitor has
   // just accepted again, so that stored opt-out no longer applies.

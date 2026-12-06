@@ -153,6 +153,7 @@ describe("analytics", () => {
       advanced_disable_flags: true,
       mask_personal_data_properties: true,
       custom_personal_data_properties: ["token"],
+      opt_out_persistence_by_default: true,
     });
     expect(typeof options.before_send).toBe("function");
 

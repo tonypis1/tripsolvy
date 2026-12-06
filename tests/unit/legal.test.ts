@@ -19,6 +19,12 @@ describe("LEGAL config", () => {
   });
 });
 
+describe("NEXT_LOCALE cookie", () => {
+  it("lasts 1 year, as the cookie policy states", () => {
+    expect(routing.localeCookie).toMatchObject({ maxAge: 31_536_000 });
+  });
+});
+
 describe("legal documents", () => {
   it("covers privacy, terms and cookies", () => {
     expect([...LEGAL_SLUGS]).toEqual(["privacy", "terms", "cookies"]);
