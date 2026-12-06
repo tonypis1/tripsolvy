@@ -15,6 +15,15 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "**": [".tmp/**"],
   },
+  // The legal pages read content/legal at render time (src/lib/legal.ts).
+  // Today they are fully prerendered, so nothing is read at runtime; if one
+  // ever renders on demand, its server function still ships the markdown.
+  // Keys are picomatch route globs: the brackets of [locale] are escaped.
+  outputFileTracingIncludes: {
+    "/\\[locale\\]/privacy": ["./content/legal/**/*.md"],
+    "/\\[locale\\]/terms": ["./content/legal/**/*.md"],
+    "/\\[locale\\]/cookies": ["./content/legal/**/*.md"],
+  },
   partialPrefetching: true,
   experimental: {
     globalNotFound: true,

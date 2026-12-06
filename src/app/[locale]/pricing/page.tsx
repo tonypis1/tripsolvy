@@ -4,6 +4,7 @@ import { Check, Users } from "lucide-react";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import {
   CityPhoto,
   LandingSection,
@@ -87,6 +88,7 @@ export default async function PricingPage({
 
   return (
     <>
+      <TrackView event="pricing_viewed" />
       <section
         data-enter=""
         aria-labelledby="pricing-title"

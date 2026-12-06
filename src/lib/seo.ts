@@ -4,10 +4,16 @@ import { routing, type Locale } from "@/i18n/routing";
 
 /**
  * Locale-less paths of every public page. The sitemap is built from this one
- * list: add a path here when a new page ships (legal pages arrive with Task 13).
- * "" is the locale home page.
+ * list: add a path here when a new page ships. "" is the locale home page.
  */
-export const SITEMAP_PATHS: readonly string[] = ["", "/pricing", "/faq"];
+export const SITEMAP_PATHS: readonly string[] = [
+  "",
+  "/pricing",
+  "/faq",
+  "/privacy",
+  "/terms",
+  "/cookies",
+];
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", it: "it_IT" };
 

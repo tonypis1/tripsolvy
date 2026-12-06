@@ -1,15 +1,20 @@
-// Legal entries of the footer. The footer renders exactly this list, so it
-// stays empty until the pages exist: no link that 404s, no dead button.
-// - Task 13 adds the pages: { kind: "link", path: "/privacy", label: "privacy" },
-//   then "/terms" and "/cookies".
-// - Task 12 adds the consent banner: { kind: "consent", label: "cookieSettings" }.
+// Legal entries of the footer. The footer renders exactly this list, so an
+// entry appears only once its page or feature exists: no link that 404s, no
+// dead button.
+// - Task 12 added the cookie settings button (consent banner).
+// - Task 13 added the legal pages.
 // `label` is a key of the "Footer" messages namespace.
 
 export type FooterLabel = "privacy" | "terms" | "cookies" | "cookieSettings";
 
 export type FooterLegalEntry =
   | { kind: "link"; path: `/${string}`; label: FooterLabel }
-  // Reopens the cookie consent banner (wired by the consent task).
+  // Opens the cookie settings (ConsentBanner listens for data-consent-open).
   | { kind: "consent"; label: FooterLabel };
 
-export const FOOTER_LEGAL_LINKS: readonly FooterLegalEntry[] = [];
+export const FOOTER_LEGAL_LINKS: readonly FooterLegalEntry[] = [
+  { kind: "link", path: "/privacy", label: "privacy" },
+  { kind: "link", path: "/terms", label: "terms" },
+  { kind: "link", path: "/cookies", label: "cookies" },
+  { kind: "consent", label: "cookieSettings" },
+];

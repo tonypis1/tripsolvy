@@ -30,6 +30,10 @@ export default defineConfig({
       KV_REST_API_URL: "",
       KV_REST_API_TOKEN: "",
       RESEND_API_KEY: "",
+      // A fake PostHog key so the consent-gated analytics code runs; the e2e
+      // tests intercept every request to the PostHog hosts (consent.spec.ts),
+      // so nothing ever reaches PostHog.
+      NEXT_PUBLIC_POSTHOG_KEY: "phc_e2e_test",
     },
   },
   projects: [

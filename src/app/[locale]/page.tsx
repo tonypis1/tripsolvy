@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { CheckSection } from "@/components/landing/CheckSection";
 import { ComingSoon } from "@/components/landing/ComingSoon";
 import { FaqTeaser } from "@/components/landing/FaqTeaser";
@@ -48,6 +49,7 @@ export default async function HomePage({
 
   return (
     <>
+      <TrackView event="landing_viewed" />
       <Hero locale={locale} />
       <HowItWorks locale={locale} />
       <NowSection locale={locale} />

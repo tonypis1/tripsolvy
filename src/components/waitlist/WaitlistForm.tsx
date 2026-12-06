@@ -6,6 +6,7 @@ import { useActionState, useEffect, useId, useRef } from "react";
 import { joinWaitlist } from "@/app/[locale]/waitlist/actions";
 import { Button } from "@/components/ui/Button";
 import { Link } from "@/i18n/navigation";
+import { track } from "@/lib/analytics";
 import { FIELDS, type JoinState } from "./form-state";
 
 const CITIES = [
@@ -53,6 +54,9 @@ export function WaitlistForm({ locale }: { locale: string }) {
   const emailRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
+  // Whether the optional fields were filled at the last submit: the only
+  // details the waitlist_submitted event carries (never the email itself).
+  const submitted = useRef({ has_city: false, has_party: false });
 
   const errors = state.status === "error" ? state.errors : undefined;
   const formError = state.status === "error" ? state.formError : undefined;
@@ -67,12 +71,15 @@ export function WaitlistForm({ locale }: { locale: string }) {
     } else if (state.status !== "idle") {
       statusRef.current?.focus();
     }
-  }, [state]);
+    if (state.status === "success") {
+      track("waitlist_submitted", { locale, ...submitted.current });
+    }
+  }, [state, locale]);
 
   const privacyText = t.rich("consentPrivacy", {
     link: (chunks) => (
       <Link
-        href="/faq#faq-privacy"
+        href="/privacy"
         className="text-accent font-semibold underline underline-offset-2"
       >
         {chunks}
@@ -83,7 +90,18 @@ export function WaitlistForm({ locale }: { locale: string }) {
   return (
     <div className="flex flex-col gap-4">
       {state.status !== "success" && (
-        <form action={action} className="flex flex-col gap-5" noValidate>
+        <form
+          action={action}
+          onSubmit={(event) => {
+            const data = new FormData(event.currentTarget);
+            submitted.current = {
+              has_city: Boolean(data.get(FIELDS.nextCity)),
+              has_party: Boolean(data.get(FIELDS.travelParty)),
+            };
+          }}
+          className="flex flex-col gap-5"
+          noValidate
+        >
           <input type="hidden" name={FIELDS.locale} value={locale} />
 
           <div className="flex flex-col gap-2">

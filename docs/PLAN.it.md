@@ -37,6 +37,7 @@
 ## Fase 1 — Sito pubblico (va online, D15)
 Design: [`2026-12-03-phase-1-public-site-design.it.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.it.md) · Piano dettagliato (in inglese): [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocchi, 15 task).
 **Obiettivo:** landing pubblica su `tripsolvy.com` con lista d'attesa a doppio opt-in funzionante, EN/IT, Lighthouse mobile ≥ 90.
+**Stato (2026-12-06):** blocchi A–C uniti (struttura, landing, prezzi, FAQ, lista d'attesa su `tripsolvy.vercel.app`, senza annunci). Il blocco D (consenso + PostHog, bozze legali, controlli di accessibilità e Lighthouse, guide per la messa online) è in una Pull Request. **La messa online attende i passi tuoi:** approvazione del legale sulle bozze, Vercel Pro, dominio e DNS, dominio Resend verificato, chiave PostHog e contratti sul trattamento dei dati, poi la prova finale in produzione. Segui [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
 
 | # | Task |
 |---|---|

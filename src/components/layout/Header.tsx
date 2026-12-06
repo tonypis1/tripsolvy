@@ -35,7 +35,11 @@ export async function Header({ locale }: { locale: string }) {
           <Link href={`/${locale}/faq`} className={navLink}>
             {t("faq")}
           </Link>
-          <Button href={`/${locale}#waitlist`} className="whitespace-nowrap">
+          <Button
+            href={`/${locale}#waitlist`}
+            className="whitespace-nowrap"
+            data-track-cta="nav"
+          >
             {t("cta")}
           </Button>
         </nav>

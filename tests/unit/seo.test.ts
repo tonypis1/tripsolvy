@@ -105,6 +105,12 @@ describe("buildSitemap", () => {
         "https://tripsolvy.com/it/pricing",
         "https://tripsolvy.com/en/faq",
         "https://tripsolvy.com/it/faq",
+        "https://tripsolvy.com/en/privacy",
+        "https://tripsolvy.com/it/privacy",
+        "https://tripsolvy.com/en/terms",
+        "https://tripsolvy.com/it/terms",
+        "https://tripsolvy.com/en/cookies",
+        "https://tripsolvy.com/it/cookies",
       ]),
     );
   });

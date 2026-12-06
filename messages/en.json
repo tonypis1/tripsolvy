@@ -387,5 +387,31 @@
       },
       "home": "Back to the home page"
     }
+  },
+  "Consent": {
+    "bannerLabel": "Cookie choices",
+    "title": "Cookies, quickly",
+    "body": "We use the necessary ones to remember your language and this choice. With your OK we also count visits (EU servers, no email) to see what helps you. <link>Which cookies we use</link>",
+    "reject": "Reject",
+    "accept": "Accept",
+    "settings": "Settings",
+    "settingsTitle": "Cookie settings",
+    "settingsLead": "Pick what you're OK with. Change your mind anytime from the footer.",
+    "necessaryTitle": "Necessary",
+    "necessaryBody": "Your language and this choice. Always on, or the site forgets you.",
+    "alwaysOn": "Always on",
+    "analyticsTitle": "Analytics",
+    "analyticsBody": "Visit counts with PostHog on EU servers: no email, no form contents. Off unless you switch it on.",
+    "save": "Save choices",
+    "close": "Close"
+  },
+  "Legal": {
+    "draftTitle": "Draft — under legal review",
+    "draftBody": "This text is a draft that a lawyer has not checked yet. It describes how the site works today; it may change before launch.",
+    "meta": {
+      "privacy": "What {brand} collects on this site, why, for how long, who processes it and how to use your rights.",
+      "terms": "The rules for using the {brand} website before launch: no purchases, a free waitlist, Italian law.",
+      "cookies": "Every cookie and storage item {brand} uses, what it does and how long it lasts. Analytics only with your OK."
+    }
   }
 }

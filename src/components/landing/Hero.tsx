@@ -70,8 +70,10 @@ export async function Hero({ locale }: { locale: string }) {
               style={order(2)}
               className="mt-8 flex flex-col gap-3 sm:flex-row"
             >
-              <Button href="#waitlist">{t("hero.cta")}</Button>
-              <Button href="#how" variant="secondary">
+              <Button href="#waitlist" data-track-cta="hero">
+                {t("hero.cta")}
+              </Button>
+              <Button href="#how" variant="secondary" data-track-cta="hero_how">
                 {t("hero.secondary")}
               </Button>
             </div>
