@@ -9,7 +9,7 @@ import it_ from "../../messages/it.json";
 
 const POSTHOG = /^https:\/\/[^/]*posthog\.com\//;
 
-type Capture = { count: number; bodies: string[] };
+type Capture = { count: number; bodies: string[]; urls: string[] };
 
 // Event payloads may be gzip-compressed or base64 form-encoded depending on the
 // SDK's transport; decode all of them to plain text.
@@ -27,9 +27,10 @@ function decodeBody(buffer: Buffer | null): string {
 }
 
 async function interceptPostHog(context: BrowserContext): Promise<Capture> {
-  const capture: Capture = { count: 0, bodies: [] };
+  const capture: Capture = { count: 0, bodies: [], urls: [] };
   await context.route(POSTHOG, async (route) => {
     capture.count += 1;
+    capture.urls.push(route.request().url());
     capture.bodies.push(decodeBody(route.request().postDataBuffer()));
     const url = route.request().url();
     if (url.endsWith(".js") || url.includes(".js?")) {
@@ -156,7 +157,16 @@ test.describe("consent banner", () => {
     await waitForHydration(page);
     await banner(page).getByRole("button", { name: en.Consent.accept }).click();
     await expect(banner(page)).toHaveCount(0);
-    await expect.poll(() => ph.count, { timeout: 10_000 }).toBeGreaterThan(0);
+    // PostHog now loads (no /flags call): an event shows it is capturing.
+    await page
+      .locator("section[data-enter]")
+      .getByRole("link", { name: en.Landing.hero.cta })
+      .click();
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("cta_clicked")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
 
     const address = `e2e-consent-${Date.now()}-${testInfo.project.name}@example.com`;
     const form = page.locator("#waitlist form");
@@ -229,7 +239,45 @@ test.describe("consent banner", () => {
     await analytics.check();
     await dialog.getByRole("button", { name: en.Consent.save }).click();
     await expect(dialog).toBeHidden();
-    await expect.poll(() => ph.count, { timeout: 10_000 }).toBeGreaterThan(0);
+    // PostHog now loads (no /flags call): an event shows it is capturing.
+    await page
+      .locator("section[data-enter]")
+      .getByRole("link", { name: en.Landing.hero.cta })
+      .click();
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("cta_clicked")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+  });
+
+  test("a confirmation token in the URL never reaches PostHog", async ({
+    page,
+    context,
+  }) => {
+    const ph = await interceptPostHog(context);
+    const token = `tok${Date.now()}SECRETVALUE`;
+    // A browser with no PostHog state opens an email link and accepts there.
+    await page.goto(`/en/waitlist/confirm?token=${token}`);
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: en.Consent.accept }).click();
+    await expect(banner(page)).toHaveCount(0);
+
+    // An event whose $current_url (and initial URL props) carry the token.
+    await page
+      .getByRole("navigation", { name: en.Language.label })
+      .getByRole("link", { name: "Italiano" })
+      .click();
+    await expect(page).toHaveURL(/\/it\/waitlist\/confirm\?token=/);
+    await expect
+      .poll(() => ph.bodies.some((b) => b.includes("locale_switched")), {
+        timeout: 15_000,
+      })
+      .toBe(true);
+
+    expect(ph.urls.length).toBeGreaterThan(0);
+    for (const url of ph.urls) expect(url).not.toContain(token);
+    for (const body of ph.bodies) expect(body).not.toContain(token);
   });
 
   test("at 360 px the banner does not cover the h1", async ({
@@ -259,5 +307,11 @@ test.describe("without JavaScript", () => {
     await expect(page.locator("h1")).toBeVisible();
     await expect(page.locator("#waitlist form")).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
+    // Opening the settings needs scripts: no dead button without them.
+    await expect(
+      page
+        .getByRole("contentinfo")
+        .getByRole("button", { name: en.Footer.cookieSettings }),
+    ).toBeHidden();
   });
 });

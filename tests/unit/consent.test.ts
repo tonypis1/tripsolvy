@@ -150,6 +150,9 @@ describe("analytics", () => {
       autocapture: false,
       capture_pageview: false,
       disable_session_recording: true,
+      advanced_disable_flags: true,
+      mask_personal_data_properties: true,
+      custom_personal_data_properties: ["token"],
     });
     expect(typeof options.before_send).toBe("function");
 

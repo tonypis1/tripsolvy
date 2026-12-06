@@ -88,6 +88,13 @@ async function load(key: string, host: string): Promise<PostHog> {
     capture_pageleave: false,
     disable_session_recording: true,
     disable_surveys: true,
+    // No /flags request: its body carries initial person properties (e.g.
+    // $initial_current_url) that never pass through before_send.
+    advanced_disable_flags: true,
+    // Belt and braces for URLs the SDK stores itself (initial/session props):
+    // the token query parameter is replaced with <MASKED> at the source.
+    mask_personal_data_properties: true,
+    custom_personal_data_properties: ["token"],
     before_send: stripTokens,
   });
   // A revocation on an earlier visit is persisted by the SDK; the visitor has

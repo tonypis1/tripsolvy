@@ -50,12 +50,13 @@
   body {
     padding-bottom: var(--consent-h, 0px);
   }
+}
 
-  /* The cookie settings button needs scripts (the banner is a client
-     component): without them it is hidden rather than dead. */
-  html:not(.js) [data-consent-open] {
-    display: none;
-  }
+/* The cookie settings button needs scripts (the banner is a client
+   component): without them it is hidden rather than dead. Unlayered on
+   purpose, so it beats the button's layered display utility (inline-flex). */
+html:not(.js) [data-consent-open] {
+  display: none;
 }
 
 /* Landing layout (design-taste-frontend): every section is one or two
