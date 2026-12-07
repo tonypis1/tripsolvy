@@ -37,7 +37,7 @@
 ## Fase 1 — Sito pubblico (va online, D15)
 Design: [`2026-12-03-phase-1-public-site-design.it.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.it.md) · Piano dettagliato (in inglese): [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocchi, 15 task).
 **Obiettivo:** landing pubblica su `tripsolvy.com` con lista d'attesa a doppio opt-in funzionante, EN/IT, Lighthouse mobile ≥ 90.
-**Stato (2026-12-06):** blocchi A–C uniti (struttura, landing, prezzi, FAQ, lista d'attesa su `tripsolvy.vercel.app`, senza annunci). Il blocco D (consenso + PostHog, bozze legali, controlli di accessibilità e Lighthouse, guide per la messa online) è in una Pull Request. **La messa online attende i passi tuoi:** approvazione del legale sulle bozze, Vercel Pro, dominio e DNS, dominio Resend verificato, chiave PostHog e contratti sul trattamento dei dati, poi la prova finale in produzione. Segui [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
+**Stato (2026-12-07):** blocchi A–D uniti (struttura, landing, prezzi, FAQ, lista d'attesa, consenso + PostHog, pagine legali, controlli di accessibilità e Lighthouse, guide per la messa online) su `tripsolvy.vercel.app`, senza annunci. Il legale ha approvato i testi senza modifiche (D35). Vercel Pro è rimandato e la messa online avviene su Hobby (D36). **La messa online attende i passi tuoi:** dominio e DNS, dominio Resend verificato, chiave PostHog e contratti sul trattamento dei dati, poi la prova finale in produzione. Segui [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
 
 | # | Task |
 |---|---|
@@ -51,10 +51,10 @@ Design: [`2026-12-03-phase-1-public-site-design.it.md`](superpowers/specs/2026-1
 | 1.8 | Consenso cookie + PostHog UE caricato solo dopo il consenso; Sentry |
 | 1.9 | SEO tecnico: metadati, `hreflang`, sitemap, robots, immagini Open Graph |
 | 1.10 | Passaggio su prestazioni e accessibilità (Lighthouse ≥ 90 mobile, controlli WCAG 2.2 AA) |
-| 1.11 | Messa online: dominio e DNS (con guida), Vercel Pro (ok già dato, D15), variabili di produzione, prova finale |
+| 1.11 | Messa online: dominio e DNS (con guida), variabili di produzione, prova finale; Vercel Pro rimandato al primo cliente pagante (D36) |
 
-**Cosa fai tu:** comprare `tripsolvy.com`/`.app`; impostare i record DNS (con guida); verificare il dominio su Resend; far rivedere i testi legali; passare a Vercel Pro alla messa online.
-**Costo ricorrente:** circa 20 €/mese (Vercel Pro) + domini.
+**Cosa fai tu:** comprare `tripsolvy.com`/`.app`; impostare i record DNS (con guida); verificare il dominio su Resend; far rivedere i testi legali; passare a Vercel Pro al primo cliente pagante o al primo avviso di Vercel (D36).
+**Costo ricorrente:** per ora solo i domini (Vercel Hobby, D36); circa 20 €/mese quando si passa a Vercel Pro.
 
 ## Fase 2 — Beta chiusa dell'MVP (D14)
 **Obiettivo:** circa 50 persone invitate possono usare Check e Now, vedere storico e risparmi, installare la PWA e provare un pagamento in modalità test.

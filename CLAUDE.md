@@ -13,7 +13,7 @@ Travel web app that gives travellers one clear answer (plus one plan B) instead 
 - [Waitlist setup guide (IT)](docs/guides/waitlist-setup.it.md) — founder-side Neon, Upstash, Resend, secrets, migration, preview smoke test
 - [Domain and DNS guide (IT)](docs/guides/dns-hostinger.it.md) — Vercel custom domain, Hostinger DNS (add-only, never touch MX), `NEXT_PUBLIC_SITE_URL`
 - [Resend domain guide (IT)](docs/guides/resend-setup.it.md) — SPF/DKIM/DMARC for sending, Resend "Verified"
-- [Go-live checklist (IT)](docs/guides/go-live-checklist.it.md) — ordered launch steps (lawyer, Vercel Pro, domain, Resend, PostHog, DPAs, smoke test), costs, lawyer questions
+- [Go-live checklist (IT)](docs/guides/go-live-checklist.it.md) — ordered launch steps (lawyer, Vercel Pro deferred per D36, domain, Resend, PostHog, DPAs, smoke test), costs, lawyer questions
 
 English is the reference; keep the `docs/*.it.md` Italian translations in sync with their English originals.
 
