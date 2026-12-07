@@ -14,7 +14,7 @@ Tempo stimato: 2-3 ore di lavoro tuo, spalmate su qualche giorno (la revisione d
 
 | Servizio | Costo | Note |
 | --- | --- | --- |
-| Vercel Pro | **20 dollari al mese** (IVA esclusa, secondo le pagine ufficiali controllate il 2026-12-06) | Include 20 dollari al mese di credito d'uso. Un solo posto che pubblica (il tuo). Guarda il prezzo finale sulla schermata di pagamento. |
+| Vercel Pro (rimandato, D36: per ora Hobby, gratis) | **20 dollari al mese** (IVA esclusa, secondo le pagine ufficiali controllate il 2026-12-06) | Include 20 dollari al mese di credito d'uso. Un solo posto che pubblica (il tuo). Guarda il prezzo finale sulla schermata di pagamento. |
 | Neon (database, Francoforte) | gratis | Piano Free. |
 | Upstash (anti-abuso) | gratis | Piano Free. |
 | Resend (email) | gratis | Piano gratuito: controlla i limiti su <https://resend.com/pricing>. |
@@ -30,7 +30,7 @@ Se in qualunque passo ti viene chiesta una carta di credito che non è quella di
 | # | Cosa | Chi | Guida |
 | --- | --- | --- | --- |
 | 1 | Revisione del legale e suo ok | Tu (legale) → Claude | questa lista, passo 1 |
-| 2 | Passare a Vercel Pro | Tu | `vercel-setup.it.md` |
+| 2 | Vercel Pro: **rimandato** (D36), si resta su Hobby | Tu, più avanti | questa lista, passo 2 |
 | 3 | Dominio e DNS su Hostinger | Tu | `dns-hostinger.it.md` |
 | 4 | Dominio email verificato su Resend + DMARC | Tu | `resend-setup.it.md` |
 | 5 | PostHog (statistiche UE) e chiave su Vercel | Tu | questa lista, passo 5 |
@@ -39,9 +39,9 @@ Se in qualunque passo ti viene chiesta una carta di credito che non è quella di
 | 8 | Prova finale in produzione | Claude | questa lista, passo 8 |
 | 9 | Annuncio | Tu | questa lista, passo 9 |
 
-**Ordine obbligatorio:** il dominio `tripsolvy.com` si collega (passo 3) e il sito di produzione si rifà (passo 7) **solo dopo** l'ok del legale (passo 1) **e** dopo il passaggio a Vercel Pro (passo 2). Prima, il sito non deve essere raggiungibile pubblicamente su `tripsolvy.com`: raccoglierebbe iscrizioni vere con testi legali ancora in bozza e su un piano (Hobby) che non ammette uso commerciale.
+**Ordine obbligatorio:** il dominio `tripsolvy.com` si collega (passo 3) e il sito di produzione si rifà (passo 7) **solo dopo** l'ok del legale (passo 1, fatto il 2026-12-06). Vercel Pro (passo 2) è rimandato per tua scelta (decisione D36): si va online sul piano gratuito Hobby, sapendo che i Termini di Vercel lo limitano all'uso personale o non commerciale (vedi il passo 2).
 
-Mentre aspetti il legale puoi preparare, **senza collegare il dominio**: il passo 4 (Resend: dominio verificato ed email) e il passo 5 (PostHog: account, impostazioni, chiave su Vercel). Il passo 6 si può fare in qualsiasi momento. Il passo 3 e il passo 7 partono solo dopo i passi 1 e 2. Il passo 8 va dopo tutti gli altri.
+Mentre aspetti il legale puoi preparare, **senza collegare il dominio**: il passo 4 (Resend: dominio verificato ed email) e il passo 5 (PostHog: account, impostazioni, chiave su Vercel). Il passo 6 si può fare in qualsiasi momento. Il passo 3 e il passo 7 partono solo dopo il passo 1. Il passo 8 va dopo tutti gli altri.
 
 ---
 
@@ -100,7 +100,16 @@ Cosa dovresti vedere (dopo il merge): le pagine `/it/privacy`, `/it/terms` e `/i
 
 ## Passo 2 - Passare a Vercel Pro (Tu)
 
-Vercel Hobby è solo per uso personale e non commerciale: per il sito pubblico serve Pro (decisione D15, il tuo ok è già dato). **Quando:** dopo l'ok del legale (passo 1) e **prima** di collegare il dominio (passo 3). Non prima dell'ok del legale, per non pagare mesi di abbonamento in attesa.
+**Rimandato (decisione D36, 2026-12-07).** Hai scelto di andare online sul piano gratuito Hobby e di passare a Pro più avanti.
+
+**Il rischio che hai accettato:** i Termini di Vercel dicono che Hobby si usa solo per scopi "personali o non commerciali". Un sito che presenta un prodotto a pagamento e raccoglie una lista d'attesa potrebbe essere considerato commerciale: in quel caso Vercel può mettere in pausa il progetto e il sito va offline finché non si sistema.
+
+**Quando passare a Pro**, qualunque cosa arrivi prima:
+
+- al **primo cliente pagante**;
+- **subito**, se Vercel ti scrive (email o avviso nella dashboard) sull'uso del piano Hobby, sui limiti o su una pausa. In quel caso scrivimi anche qui.
+
+**Come si fa, quando sarà il momento:**
 
 1. Segui la sezione "Cose da sapere sul piano" in `vercel-setup.it.md` e poi: dashboard Vercel → **Settings** → **Billing** → sotto **Plan** clicca **Upgrade**.
 2. Controlla il **prezzo mostrato nella schermata di pagamento** (circa 20 dollari al mese, IVA esclusa). Se è diverso, fermati e scrivimi.
@@ -112,7 +121,7 @@ Cosa dovresti vedere: in alto, accanto al tuo nome, "Pro" al posto di "Hobby".
 
 ## Passo 3 - Dominio e DNS (Tu)
 
-**Non iniziare** finché non hai l'ok del legale (passo 1) e Vercel Pro attivo (passo 2): da qui in poi il sito diventa pubblico su `tripsolvy.com`.
+**Non iniziare** finché non hai l'ok del legale (passo 1, fatto). Vercel Pro non serve per questo passo (decisione D36): da qui in poi il sito diventa pubblico su `tripsolvy.com`.
 
 Segui `dns-hostinger.it.md`, dalla Parte 1 alla Parte 5. Ricorda: su Hostinger si aggiunge e non si cancella; **i record `MX` della posta non si toccano mai**.
 
@@ -243,7 +252,7 @@ Cosa dovresti vedere: tutti i punti "superato".
 Solo quando il passo 8 è tutto superato:
 
 - [ ] Hai l'ok scritto del legale (passo 1) e `reviewedByLawyer` è `true`.
-- [ ] Vercel è su Pro (passo 2).
+- [ ] Vercel: piano Hobby per scelta (D36); passa a Pro al primo cliente pagante o al primo avviso di Vercel (passo 2).
 - [ ] Puoi condividere `https://tripsolvy.com` (link da social, amici, contatti).
 - [ ] Per i primi giorni guarda la posta di `infots@tripsolvy.com`: i rapporti DMARC (file `.xml`) e le risposte dei visitatori arrivano lì.
 - [ ] Se noti un'iscrizione sospetta o un errore, scrivi subito a Claude.
@@ -271,7 +280,7 @@ Non annunciare. Scrivi a Claude: lo sistemiamo e rifacciamo solo quel punto.
 ## Riepilogo da spuntare
 
 - [ ] 1 - Legale: revisione fatta, correzioni applicate, `reviewedByLawyer` = `true`
-- [ ] 2 - Vercel Pro attivo
+- [ ] 2 - Vercel Pro: rimandato (D36), da attivare al primo cliente pagante o al primo avviso di Vercel
 - [ ] 3 - `tripsolvy.com` e `www` collegati; HTTPS attivo
 - [ ] 4 - Resend **Verified** + record `_dmarc`
 - [ ] 5 - PostHog UE creato, IP scartato, `NEXT_PUBLIC_POSTHOG_KEY` (solo Production) su Vercel

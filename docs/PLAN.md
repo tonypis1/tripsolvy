@@ -36,7 +36,7 @@
 ## Phase 1 — Public website (goes live, D15)
 Design: [`2026-12-03-phase-1-public-site-design.md`](superpowers/specs/2026-12-03-phase-1-public-site-design.md) · Detailed plan: [`2026-12-04-phase-1-public-site.md`](superpowers/plans/2026-12-04-phase-1-public-site.md) (4 blocks, 15 tasks).
 **Goal:** public landing on `tripsolvy.com` with a working double opt-in waitlist, EN/IT, Lighthouse mobile ≥ 90.
-**Status (2026-12-06):** Blocks A–C merged (shell, landing, pricing, FAQ, waitlist on `tripsolvy.vercel.app`, unannounced). Block D (consent + PostHog, legal drafts, accessibility and Lighthouse CI, go-live guides) is in a PR. **Go-live is pending founder steps:** lawyer approval of the legal drafts, Vercel Pro, domain + DNS, verified Resend domain, PostHog key and DPAs, then a production smoke test. Follow [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
+**Status (2026-12-07):** Blocks A–D merged (shell, landing, pricing, FAQ, waitlist, consent + PostHog, legal pages, accessibility and Lighthouse CI, go-live guides) on `tripsolvy.vercel.app`, unannounced. The lawyer approved the legal texts without changes (D35). Vercel Pro is deferred and go-live happens on Hobby (D36). **Go-live is pending founder steps:** domain + DNS, verified Resend domain, PostHog key and DPAs, then a production smoke test. Follow [`guides/go-live-checklist.it.md`](guides/go-live-checklist.it.md).
 
 | # | Task |
 |---|---|
@@ -50,10 +50,10 @@ Design: [`2026-12-03-phase-1-public-site-design.md`](superpowers/specs/2026-12-0
 | 1.8 | Cookie consent + PostHog EU loaded only after consent; Sentry |
 | 1.9 | Technical SEO: metadata, `hreflang`, sitemap, robots, Open Graph images |
 | 1.10 | Performance & accessibility pass (Lighthouse ≥ 90 mobile, WCAG 2.2 AA checks) |
-| 1.11 | Go-live: domain + DNS (guided), Vercel Pro (OK given, D15), production env vars, smoke test |
+| 1.11 | Go-live: domain + DNS (guided), production env vars, smoke test; Vercel Pro deferred to the first paying customer (D36) |
 
-**Founder actions:** buy `tripsolvy.com`/`.app`; DNS records (guided); Resend domain; lawyer review of legal texts; upgrade Vercel to Pro at go-live.
-**Recurring cost:** ≈ €20/month (Vercel Pro) + domains.
+**Founder actions:** buy `tripsolvy.com`/`.app`; DNS records (guided); Resend domain; lawyer review of legal texts; upgrade Vercel to Pro at the first paying customer or at any Vercel notice (D36).
+**Recurring cost:** domains only for now (Vercel Hobby, D36); ≈ €20/month once on Vercel Pro.
 
 ## Phase 2 — MVP closed beta (D14)
 **Goal:** ~50 invited users can use Check and Now, see history and savings, install the PWA, and go through a test-mode checkout.
