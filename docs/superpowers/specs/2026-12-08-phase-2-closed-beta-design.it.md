@@ -1,6 +1,6 @@
 # Fase 2 — Beta chiusa dell'MVP: design
 
-> Stato: **BOZZA — in attesa di approvazione del fondatore.**
+> Stato: **APPROVATO dal fondatore il 2026-12-08 (D38).**
 > Si basa su: [`PRODUCT_SPEC.md`](../../PRODUCT_SPEC.md) (§3–§16, §18), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`PLAN.md`](../../PLAN.md) Fase 2, decisioni D5–D9, D14, D16–D20, D34–D36 in [`DECISIONS.md`](../../DECISIONS.md). Inglese (riferimento): [`…-design.md`](2026-12-08-phase-2-closed-beta-design.md).
 > Spec di prodotto e architettura sono state approvate il 2026-12-02 e restano il riferimento per **cosa** fa ogni funzione. Questo documento fissa **come si consegna la Fase 2**: perimetro, ordine, rilascio, cosa è cambiato dal 2 dicembre e cosa resta a chi costruisce.
 > Le voci marcate **[scelta di Claude]** sono proposte che il fondatore può cambiare prima dell'approvazione.

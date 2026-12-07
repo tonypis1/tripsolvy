@@ -1,6 +1,6 @@
 # Phase 2 — MVP closed beta: design
 
-> Status: **DRAFT — awaiting founder approval.**
+> Status: **APPROVED by founder on 2026-12-08 (D38).**
 > Builds on: [`PRODUCT_SPEC.md`](../../PRODUCT_SPEC.md) (§3–§16, §18), [`ARCHITECTURE.md`](../../ARCHITECTURE.md), [`PLAN.md`](../../PLAN.md) Phase 2, decisions D5–D9, D14, D16–D20, D34–D36 in [`DECISIONS.md`](../../DECISIONS.md). Italian: [`…-design.it.md`](2026-12-08-phase-2-closed-beta-design.it.md).
 > The product spec and architecture were approved on 2026-12-02 and stay the reference for **what** each feature does. This document fixes **how Phase 2 is delivered**: scope, order, release, what changed since December 2, and what is left to the builder.
 > Items marked **[Claude's call]** are proposals the founder can override before approval.
