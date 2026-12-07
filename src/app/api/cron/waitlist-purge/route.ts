@@ -1,7 +1,9 @@
+import { SeverityNumber } from "@opentelemetry/api-logs";
 import { connection } from "next/server";
 import { serverEnv } from "@/env/server";
 import { bearerMatches } from "@/server/cron-auth";
 import { logError } from "@/server/log";
+import { emitPostHogLog } from "@/server/posthog-log";
 import { getPurgeDeps } from "@/server/waitlist/runtime";
 import { purgeUnconfirmed } from "@/server/waitlist/service";
 
@@ -24,6 +26,9 @@ export async function GET(request: Request) {
 
   try {
     const deleted = await purgeUnconfirmed(await getPurgeDeps());
+    await emitPostHogLog("waitlist_purge_completed", SeverityNumber.INFO, {
+      deleted,
+    });
     return Response.json({ deleted }, { headers: noStore });
   } catch (error) {
     logError("cron", "waitlist purge failed", error);

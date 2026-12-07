@@ -1,3 +1,4 @@
+import { SeverityNumber } from "@opentelemetry/api-logs";
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -14,6 +15,7 @@ import {
 import { brand } from "@/config/brand";
 import { routing } from "@/i18n/routing";
 import { logError } from "@/server/log";
+import { emitPostHogLog } from "@/server/posthog-log";
 import { getWaitlistDeps } from "@/server/waitlist/runtime";
 import { confirm } from "@/server/waitlist/service";
 
@@ -79,6 +81,10 @@ async function ConfirmResultSection({
     logError("waitlist", "confirm failed", error);
     outcome = "error";
   }
+
+  await emitPostHogLog("waitlist_confirmation_processed", SeverityNumber.INFO, {
+    outcome,
+  });
 
   const t = await getTranslations({ locale, namespace: "Waitlist.confirm" });
   return (

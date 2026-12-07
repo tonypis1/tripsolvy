@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useActionState, useEffect, useRef } from "react";
 import { leaveWaitlist } from "@/app/[locale]/waitlist/actions";
 import { Button } from "@/components/ui/Button";
+import { track } from "@/lib/analytics";
 import { FIELDS, type LeaveState } from "./form-state";
 import { WaitlistPageBody, WaitlistPageTitle } from "./WaitlistPage";
 
@@ -24,9 +25,12 @@ export function UnsubscribeForm({
   const [state, action, pending] = useActionState(leaveWaitlist, INITIAL);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
-  // Announce the new state by moving focus to the new heading.
+  // Announce the new state by moving focus to the new heading. A successful
+  // removal follows the visitor's explicit form submission; it deliberately
+  // has no properties because the URL token and email are sensitive.
   useEffect(() => {
     if (state.status !== "idle") titleRef.current?.focus();
+    if (state.status === "unsubscribed") track("waitlist_unsubscribed");
   }, [state]);
 
   const key = state.status === "idle" ? "prompt" : state.status;

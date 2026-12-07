@@ -8,6 +8,7 @@ export type AnalyticsEvent =
   | "landing_viewed"
   | "waitlist_submitted"
   | "waitlist_confirmed"
+  | "waitlist_unsubscribed"
   | "cta_clicked"
   | "locale_switched"
   | "pricing_viewed"
@@ -38,6 +39,11 @@ export function track(event: AnalyticsEvent, props?: AnalyticsProps): void {
   } else if ((!decided || desired) && queue.length < MAX_QUEUE) {
     queue.push([event, props]);
   }
+}
+
+/** Reports errors caught by Next.js's global error boundary after consent. */
+export function captureException(error: Error): void {
+  if (enabled && client) client.captureException(error);
 }
 
 function flush() {
@@ -104,7 +110,12 @@ async function load(key: string, host: string): Promise<PostHog> {
     // settings (remote config); the privacy notices list a closed set of data.
     enable_heatmaps: false,
     capture_dead_clicks: false,
-    capture_exceptions: false,
+    // Capture uncaught errors and promise rejections, but not console output.
+    capture_exceptions: {
+      capture_unhandled_errors: true,
+      capture_unhandled_rejections: true,
+      capture_console_errors: false,
+    },
     capture_performance: false,
     rageclick: false,
     // No /flags request: its body carries initial person properties (e.g.

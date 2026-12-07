@@ -81,7 +81,10 @@ const serverSchema = z
 const publicSchema = z.object({
   NEXT_PUBLIC_SITE_URL: z.url(),
   NEXT_PUBLIC_POSTHOG_KEY: z.string().min(1).optional(),
-  NEXT_PUBLIC_POSTHOG_HOST: z.url().default("https://eu.i.posthog.com"),
+  NEXT_PUBLIC_POSTHOG_HOST: z
+    .string()
+    .min(1)
+    .default("https://eu.i.posthog.com"),
 });
 
 export type ServerEnv = z.output<typeof serverSchema>;

@@ -1,5 +1,6 @@
 "use server";
 
+import { SeverityNumber } from "@opentelemetry/api-logs";
 import { headers } from "next/headers";
 import {
   FIELDS,
@@ -9,6 +10,7 @@ import {
 } from "@/components/waitlist/form-state";
 import { clientIpFrom } from "@/server/ip-hash";
 import { logError } from "@/server/log";
+import { emitPostHogLog } from "@/server/posthog-log";
 import { parseEmail } from "@/server/waitlist/normalize";
 import { getWaitlistDeps, hashClientIp } from "@/server/waitlist/runtime";
 import { subscribe, unsubscribe } from "@/server/waitlist/service";
@@ -59,8 +61,20 @@ export async function joinWaitlist(
       },
       await getWaitlistDeps(),
     );
-    if (result.ok) return { status: "success" };
+    if (result.ok) {
+      await emitPostHogLog(
+        "waitlist_subscription_processed",
+        SeverityNumber.INFO,
+        { outcome: "accepted" },
+      );
+      return { status: "success" };
+    }
     if (result.error === "rate_limited") {
+      await emitPostHogLog(
+        "waitlist_subscription_processed",
+        SeverityNumber.WARN,
+        { outcome: "rate_limited" },
+      );
       return { status: "error", formError: "rate_limited", values };
     }
     return {
@@ -86,6 +100,11 @@ export async function leaveWaitlist(
     const result = await unsubscribe(
       text(formData, FIELDS.token, 128),
       await getWaitlistDeps(),
+    );
+    await emitPostHogLog(
+      "waitlist_unsubscribe_processed",
+      SeverityNumber.INFO,
+      { outcome: result },
     );
     return { status: result };
   } catch (error) {
