@@ -39,6 +39,7 @@ const APP_PRODUCTION_REQUIRED: readonly Requirement[] = [
   "COOKIE_SECRET",
   "CLERK_SECRET_KEY",
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+  "ANTHROPIC_API_KEY",
 ];
 
 const serverSchema = z
@@ -73,6 +74,11 @@ const serverSchema = z
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
     // Default: "clerk" with a Clerk key or on Vercel, otherwise "stub" (local dev, tests).
     AUTH_MODE: z.enum(["clerk", "stub"]).optional(),
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // "anthropic" calls the real API; "fake" is the scripted test double. Default:
+    // "anthropic" on Vercel, "fake" elsewhere. Never "fake" on Vercel (refused below).
+    // A missing key does not fail the build: the adapter throws at call time instead.
+    AI_PROVIDER: z.enum(["anthropic", "fake"]).optional(),
     // Where the monthly budget alerts go (the founder). Empty = unset = support address.
     FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
@@ -83,6 +89,13 @@ const serverSchema = z
         code: "custom",
         path: ["AUTH_MODE"],
         message: "stub is not allowed on Vercel",
+      });
+    }
+    if (value.AI_PROVIDER === "fake" && onVercel) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AI_PROVIDER"],
+        message: "fake is not allowed on Vercel",
       });
     }
     if (value.BETA_APP_ENABLED === "true" && onVercel && !value.COOKIE_SECRET) {
@@ -127,6 +140,9 @@ const serverSchema = z
       value.RESEND_API_KEY
         ? "resend"
         : "log"),
+    AI_PROVIDER:
+      value.AI_PROVIDER ??
+      (value.VERCEL || value.VERCEL_ENV ? "anthropic" : "fake"),
     AUTH_MODE:
       value.AUTH_MODE ??
       (value.CLERK_SECRET_KEY || value.VERCEL || value.VERCEL_ENV

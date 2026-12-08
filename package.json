@@ -23,6 +23,7 @@
     "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@clerk/nextjs": "7.12.2",
     "@neondatabase/serverless": "1.2.2",
     "@upstash/ratelimit": "2.2.4",
