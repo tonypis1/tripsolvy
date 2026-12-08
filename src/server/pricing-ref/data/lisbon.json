@@ -184,7 +184,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "wine_glass_house",
+      "key": "wine_glass_restaurant",
       "label": {
         "en": "House wine by the glass",
         "it": "Vino della casa al calice"
@@ -340,7 +340,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "time_out_market_dish",
+      "key": "food_hall_dish",
       "label": {
         "en": "Dish at a food hall",
         "it": "Piatto in una food hall"
@@ -352,31 +352,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "casual_dinner",
-      "label": {
-        "en": "Casual restaurant dinner",
-        "it": "Cena in un ristorante informale"
-      },
-      "unit": "person",
-      "minEur": 20,
-      "maxEur": 35,
-      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
-      "checkedAt": "2026-12-08"
-    },
-    {
-      "key": "midrange_dinner",
-      "label": {
-        "en": "Mid-range restaurant dinner",
-        "it": "Cena in un ristorante di fascia media"
-      },
-      "unit": "person",
-      "minEur": 40,
-      "maxEur": 75,
-      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
-      "checkedAt": "2026-12-08"
-    },
-    {
-      "key": "transit_single_navegante",
+      "key": "transit_single",
       "label": {
         "en": "Metro/bus/tram single ride with a Navegante card",
         "it": "Corsa singola metro/bus/tram con carta Navegante"

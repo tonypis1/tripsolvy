@@ -68,6 +68,28 @@ describe("reference prices", () => {
   });
 });
 
+describe("shared keys", () => {
+  // The same thing uses the same key in every city (local detail lives in the
+  // label and unit), so the Check service can compare across cities.
+  const SHARED_KEYS = [
+    "transit_single",
+    "meal_inexpensive_restaurant",
+    "meal_midrange_two_people",
+    "beer_draft_restaurant",
+    "soft_drink_restaurant",
+    "wine_bottle_supermarket",
+    "water_bottle_supermarket",
+    "fast_food_combo",
+  ];
+
+  it.each(CITIES)("%s carries the shared keys", (city) => {
+    const keys = new Set(getCityRef(city).items.map((i) => i.key));
+    for (const key of SHARED_KEYS) {
+      expect(keys.has(key), `${city} missing ${key}`).toBe(true);
+    }
+  });
+});
+
 describe("toEur", () => {
   it("returns EUR unchanged", () => {
     expect(toEur(10, "EUR")?.eur).toBe(10);

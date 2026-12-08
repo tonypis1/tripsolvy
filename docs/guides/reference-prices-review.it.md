@@ -69,7 +69,7 @@ Voci: 41.
 | Musei Vaticani biglietto intero (la prenotazione online aggiunge 5 EUR) | 20,00-25,00 euro / biglietto | [www.museivaticani.va](https://www.museivaticani.va/content/museivaticani/en/organizza-visita/tariffe-e-biglietti.html) | 2026-12-08 |
 | Galleria Borghese biglietto (prenotazione obbligatoria) | 18,00 euro / biglietto | [www.artvisitguide.com](https://www.artvisitguide.com/rome-museum-tickets-2026/) | 2026-12-08 |
 | Castel Sant'Angelo biglietto | 15,00 euro / biglietto | [www.artvisitguide.com](https://www.artvisitguide.com/rome-museum-tickets-2026/) | 2026-12-08 |
-| Pantheon ingresso all'interno | 7,00 euro / biglietto | [italyplanner.com](https://italyplanner.com/rome-budget-guide.html) | 2026-12-08 |
+| Pantheon ingresso all'interno | 7,00 euro / biglietto | [cultura.gov.it](https://cultura.gov.it/luogo/pantheon) | 2026-12-08 |
 | Accesso alla vasca della Fontana di Trevi | 2,00 euro / biglietto | [italyplanner.com](https://italyplanner.com/rome-budget-guide.html) | 2026-12-08 |
 
 **Voci non trovate e lasciate fuori (Roma):**
@@ -81,7 +81,7 @@ Voci: 41.
 
 ## Parigi
 
-Voci: 36. 
+Voci: 35. 
 
 **Taxi** (fonte: [www.service-public.gouv.fr](https://www.service-public.gouv.fr/particuliers/actualites/A15396?lang=en), controllata il 2026-12-08): scatto iniziale 3,00 euro, 1,30 euro al km, supplemento notturno 0,00 euro. Tariffe fisse aeroporto: Roissy CDG right bank 56,00 euro, Roissy CDG left bank 65,00 euro, orly right bank 45,00 euro, orly left bank 36,00 euro.
 
@@ -98,7 +98,6 @@ Voci: 36.
 | Panino baguette (jambon-beurre) | 4,00-7,00 euro / pezzo | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
 | Formule pranzo (menu fisso) | 15,00-25,00 euro / persona | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
 | Calice di vino al ristorante o in enoteca | 5,00-12,00 euro / bicchiere | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
-| Calice di vino al bar o al caffè | 4,00-8,00 euro / bicchiere | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
 | Secondo di cena in un bistrot di fascia media | 18,00-35,00 euro / piatto | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
 | Cena per due con vino | 80,00-140,00 euro / due persone | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
 | Birra alla spina, demi (25 cl) | 5,00-8,00 euro / bicchiere | [lesfrenchiestravel.com](https://lesfrenchiestravel.com/?p=19161) | 2026-12-08 |
@@ -181,7 +180,7 @@ Voci: 32.
 
 ## Lisbona
 
-Voci: 41. 
+Voci: 39. 
 
 **Taxi** (fonte: [amt-autoridade.pt](https://amt-autoridade.pt/media/5896/guia_pratico_novo_tarifario.pdf), controllata il 2026-12-08): scatto iniziale 2,00 euro, 0,58 euro al km, supplemento notturno 0,00 euro. Tariffe fisse aeroporto: zone1 weekday day 16,00 euro, zone2 weekday day 19,00 euro, zone1 night weekend 20,00 euro, zone2 night weekend 23,00 euro.
 
@@ -215,8 +214,6 @@ Voci: 41.
 | Zuppa (caldo verde, sopa de legumes) | 2,00-3,50 euro / ciotola | [thebettervacation.com](https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/) | 2026-12-08 |
 | Couvert (pane, olive, formaggio) | 1,00-3,00 euro / tavolo | [thebettervacation.com](https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/) | 2026-12-08 |
 | Piatto in una food hall | 8,00-15,00 euro / piatto | [thebettervacation.com](https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/) | 2026-12-08 |
-| Cena in un ristorante informale | 20,00-35,00 euro / persona | [www.lisbontourism.org](https://www.lisbontourism.org/lisbon-trip-cost/) | 2026-12-08 |
-| Cena in un ristorante di fascia media | 40,00-75,00 euro / persona | [www.lisbontourism.org](https://www.lisbontourism.org/lisbon-trip-cost/) | 2026-12-08 |
 | Corsa singola metro/bus/tram con carta Navegante | 1,90 euro / biglietto | [www.lisbontourism.org](https://www.lisbontourism.org/lisbon-trip-cost/) | 2026-12-08 |
 | Biglietto singolo di carta acquistato a bordo | 3,00 euro / biglietto | [www.lisbontourism.org](https://www.lisbontourism.org/lisbon-trip-cost/) | 2026-12-08 |
 | Biglietto trasporti 24 ore | 7,25 euro / abbonamento | [www.lisbontourism.org](https://www.lisbontourism.org/lisbon-trip-cost/) | 2026-12-08 |
@@ -233,6 +230,7 @@ Voci: 41.
 
 - Francesinha (è di Porto, non di Lisbona) e tosta: nessun prezzo trovato.
 - Taxi: la nuova tariffa nazionale è in fase di introduzione (bandeirada 2 euro, 0,58 euro/km nel periodo transitorio). La maggiorazione notturna è un fattore percentuale e non è indicata.
+- Cena a persona in ristorante informale o di fascia media: la fonte non indica se il prezzo è a persona o per due, quindi le due voci sono state tolte (restano i pasti Numbeo e il prato do dia).
 - Pagine ufficiali delle attrazioni: non verificate una per una; i prezzi arrivano da una guida prezzi aggiornata a giugno 2026.
 
 ## Amsterdam

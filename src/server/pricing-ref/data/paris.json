@@ -148,18 +148,6 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "wine_glass_bar_cafe",
-      "label": {
-        "en": "Glass of wine at a bar or café",
-        "it": "Calice di vino al bar o al caffè"
-      },
-      "unit": "glass",
-      "minEur": 4,
-      "maxEur": 8,
-      "source": "https://lesfrenchiestravel.com/?p=19161",
-      "checkedAt": "2026-12-08"
-    },
-    {
       "key": "main_course_bistro",
       "label": {
         "en": "Dinner main course at a mid-range bistro",
@@ -208,7 +196,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "soft_drink_cafe",
+      "key": "soft_drink_restaurant",
       "label": {
         "en": "Soft drink at a café",
         "it": "Bibita analcolica al caffè"
@@ -316,7 +304,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "metro_single",
+      "key": "transit_single",
       "label": {
         "en": "Metro/bus single ticket",
         "it": "Biglietto singolo metro/bus"

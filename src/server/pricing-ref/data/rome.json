@@ -379,7 +379,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "transit_single_100min",
+      "key": "transit_single",
       "label": {
         "en": "Public transport single ticket (BIT, 100 minutes)",
         "it": "Biglietto singolo dei trasporti pubblici (BIT, 100 minuti)"
@@ -495,7 +495,7 @@
       "unit": "ticket",
       "minEur": 7,
       "maxEur": 7,
-      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "source": "https://cultura.gov.it/luogo/pantheon",
       "checkedAt": "2026-12-08"
     },
     {

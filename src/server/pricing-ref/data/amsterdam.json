@@ -118,7 +118,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "wine_glass_bar",
+      "key": "wine_glass_restaurant",
       "label": {
         "en": "Glass of wine at a bar or restaurant",
         "it": "Calice di vino al bar o al ristorante"
@@ -238,7 +238,7 @@
       "checkedAt": "2026-12-08"
     },
     {
-      "key": "transit_1h",
+      "key": "transit_single",
       "label": {
         "en": "GVB 1-hour ticket",
         "it": "GVB biglietto 1 ora"
