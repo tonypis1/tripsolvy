@@ -413,5 +413,27 @@
       "terms": "The rules for using the {brand} website before launch: no purchases, a free waitlist, Italian law.",
       "cookies": "Every cookie and storage item {brand} uses, what it does and how long it lasts. Analytics only with your OK."
     }
+  },
+  "Auth": {
+    "signIn": {
+      "metaTitle": "Sign in — {brand}",
+      "title": "Sign in",
+      "lead": "Use your email or Google to open the beta."
+    },
+    "signUp": {
+      "metaTitle": "Create your account — {brand}",
+      "title": "Create your account",
+      "lead": "Sign up with your email or Google to join the closed beta."
+    },
+    "stub": {
+      "notice": "Local test sign-in. It exists only on development machines and never on a live site.",
+      "label": "Test identifier",
+      "hint": "Letters, numbers, dashes and underscores.",
+      "submit": "Sign in"
+    }
+  },
+  "App": {
+    "title": "Welcome to the beta",
+    "lead": "Your account is ready. The home screen arrives next."
   }
 }

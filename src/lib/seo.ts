@@ -15,6 +15,11 @@ export const SITEMAP_PATHS: readonly string[] = [
   "/cookies",
 ];
 
+/** App and auth routes: never in the sitemap, disallowed here and noindex on the pages. */
+const NON_INDEXED_PATHS = ["app", "sign-in", "sign-up"].flatMap((segment) =>
+  routing.locales.map((locale) => `/${locale}/${segment}`),
+);
+
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", it: "it_IT" };
 
 const trimTrailingSlash = (url: string) => url.replace(/\/+$/, "");
@@ -102,7 +107,7 @@ export function buildRobots(args: {
     return { rules: { userAgent: "*", disallow: "/" } };
   }
   return {
-    rules: { userAgent: "*", allow: "/" },
+    rules: { userAgent: "*", allow: "/", disallow: NON_INDEXED_PATHS },
     sitemap: `${trimTrailingSlash(args.siteUrl)}/sitemap.xml`,
   };
 }

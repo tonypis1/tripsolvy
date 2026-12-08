@@ -21,6 +21,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.12.2",
     "@neondatabase/serverless": "1.2.2",
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",

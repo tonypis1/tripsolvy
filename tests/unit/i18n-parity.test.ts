@@ -36,6 +36,18 @@ describe("message parity", () => {
 
   it("has the expected keys", () => {
     expect(Object.keys(enFlat).sort()).toEqual([
+      "App.lead",
+      "App.title",
+      "Auth.signIn.lead",
+      "Auth.signIn.metaTitle",
+      "Auth.signIn.title",
+      "Auth.signUp.lead",
+      "Auth.signUp.metaTitle",
+      "Auth.signUp.title",
+      "Auth.stub.hint",
+      "Auth.stub.label",
+      "Auth.stub.notice",
+      "Auth.stub.submit",
       "Consent.accept",
       "Consent.alwaysOn",
       "Consent.analyticsBody",

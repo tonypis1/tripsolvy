@@ -34,7 +34,11 @@ const PRODUCTION_REQUIRED: readonly Requirement[] = [
 
 // Secrets that must be set when VERCEL_ENV === "production" AND BETA_APP_ENABLED is
 // "true" (the closed-beta app uses them). Later tasks append their secrets here.
-const APP_PRODUCTION_REQUIRED: readonly Requirement[] = ["COOKIE_SECRET"];
+const APP_PRODUCTION_REQUIRED: readonly Requirement[] = [
+  "COOKIE_SECRET",
+  "CLERK_SECRET_KEY",
+  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+];
 
 const serverSchema = z
   .object({
@@ -64,6 +68,8 @@ const serverSchema = z
     // Signs app cookies. Required on Vercel (preview and production) when the app is on.
     COOKIE_SECRET: z.string().min(1).optional(),
     CLERK_SECRET_KEY: z.string().min(1).optional(),
+    // Public by design (it ships to the browser); listed here so the production check can see it.
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
     // Default: "clerk" with a Clerk key or on Vercel, otherwise "stub" (local dev, tests).
     AUTH_MODE: z.enum(["clerk", "stub"]).optional(),
   })

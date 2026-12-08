@@ -247,14 +247,31 @@ describe("parseServerEnv beta app switches", () => {
     expect((error as EnvError).variables).toEqual(["COOKIE_SECRET"]);
   });
 
-  it("accepts production with the beta app enabled and a cookie secret", () => {
+  it("accepts production with the beta app enabled and the app secrets", () => {
     const result = parseServerEnv({
       ...prod,
       ...productionSecrets,
       BETA_APP_ENABLED: "true",
       COOKIE_SECRET: "cookie",
+      CLERK_SECRET_KEY: "sk_test_x",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
     });
     expect(result.BETA_APP_ENABLED).toBe("true");
+  });
+
+  it("requires the Clerk keys in production with the beta app enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        ...prod,
+        ...productionSecrets,
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual([
+      "CLERK_SECRET_KEY",
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    ]);
   });
 
   it("succeeds in production with the beta app switch unset", () => {
