@@ -95,3 +95,4 @@ Round 1 confirmed by founder on 2026-12-02.
   - **The anonymous first use (D9b) works only from an invite link during the beta.**
 
   With the approval the founder also accepted Claude's calls in design §9: the Check city comes from the trip; invite codes are not bound to the email; the beta fair-use numbers; the ceiling stays €150. Next: Phase 2 detailed plan.
+- **D39 (2026-12-08):** Founder approved the Phase 2 detailed plan (`docs/superpowers/plans/2026-12-08-phase-2-closed-beta.md`, 5 blocks, 25 tasks). Execution: **subagent-driven**. The design and the plan ship with the Block A PR, as in Phase 1 (D32).
