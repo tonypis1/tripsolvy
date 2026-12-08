@@ -2,7 +2,7 @@ import { sql, type SQL } from "drizzle-orm";
 import type { Db } from "@/server/db/types";
 import type { AppMailer } from "@/server/email/mailer";
 import { logError } from "@/server/log";
-import { BUDGET_LEVELS, levelFor, levelRank, type BudgetLevel } from "./levels";
+import { BUDGET_LEVELS, levelRank, type BudgetLevel } from "./levels";
 
 /** Ceiling for the very first month, before any founder decision. Later months carry the stored one forward. */
 export const DEFAULT_CEILING_EUR = 150;
@@ -28,8 +28,9 @@ function parseLevel(value: string): BudgetLevel {
     : "ok";
 }
 
-// SQL twins of levelRank() and levelFor(): the level must be computed inside the
-// atomic statement, from the spend as it is after this very increment.
+// SQL twins of levelRank() and levelFor(). The level is always computed here, in
+// numeric arithmetic (exact at the stored scale): inside the atomic statement for the
+// alerts, and on read for the gate, so both agree to the cent.
 const rankSql = (level: SQL) => sql`(case ${level}
   when 'warn50' then 1 when 'warn80' then 2 when 'free_paused' then 3
   when 'all_paused' then 4 else 0 end)`;
@@ -63,12 +64,14 @@ async function ensureMonth(now: Date, db: Db): Promise<string> {
 export async function getBudget(now: Date, db: Db): Promise<BudgetSnapshot> {
   const month = await ensureMonth(now, db);
   const result = (await db.execute(sql`
-    select spent_eur::float8 as spent, ceiling_eur::float8 as ceiling, alerted_level
+    select spent_eur::float8 as spent, ceiling_eur::float8 as ceiling, alerted_level,
+      ${levelSql(sql`spent_eur`, sql`ceiling_eur`)} as level
     from budget_state where month = ${month}::text
   `)) as unknown as Rows<{
     spent: number;
     ceiling: number;
     alerted_level: string;
+    level: string;
   }>;
   const row = result.rows[0];
   if (!row) throw new Error("budget_state row missing");
@@ -77,7 +80,7 @@ export async function getBudget(now: Date, db: Db): Promise<BudgetSnapshot> {
     spentEur: Number(row.spent),
     ceilingEur: Number(row.ceiling),
     alertedLevel: parseLevel(row.alerted_level),
-    level: levelFor(Number(row.spent), Number(row.ceiling)),
+    level: parseLevel(row.level),
   };
 }
 
@@ -150,12 +153,14 @@ export async function addSpend(
     ) o
     where b.month = o.month
     returning o.alerted_level as previous_level, b.alerted_level as alerted_level,
-      b.spent_eur::float8 as spent, b.ceiling_eur::float8 as ceiling
+      b.spent_eur::float8 as spent, b.ceiling_eur::float8 as ceiling,
+      ${levelSql(sql`b.spent_eur`, sql`b.ceiling_eur`)} as level
   `)) as unknown as Rows<{
     previous_level: string;
     alerted_level: string;
     spent: number;
     ceiling: number;
+    level: string;
   }>;
   const row = result.rows[0];
   if (!row) throw new Error("budget_state row missing");
@@ -175,5 +180,5 @@ export async function addSpend(
       logError("budget", "founder alert failed", error);
     }
   }
-  return levelFor(spentEur, ceilingEur);
+  return parseLevel(row.level);
 }

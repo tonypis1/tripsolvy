@@ -32,6 +32,10 @@ describe("levelFor", () => {
     expect(levelFor(179.99, 150)).toBe("free_paused");
     expect(levelFor(180, 150)).toBe("all_paused");
     expect(levelFor(500, 150)).toBe("all_paused");
+    // Exact boundaries where float multiplication would fall just short.
+    expect(levelFor(49.55, 99.1)).toBe("warn50");
+    expect(levelFor(64.24, 80.3)).toBe("warn80");
+    expect(levelFor(64.23999, 80.3)).toBe("warn50");
   });
 });
 
@@ -77,7 +81,9 @@ describe("budget service (PGlite)", () => {
     expect(Number(row!.ceilingEur)).toBe(150);
   });
 
-  it("20 concurrent addSpend(4) from 70 send exactly one warn50 and one warn80", async () => {
+  // PGlite serialises statements: this proves the conditional SQL refuses the stale
+  // path (each level advances once), not real interleaving on Neon.
+  it("20 overlapping addSpend(4) calls from 70 send exactly one warn50 and one warn80", async () => {
     await db.insert(budgetState).values({ month: "2026-12", spentEur: "70" });
     const { deps, sendBudgetAlert } = setup();
     await Promise.all(Array.from({ length: 20 }, () => addSpend(4, NOW, deps)));
@@ -133,6 +139,24 @@ describe("budget service (PGlite)", () => {
     expect(error).toHaveBeenCalledTimes(1);
     expect(String(error.mock.calls[0]![0])).not.toContain("founder@");
     error.mockRestore();
+  });
+
+  it("the gate and the alerts agree at exactly 50% and 80% of an odd ceiling", async () => {
+    const { deps, sendBudgetAlert } = setup();
+    await setCeiling(99.1, NOW, db);
+    expect(await addSpend(49.55, NOW, deps)).toBe("warn50");
+    expect(await currentLevel(NOW, db)).toBe("warn50");
+    expect(sendBudgetAlert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ level: "warn50" }),
+    );
+
+    await db.delete(budgetState);
+    await setCeiling(80.3, NOW, db);
+    expect(await addSpend(64.24, NOW, deps)).toBe("warn80");
+    expect(await currentLevel(NOW, db)).toBe("warn80");
+    expect(sendBudgetAlert).toHaveBeenLastCalledWith(
+      expect.objectContaining({ level: "warn80" }),
+    );
   });
 
   it("rejects a negative or non-finite amount", async () => {
