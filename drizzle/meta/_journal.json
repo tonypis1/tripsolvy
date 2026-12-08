@@ -15,6 +15,13 @@
       "when": 1796402034693,
       "tag": "0001_waitlist_token_hash_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796722715864,
+      "tag": "0002_phase2_closed_beta",
+      "breakpoints": true
     }
   ]
 }

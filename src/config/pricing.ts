@@ -8,3 +8,9 @@ export const PRICES = {
 
 // Free tier (D9b): 3 Now + 3 Check per person, the first without an account.
 export const FREE_TIER = { now: 3, check: 3, anonymousFirst: 1 } as const;
+
+// Fair-use caps on paid entitlements: requests per Trip Pass, requests per month on Annual.
+export const FAIR_USE = {
+  tripPassRequests: 40,
+  annualRequestsPerMonth: 60,
+} as const;
