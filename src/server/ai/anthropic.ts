@@ -63,6 +63,33 @@ function toUsage(raw: RawUsage | undefined): AiUsage {
   };
 }
 
+function classify(error: unknown): AiUnavailableError {
+  if (error instanceof Anthropic.APIUserAbortError) {
+    return new AiUnavailableError("aborted");
+  }
+  if (error instanceof Anthropic.APIConnectionTimeoutError) {
+    return new AiUnavailableError("timeout");
+  }
+  if (error instanceof Anthropic.APIConnectionError) {
+    return new AiUnavailableError("network");
+  }
+  if (error instanceof Anthropic.APIError) {
+    const status = error.status;
+    if (status === 401 || status === 403) {
+      return new AiUnavailableError("auth", status);
+    }
+    if (status === 429) return new AiUnavailableError("rate_limit", status);
+    if (status === 408) return new AiUnavailableError("timeout", status);
+    if (status !== undefined && status >= 500) {
+      return new AiUnavailableError("server", status);
+    }
+    if (status !== undefined && status >= 400) {
+      return new AiUnavailableError("bad_request", status);
+    }
+  }
+  return new AiUnavailableError("unknown");
+}
+
 export class AnthropicProvider implements AiProvider {
   private client: AnthropicClient | undefined;
   private readonly apiKey: string | undefined;
@@ -76,7 +103,11 @@ export class AnthropicProvider implements AiProvider {
   private getClient(): AnthropicClient {
     if (this.client) return this.client;
     if (!this.apiKey) {
-      throw new AiUnavailableError("ANTHROPIC_API_KEY is not configured");
+      throw new AiUnavailableError(
+        "not_configured",
+        undefined,
+        "ANTHROPIC_API_KEY is not configured",
+      );
     }
     this.client = new Anthropic({
       apiKey: this.apiKey,
@@ -116,9 +147,9 @@ export class AnthropicProvider implements AiProvider {
         },
         { timeout: REQUEST_TIMEOUT_MS, signal: args.signal },
       );
-    } catch {
-      // The SDK error can echo request details; keep only a generic message.
-      throw new AiUnavailableError();
+    } catch (error) {
+      // The SDK message can echo request details: keep only a classification.
+      throw classify(error);
     }
 
     const usage = toUsage(response.usage);

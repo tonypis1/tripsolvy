@@ -22,10 +22,34 @@ export class AiInvalidOutputError extends Error {
   }
 }
 
-/** No key configured, or the provider could not be reached or answered with an error. */
+export type AiUnavailableReason =
+  | "not_configured"
+  | "auth"
+  | "rate_limit"
+  | "bad_request"
+  | "server"
+  | "timeout"
+  | "aborted"
+  | "network"
+  | "unknown";
+
+/**
+ * No key configured, or the provider could not be reached or answered with an error.
+ * `reason` (and the HTTP `status`, when there is one) say why, without any SDK text, so a
+ * rejected request (bad_request) is distinguishable from an outage.
+ */
 export class AiUnavailableError extends Error {
-  constructor(message = "The AI provider is unavailable") {
+  readonly reason: AiUnavailableReason;
+  readonly status: number | undefined;
+
+  constructor(
+    reason: AiUnavailableReason = "unknown",
+    status?: number,
+    message = "The AI provider is unavailable",
+  ) {
     super(message);
     this.name = "AiUnavailableError";
+    this.reason = reason;
+    this.status = status;
   }
 }

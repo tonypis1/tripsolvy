@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { AnthropicProvider } from "@/server/ai/anthropic";
@@ -10,13 +11,15 @@ import {
 const schema = z.object({ verdict: z.enum(["green", "yellow", "red"]) });
 
 type Sent = Record<string, unknown>;
+const sentOptions: Sent[] = [];
 
 function fakeClient(response: unknown, sent: Sent[] = []) {
   return {
     beta: {
       messages: {
-        create: async (body: Sent) => {
+        create: async (body: Sent, options?: Sent) => {
           sent.push(body);
+          if (options) sentOptions.push(options);
           return response;
         },
       },
@@ -31,8 +34,11 @@ const okUsage = {
   cache_creation_input_tokens: 2,
 };
 
+const controller = new AbortController();
+
 function call(provider: AnthropicProvider, text = "menu text") {
   return provider.generate({
+    signal: controller.signal,
     model: "claude-opus-5-5",
     effort: "medium",
     system: "SYSTEM",
@@ -71,6 +77,10 @@ describe("AnthropicProvider", () => {
     });
 
     const body = sent[0] as Record<string, unknown>;
+    expect(body.betas).toEqual(["server-side-fallback-2026-07-01"]);
+    expect(body.fallbacks).toBe("default");
+    expect(sentOptions.at(-1)?.timeout).toBe(60_000);
+    expect(sentOptions.at(-1)?.signal).toBe(controller.signal);
     expect(body.tools).toBeUndefined();
     expect(body.thinking).toEqual({ type: "adaptive" });
     expect((body.output_config as { effort: string }).effort).toBe("medium");
@@ -167,23 +177,48 @@ describe("AnthropicProvider", () => {
 
   it("throws AiUnavailableError at call time when no key is configured", async () => {
     const provider = new AnthropicProvider({ apiKey: undefined });
-    await expect(call(provider)).rejects.toBeInstanceOf(AiUnavailableError);
+    const error = await call(provider).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(AiUnavailableError);
+    expect((error as AiUnavailableError).reason).toBe("not_configured");
   });
 
-  it("wraps transport failures in AiUnavailableError", async () => {
-    const provider = new AnthropicProvider({
+  const failing = (error: unknown) =>
+    new AnthropicProvider({
       client: {
         beta: {
           messages: {
             create: async () => {
-              throw new Error("socket hang up sk-ant-secret");
+              throw error;
             },
           },
         },
       } as never,
     });
-    const error = await call(provider).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(AiUnavailableError);
-    expect((error as Error).message).not.toContain("sk-ant");
+
+  it("classifies provider failures by reason without echoing SDK text", async () => {
+    const h = new Headers();
+    const secret = "sk-ant-secret leaked in message";
+    const cases: [unknown, string, number | undefined][] = [
+      [new Anthropic.BadRequestError(400, {}, secret, h), "bad_request", 400],
+      [new Anthropic.AuthenticationError(401, {}, secret, h), "auth", 401],
+      [new Anthropic.PermissionDeniedError(403, {}, secret, h), "auth", 403],
+      [new Anthropic.RateLimitError(429, {}, secret, h), "rate_limit", 429],
+      [new Anthropic.InternalServerError(529, {}, secret, h), "server", 529],
+      [new Anthropic.APIConnectionTimeoutError(), "timeout", undefined],
+      [new Anthropic.APIUserAbortError(), "aborted", undefined],
+      [
+        new Anthropic.APIConnectionError({ message: secret }),
+        "network",
+        undefined,
+      ],
+      [new Error(secret), "unknown", undefined],
+    ];
+    for (const [thrown, reason, status] of cases) {
+      const error = await call(failing(thrown)).catch((e: unknown) => e);
+      expect(error, reason).toBeInstanceOf(AiUnavailableError);
+      expect((error as AiUnavailableError).reason).toBe(reason);
+      expect((error as AiUnavailableError).status).toBe(status);
+      expect((error as Error).message).not.toContain("sk-ant");
+    }
   });
 });

@@ -93,7 +93,7 @@ describe("runStructured", () => {
 
   it("surfaces an unavailable provider without retrying", async () => {
     const fake = new FakeAiProvider([
-      { error: new AiUnavailableError("down") },
+      { error: new AiUnavailableError("network") },
     ]);
     await expect(runStructured(fake, args())).rejects.toBeInstanceOf(
       AiUnavailableError,
