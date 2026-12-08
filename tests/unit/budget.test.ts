@@ -7,7 +7,7 @@ import {
   it,
   vi,
 } from "vitest";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { budgetState } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 import { levelFor } from "@/server/budget/levels";
