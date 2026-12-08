@@ -6,9 +6,14 @@ import { render, toPlainText } from "react-email";
 import { Resend } from "resend";
 import { brand } from "@/config/brand";
 import type { ServerEnv } from "@/env/server";
+import type { BudgetLevel } from "@/server/budget/levels";
 import type { Mailer } from "@/server/waitlist/types";
 import en from "../../../messages/en.json";
 import it from "../../../messages/it.json";
+import {
+  BudgetAlertEmail,
+  type BudgetAlertCopy,
+} from "./templates/BudgetAlertEmail";
 import { ConfirmEmail, type ConfirmEmailCopy } from "./templates/ConfirmEmail";
 
 /** The slice of the Resend client the mailer uses (injected and mocked in tests). */
@@ -35,8 +40,20 @@ export type SentEmail = {
   subject: string;
   html: string;
   text: string;
-  confirmUrl: string;
-  unsubscribeUrl: string;
+  /** Absent on non-waitlist mail (the founder budget alert has no links). */
+  confirmUrl?: string;
+  unsubscribeUrl?: string;
+};
+
+/** Everything the app can send. The waitlist `Mailer` is a subset. */
+export type AppMailer = Mailer & {
+  /** Founder-only alert (Italian, no user data) when spend crosses a budget level. */
+  sendBudgetAlert(args: {
+    to: string;
+    level: Exclude<BudgetLevel, "ok">;
+    spentEur: number;
+    ceilingEur: number;
+  }): Promise<void>;
 };
 
 export type MailerDeps = {
@@ -73,7 +90,40 @@ async function appendToLocalLog(msg: SentEmail): Promise<void> {
   await appendFile(path.join(dir, "emails.jsonl"), `${JSON.stringify(msg)}\n`);
 }
 
-export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
+const eur = new Intl.NumberFormat("it-IT", {
+  style: "currency",
+  currency: "EUR",
+});
+
+const BUDGET_ALERT_TEXT: Record<
+  Exclude<BudgetLevel, "ok">,
+  { pct: number; subject: string; next: string }
+> = {
+  warn50: {
+    pct: 50,
+    subject: "ha raggiunto il 50% del budget mensile",
+    next: "Nessuna azione automatica: è solo un avviso. Le richieste AI continuano normalmente.",
+  },
+  warn80: {
+    pct: 80,
+    subject: "ha raggiunto l'80% del budget mensile",
+    next: "Nessuna azione automatica: è solo un avviso. Le richieste AI continuano normalmente, ma il tetto si avvicina.",
+  },
+  free_paused: {
+    pct: 100,
+    subject:
+      "ha raggiunto il 100% del budget mensile: richieste gratuite in pausa",
+    next: "Da ora le richieste AI gratuite e anonime sono rifiutate prima di ogni chiamata a pagamento. Chi ha un pass continua a usare il servizio. Se spendi oltre il 120% del tetto, si fermano tutte le richieste.",
+  },
+  all_paused: {
+    pct: 120,
+    subject:
+      "ha superato il 120% del budget mensile: tutte le richieste AI in pausa",
+    next: "Da ora tutte le richieste AI sono rifiutate, anche quelle dei possessori di pass, fino al mese successivo o a una tua decisione di alzare il tetto.",
+  },
+};
+
+export function createMailer(env: ServerEnv, deps: MailerDeps = {}): AppMailer {
   let resend: ResendLike | undefined = deps.resend;
   if (env.EMAIL_TRANSPORT === "resend" && !resend) {
     if (!env.RESEND_API_KEY) {
@@ -89,7 +139,7 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
     (env.VERCEL
       ? (msg: SentEmail) =>
           warn(
-            `[email] log transport: confirmation for ${maskEmail(msg.to)} not sent (EMAIL_TRANSPORT=log)`,
+            `[email] log transport: email for ${maskEmail(msg.to)} not sent (EMAIL_TRANSPORT=log)`,
           )
       : appendToLocalLog);
   const allowlist = parseAllowlist(env.WAITLIST_EMAIL_ALLOWLIST);
@@ -154,6 +204,52 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): Mailer {
         // Only the error name and status: the message can echo the address.
         throw new Error(
           `Resend rejected the confirmation email (${error.name ?? "unknown_error"}, status ${error.statusCode ?? "n/a"})`,
+        );
+      }
+    },
+
+    async sendBudgetAlert({ to: rawTo, level, spentEur, ceilingEur }) {
+      const to = rawTo.trim().toLowerCase();
+      if (env.VERCEL_ENV === "preview" && !allowlist.has(to)) {
+        warn(
+          `[email] dropped budget alert to ${maskEmail(to)}: preview recipient not in the allowlist`,
+        );
+        return;
+      }
+      if (env.EMAIL_TRANSPORT === "log" && env.VERCEL_ENV === "production") {
+        throw new Error("The log email transport is not allowed in production");
+      }
+
+      const text = BUDGET_ALERT_TEXT[level];
+      const subject = `${brand.name} ${text.subject}`;
+      const copy: BudgetAlertCopy = {
+        preheader: subject,
+        title: subject,
+        figures: `Speso questo mese: ${eur.format(spentEur)} su ${eur.format(ceilingEur)} (soglia ${text.pct}%).`,
+        next: text.next,
+      };
+      const html = await render(
+        BudgetAlertEmail({ brandName: brand.name, copy }),
+      );
+      const plain = toPlainText(html);
+
+      if (env.EMAIL_TRANSPORT === "log") {
+        await logSink({ to, subject, html, text: plain });
+        return;
+      }
+
+      const { error } = await resend!.emails.send({
+        from: sender,
+        to: [to],
+        replyTo: sender,
+        subject,
+        html,
+        text: plain,
+        headers: {},
+      });
+      if (error) {
+        throw new Error(
+          `Resend rejected the budget alert (${error.name ?? "unknown_error"}, status ${error.statusCode ?? "n/a"})`,
         );
       }
     },

@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { brand } from "@/config/brand";
 import { EnvError } from "@/env/public";
 import { parseServerEnv } from "@/env/server";
 import { parsePublicEnv } from "@/env/schema";
@@ -169,6 +170,29 @@ describe("parseServerEnv beta app switches", () => {
       parseServerEnv({ NODE_ENV: "development", BETA_APP_ENABLED: "yes" }),
     );
     expect((error as EnvError).variables).toContain("BETA_APP_ENABLED");
+  });
+
+  it("defaults FOUNDER_ALERT_EMAIL to the support address, empty counts as unset", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development" }).FOUNDER_ALERT_EMAIL,
+    ).toBe(brand.supportEmail);
+    expect(
+      parseServerEnv({ NODE_ENV: "development", FOUNDER_ALERT_EMAIL: "" })
+        .FOUNDER_ALERT_EMAIL,
+    ).toBe(brand.supportEmail);
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        FOUNDER_ALERT_EMAIL: "me@example.com",
+      }).FOUNDER_ALERT_EMAIL,
+    ).toBe("me@example.com");
+  });
+
+  it("rejects an invalid FOUNDER_ALERT_EMAIL", () => {
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", FOUNDER_ALERT_EMAIL: "nope" }),
+    );
+    expect((error as EnvError).variables).toContain("FOUNDER_ALERT_EMAIL");
   });
 
   it("defaults AUTH_MODE to stub locally", () => {

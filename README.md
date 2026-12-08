@@ -29,6 +29,17 @@ Open http://localhost:3000 (redirects to the default locale).
 | `pnpm db:generate` | Generate a SQL migration from the schema     |
 | `pnpm db:migrate`  | Apply pending migrations to `DATABASE_URL`   |
 
+## Budget ceiling
+
+AI and Places spend is capped at EUR 150 per calendar month (UTC), stored in `budget_state.ceiling_eur`. The founder gets one alert email per level per month (50%, 80%, 100%, 120%); from 100% free and anonymous requests are refused, from 120% all of them. The ceiling changes only on a founder decision, recorded in `docs/DECISIONS.md`:
+
+```
+pnpm admin:budget show
+pnpm admin:budget set-ceiling <eur>
+```
+
+Alerts go to `FOUNDER_ALERT_EMAIL` (default: the support address).
+
 ## Database migrations
 
 The schema lives in `src/server/db/schema.ts` (Drizzle ORM, Postgres on Neon in the EU). Migrations are SQL files in `drizzle/` and are committed.

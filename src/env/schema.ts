@@ -1,6 +1,7 @@
 // Pure parsing, deliberately without the "server-only" marker so next.config.ts can
 // validate the environment at build time. Import `serverEnv` / `publicEnv` elsewhere.
 import { z } from "zod";
+import { brand } from "../config/brand";
 
 export class EnvError extends Error {
   readonly variables: string[];
@@ -72,6 +73,8 @@ const serverSchema = z
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
     // Default: "clerk" with a Clerk key or on Vercel, otherwise "stub" (local dev, tests).
     AUTH_MODE: z.enum(["clerk", "stub"]).optional(),
+    // Where the monthly budget alerts go (the founder). Empty = unset = support address.
+    FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
   .superRefine((value, ctx) => {
     const onVercel = Boolean(value.VERCEL || value.VERCEL_ENV);

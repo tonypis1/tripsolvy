@@ -19,7 +19,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
-    "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts"
+    "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts",
+    "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts"
   },
   "dependencies": {
     "@clerk/nextjs": "7.12.2",
