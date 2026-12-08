@@ -14,6 +14,7 @@ import {
   ANON_COOKIE,
   appCookieOptions,
   INVITE_COOKIE,
+  isSecureRequest,
   readSignedCookie,
   signCookie,
 } from "@/server/signed-cookie";
@@ -56,11 +57,10 @@ export async function startInviteAction(formData: FormData): Promise<void> {
   if (!result.ok) redirect(`/${locale}/invite`);
   if (!result.anonId) redirect(`/${locale}/sign-up`);
 
-  const origin = (await headers()).get("origin") ?? "";
   store.set(
     ANON_COOKIE,
     signCookie(ANON_COOKIE, result.anonId, secret),
-    appCookieOptions(origin.startsWith("https:")),
+    appCookieOptions(isSecureRequest(await headers(), serverEnv)),
   );
   redirect(`/${locale}/app`);
 }
