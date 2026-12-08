@@ -514,4 +514,28 @@ describe("quota reserve/settle (PGlite)", () => {
     const [session] = await db.select().from(anonSessions);
     expect(session!.usedAt).toBeNull();
   });
+
+  it("rate_limited rows are throttled to one per actor per 10 minutes", async () => {
+    const a = await newUser("user_rl_a");
+    const b = await newUser("user_rl_b");
+    const rateLimitedRows = async () =>
+      (await db.select().from(requests)).filter(
+        (r) => (r.result as { refusal?: string }).refusal === "rate_limited",
+      );
+
+    await recordRefusal(a, "check", "rome", "rate_limited", deps);
+    clock = new Date(T0.getTime() + 9 * 60_000);
+    await recordRefusal(a, "now", "paris", "rate_limited", deps);
+    await recordRefusal(b, "check", "rome", "rate_limited", deps);
+    expect(await rateLimitedRows()).toHaveLength(2);
+
+    clock = new Date(T0.getTime() + 11 * 60_000);
+    await recordRefusal(a, "check", "rome", "rate_limited", deps);
+    expect(await rateLimitedRows()).toHaveLength(3);
+
+    // Other refusals are never throttled.
+    await recordRefusal(a, "check", "rome", "no_credit", deps);
+    await recordRefusal(a, "check", "rome", "no_credit", deps);
+    expect(await db.select().from(requests)).toHaveLength(5);
+  });
 });

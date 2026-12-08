@@ -143,9 +143,17 @@ function debitSql(
     returning id as entitlement_id`;
 }
 
+/** At most one `rate_limited` refusal row per actor in this window. */
+export const RATE_LIMITED_ROW_WINDOW_MS = 10 * 60_000;
+
 /**
  * Logs one refused request (consumes nothing) so paywall views can be counted. Also for
  * refusals decided by the caller, such as `rate_limited`.
+ *
+ * `rate_limited` rows are throttled: a client hammering the API would otherwise write a
+ * row per attempt. One conditional insert (`insert … select … where not exists`) skips
+ * the row when the actor already has one from the last 10 minutes. Two attempts racing
+ * in the same instant can both insert; that is harmless for a counter.
  */
 export async function recordRefusal(
   actor: Actor,
@@ -155,6 +163,25 @@ export async function recordRefusal(
   deps: QuotaDeps,
   passCity?: CityCode,
 ): Promise<void> {
+  if (reason === "rate_limited") {
+    const now = deps.now();
+    const since = new Date(now.getTime() - RATE_LIMITED_ROW_WINDOW_MS);
+    const who = owner(actor);
+    const ownerId = "userId" in who ? who.userId : who.anonId;
+    const column = sql.raw(who.column);
+    await deps.db.execute(sql`
+      insert into requests (${column}, kind, city_code, input_summary, result, status,
+        grant_source, created_at)
+      select ${ownerId}::uuid, ${kind}::text, ${city}::text, '{}'::jsonb,
+        ${JSON.stringify({ refusal: reason })}::jsonb, 'refused', null, ${ts(now)}
+      where not exists (
+        select 1 from requests
+        where ${column} = ${ownerId}::uuid and status = 'refused'
+          and result->>'refusal' = 'rate_limited' and created_at > ${ts(since)}
+      )
+    `);
+    return;
+  }
   await deps.db.insert(requests).values({
     userId: actor.kind === "user" ? actor.userId : null,
     anonId: actor.kind === "anon" ? actor.anonId : null,
