@@ -1,13 +1,17 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Locale } from "@/i18n/routing";
+import { users } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 
 type IdRows = { rows: { id: string }[] };
 
 /**
- * Upserts the app user for a Clerk user id and, on first creation only, grants the free
- * entitlement (3 Now + 3 Check). One SQL statement: the Neon HTTP driver has no
+ * Returns the app user for a Clerk user id, creating it on first sight. Read-first: an
+ * existing user (every request after the first) costs one select and no write. Only a
+ * missing user goes through the upsert, which creates the user and grants the free
+ * entitlement (3 Now + 3 Check) in ONE statement: the Neon HTTP driver has no
  * interactive transactions, and the user and the grant must appear together or not at all.
+ * `on conflict do nothing` keeps the grant exactly-once when two first requests race.
  * An existing user keeps its stored locale.
  */
 export async function ensureUser(
@@ -17,6 +21,13 @@ export async function ensureUser(
 ): Promise<{ userId: string; created: boolean }> {
   // Lazy: keeps the server-only database client out of unit tests that pass their own db.
   const database = db ?? (await (await import("@/server/db/client")).getDb());
+  const [found] = await database
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.clerkUserId, clerkUserId))
+    .limit(1);
+  if (found) return { userId: found.id, created: false };
+
   const inserted = (await database.execute(sql`
     with new_user as (
       insert into users (clerk_user_id, locale)
@@ -33,7 +44,7 @@ export async function ensureUser(
   const created = inserted.rows[0];
   if (created) return { userId: created.id, created: true };
 
-  // Lost the race or the user already exists: read the row the winner wrote.
+  // Lost the race: read the row the winner wrote.
   const existing = (await database.execute(
     sql`select id from users where clerk_user_id = ${clerkUserId}`,
   )) as unknown as IdRows;

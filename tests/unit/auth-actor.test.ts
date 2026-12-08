@@ -51,6 +51,22 @@ describe("auth actor", () => {
     });
   });
 
+  it("ensureUser reads first: an existing user causes no write statement", async () => {
+    const first = await ensureUser("user_read", "en", db);
+    // A handle whose raw statements (the upsert path) fail: only reads may run.
+    const readOnly = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "execute") {
+          return () => Promise.reject(new Error("write attempted"));
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    const again = await ensureUser("user_read", "it", readOnly);
+    expect(again).toEqual({ userId: first.userId, created: false });
+    expect(await db.select().from(entitlements)).toHaveLength(1);
+  });
+
   it("resolveActor returns null without a session", async () => {
     const actor = await resolveActor({
       db,
