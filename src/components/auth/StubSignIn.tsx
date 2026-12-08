@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { useHydrated } from "@/lib/use-hydrated";
 import { STUB_USER_COOKIE, STUB_USER_ID_PATTERN } from "@/server/auth/mode";
 
 const field =
@@ -31,6 +32,9 @@ export function StubSignIn({
   const id = useId();
   const router = useRouter();
   const [invalid, setInvalid] = useState(false);
+  // Disabled until hydrated: before that a submit would be a native GET that sets no
+  // cookie. Same element and label either way, so nothing shifts.
+  const mounted = useHydrated();
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -67,7 +71,13 @@ export function StubSignIn({
           {labels.invalid}
         </p>
       ) : null}
-      <Button type="submit">{labels.submit}</Button>
+      <Button
+        type="submit"
+        disabled={!mounted}
+        className="disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        {labels.submit}
+      </Button>
     </form>
   );
 }

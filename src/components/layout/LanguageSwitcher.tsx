@@ -3,21 +3,11 @@
 import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useSyncExternalStore } from "react";
+import { Suspense } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
-
-const subscribeNever = () => () => {};
-
-// false in the server HTML and during hydration, true right after it.
-function useHydrated() {
-  return useSyncExternalStore(
-    subscribeNever,
-    () => true,
-    () => false,
-  );
-}
+import { useHydrated } from "@/lib/use-hydrated";
 
 const linkClass =
   "text-muted hover:text-text aria-[current=page]:bg-surface-2 aria-[current=page]:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
