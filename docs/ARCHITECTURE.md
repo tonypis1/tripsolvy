@@ -82,7 +82,7 @@ All library versions are pinned at implementation time to the latest stable rele
 
 ```
 users            id, clerk_user_id, locale, created_at, deleted_at
-anon_sessions    id (signed cookie), ip_hash, used_credit, created_at
+anon_sessions    id (signed cookie), invite_id, used_at, merged_into_user_id, created_at   -- no IP stored
 trips            id, user_id, city_code, started_at            -- groups history per city
 requests         id, user_id|anon_id, trip_id, kind(now|check), city_code,
                  input_summary(jsonb, no precise location), result(jsonb),
