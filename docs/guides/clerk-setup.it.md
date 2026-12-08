@@ -67,20 +67,79 @@ Le chiavi Production non funzionano sugli indirizzi `…vercel.app`. Per questo 
 
 ## 3. Variabili su Vercel (solo Preview)
 
-Nel progetto Vercel vai su **Settings → Environment Variables** e aggiungi queste quattro variabili **spuntando solo "Preview"** (non Production):
+Aggiungi quattro variabili, **tutte solo per Preview** e mai per Production. Se `BETA_APP_ENABLED=true` finisse su Production, l'app si accenderebbe sul sito vero oppure il sito non riuscirebbe più a pubblicarsi.
 
-| Nome                                | Valore                                                                       |
-| ----------------------------------- | ---------------------------------------------------------------------------- |
-| `CLERK_SECRET_KEY`                  | la chiave segreta (`sk_test_...`) dal pannello Clerk, sezione **API keys**   |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | la chiave pubblicabile (`pk_test_...`), sempre da **API keys**               |
-| `COOKIE_SECRET`                     | una stringa casuale lunga (es. generata con `openssl rand -hex 32`)          |
-| `BETA_APP_ENABLED`                  | `true`                                                                       |
+| Nome                                | A cosa serve                                   | Tipo   |
+| ----------------------------------- | ---------------------------------------------- | ------ |
+| `COOKIE_SECRET`                     | firma i cookie dell'invito e della prova anonima, così nessuno può falsificarli | Secret |
+| `CLERK_SECRET_KEY`                  | permette al nostro server di parlare con Clerk | Secret |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | permette alla pagina di mostrare il modulo di Clerk (non è segreta) | Config |
+| `BETA_APP_ENABLED`                  | accende l'app nelle anteprime                  | Config |
+
+**Ordine consigliato:** inserisci prima le tre chiavi e per ultima `BETA_APP_ENABLED`. Le anteprime pubblicate con `BETA_APP_ENABLED=true` ma senza le altre tre si bloccano con un errore che nomina la variabile mancante.
 
 Regole importanti:
 
-- **Non incollare mai le chiavi in chat, nel codice o in un documento.** Vanno solo nel pannello Vercel.
-- La chiave segreta non va mai su Production in questa fase.
-- Dopo aver salvato le variabili, rifai il deploy della Preview (**Redeploy**), perché le variabili si leggono alla costruzione.
+- **Non incollare mai le chiavi in chat, nel codice, in un documento o in un file.** Vanno solo nel pannello Vercel.
+- Se mi devi mostrare qualcosa, manda una schermata dove i valori sono nascosti.
+
+### 3a. Creare `COOKIE_SECRET` (passo per passo)
+
+`COOKIE_SECRET` è una password lunga e casuale che non devi ricordare: la usa solo il server. La generi sul tuo computer e la incolli in Vercel, senza mai vederla per intero. È lo stesso procedimento che hai già usato per `CRON_SECRET` nella guida della lista d'attesa.
+
+1. Apri **PowerShell**: menu Start → scrivi `PowerShell` → Invio.
+2. Copia questo comando, incollalo nella finestra di PowerShell (tasto destro oppure Ctrl+V) e premi Invio:
+
+   ```powershell
+   $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); Set-Clipboard -Value (($b | ForEach-Object { $_.ToString("x2") }) -join "")
+   ```
+
+3. **Non compare niente: è normale.** Il comando ha messo negli appunti, cioè nella memoria del "copia e incolla", una stringa di 64 caratteri fatta di numeri e lettere da `a` a `f`. Non copiarla dal terminale e non premere altro Ctrl+C prima del passo 6, altrimenti la sostituisci.
+4. Apri https://vercel.com, entra nel progetto **tripsolvy** → **Settings** (in alto) → **Environment Variables** (menu a sinistra).
+5. Nel modulo per aggiungere una variabile (pulsante **Add** o **Add Environment Variable**, se il modulo non è già aperto):
+   - **Key:** scrivi `COOKIE_SECRET`, tutto maiuscolo e con il trattino basso.
+6. **Value:** clicca nel campo e premi **Ctrl+V**. Deve comparire una sola riga lunga, senza spazi prima o dopo.
+7. **Environments:** lascia spuntato **solo Preview**. Togli la spunta da **Production** e da **Development**.
+8. Se Vercel ti chiede il tipo o mostra l'interruttore **Sensitive**, scegli **Secret** oppure attiva **Sensitive**. Così dopo il salvataggio il valore non si può più leggere, solo sostituire.
+9. Premi **Save**.
+10. Torna su PowerShell e svuota gli appunti con questo comando, poi chiudi la finestra:
+
+    ```powershell
+    Set-Clipboard -Value " "
+    ```
+
+**Cosa dovresti vedere:** nell'elenco delle variabili una riga `COOKIE_SECRET` con il valore nascosto e l'etichetta **Preview**.
+
+Se in futuro cambi `COOKIE_SECRET`, chi è già entrato nell'anteprima con un invito perde l'accesso anonimo e deve riaprire il link. Quindi generala una volta e lasciala com'è.
+
+### 3b. Le due chiavi di Clerk
+
+1. In un'altra scheda apri il pannello Clerk, istanza **Development**, pagina **API keys** (indirizzo diretto: https://dashboard.clerk.com/~/api-keys).
+2. **Publishable key**, che inizia con `pk_test_`:
+   - premi l'icona di copia accanto alla chiave;
+   - su Vercel aggiungi una variabile con **Key** `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, **Value** con Ctrl+V e solo **Preview**;
+   - salva. Questa chiave non è segreta, quindi va bene anche il tipo normale.
+3. **Secret key**, che inizia con `sk_test_`:
+   - mostrala con l'icona dell'occhio, se serve, e premi l'icona di copia;
+   - su Vercel aggiungi una variabile con **Key** `CLERK_SECRET_KEY`, **Value** con Ctrl+V e solo **Preview**;
+   - scegli il tipo **Secret** oppure attiva **Sensitive**, poi salva.
+4. Se le chiavi iniziano con `pk_live_` o `sk_live_` sei nell'istanza Production: torna su **Development** in alto e ricopiale.
+
+### 3c. Accendere l'app nelle anteprime
+
+1. Su Vercel aggiungi una variabile con **Key** `BETA_APP_ENABLED`, **Value** `true` (minuscolo, senza virgolette) e solo **Preview**. Il tipo normale va bene.
+2. Salva.
+
+### 3d. Controllo finale
+
+Nell'elenco **Environment Variables** devono esserci queste quattro righe, tutte con la sola etichetta **Preview**:
+
+- `COOKIE_SECRET`
+- `CLERK_SECRET_KEY`
+- `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`
+- `BETA_APP_ENABLED`
+
+Le variabili valgono solo per le anteprime costruite **dopo** il salvataggio. Se l'anteprima della PR esiste già, rifalla: **Deployments** → ultimo deploy del ramo `feat/p2-foundations` → menu **⋯ → Redeploy** → conferma. Se invece salvi le variabili prima che io apra la PR, non serve rifare nulla.
 
 ## 4. Provare
 
