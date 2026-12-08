@@ -10,6 +10,7 @@ import type {
   GrantSource,
   QuotaDeps,
   QuotaRefusal,
+  QuotaRefused,
   QuotaState,
   RequestKind,
   RequestRecord,
@@ -19,7 +20,8 @@ import type {
 type Rows<T> = { rows: T[] };
 
 // A conditional update that hits 0 rows (another request spent the credit first) is
-// followed by one fresh load + decision; after that the request is refused.
+// followed by one fresh load + decision; after that the request is refused with the
+// reason a fresh decision gives.
 const MAX_ATTEMPTS = 2;
 
 const ts = (date: Date) => sql`${date.toISOString()}::timestamptz`;
@@ -234,8 +236,27 @@ export async function reserve(
       };
     }
     if (attempt >= MAX_ATTEMPTS) {
-      await recordRefusal(actor, kind, city, "no_credit", deps);
-      return { ok: false, reason: "no_credit" };
+      // Lost the race twice: report what the state says now (e.g. fair_use or
+      // pass_other_city), falling back to no_credit if it would still grant.
+      const final = decide(
+        await loadState(actor, deps),
+        kind,
+        city,
+        deps.now(),
+        level,
+      );
+      const refusal: QuotaRefused = final.ok
+        ? { ok: false, reason: "no_credit" }
+        : final;
+      await recordRefusal(
+        actor,
+        kind,
+        city,
+        refusal.reason,
+        deps,
+        refusal.passCity,
+      );
+      return refusal;
     }
   }
 }
@@ -249,6 +270,15 @@ const opt = <T>(value: T | null | undefined) => value ?? null;
  * no-op and can never refund twice. `refunded` and `failed` give the unit back in the
  * same statement (free/Check Pack credit, Trip Pass or same-month Annual request, or the
  * anonymous credit by clearing `used_at`).
+ *
+ * Trip Pass expiry rule: an unactivated pass carries `expires_at` = the beta end
+ * (`BETA.endsAt`, or null when there is none), never a purchase-specific expiry
+ * (Task 17 stores it that way). Its first use sets `activated_at`, `city_code` and
+ * `expires_at = least(now + 72 h, beta end, expires_at)`. When the request that
+ * activated the pass is refunded and nothing else was counted on it (`requests_used`
+ * back to 0 and `activated_at` = that request's `created_at`), the pass is fresh again:
+ * `activated_at` and `city_code` go back to null and `expires_at` to the beta end, so
+ * a failed first request never binds the pass to a city or starts its 72 h.
  */
 export async function settle(
   requestId: string,
@@ -257,6 +287,11 @@ export async function settle(
   deps: QuotaDeps,
 ): Promise<void> {
   const refund = outcome !== "completed";
+  const end = betaEnd(deps);
+  const unactivatedExpiry = end ? ts(end) : sql`null::timestamptz`;
+  // The refunded request is the one that activated this pass, and the only one on it.
+  const resetPass = sql`(t.grant_source = 'trip_pass' and e.requests_used <= 1
+    and e.activated_at = t.created_at)`;
   await deps.db.execute(sql`
     with target as (
       update requests set
@@ -287,7 +322,10 @@ export async function settle(
             and e.period_start >= date_trunc('month', t.created_at, 'UTC')
             and e.period_start < date_trunc('month', t.created_at, 'UTC') + interval '1 month'
             then greatest(e.requests_used - 1, 0)
-          else e.requests_used end
+          else e.requests_used end,
+        activated_at = case when ${resetPass} then null else e.activated_at end,
+        city_code = case when ${resetPass} then null else e.city_code end,
+        expires_at = case when ${resetPass} then ${unactivatedExpiry} else e.expires_at end
       from target t
       where ${refund}::boolean and e.id = t.entitlement_id
     ), restore_anon as (

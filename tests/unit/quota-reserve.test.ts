@@ -121,7 +121,9 @@ describe("quota reserve/settle (PGlite)", () => {
     });
   });
 
-  it("two concurrent reserves on the last free Check → exactly one ok, credits never negative", async () => {
+  // PGlite serialises statements: this proves the conditional SQL refuses the stale
+  // path, not real interleaving on Neon.
+  it("two overlapping reserves on the last free Check → exactly one ok, credits never negative", async () => {
     const actor = await newUser("u_race");
     const userId = actor.kind === "user" ? actor.userId : "";
     await setFree(userId, 0, 1);
@@ -250,6 +252,141 @@ describe("quota reserve/settle (PGlite)", () => {
       .from(entitlements)
       .where(eq(entitlements.id, pass.id));
     expect(row!.requestsUsed).toBe(0);
+  });
+
+  it("refunding the request that activated a Trip Pass makes the pass fresh again", async () => {
+    const actor = await newUser("u_pass_reset");
+    const userId = actor.kind === "user" ? actor.userId : "";
+    await setFree(userId, 0, 0);
+    const endsAt = new Date(T0.getTime() + 30 * 24 * HOUR);
+    deps = { ...deps, betaEndsAt: endsAt };
+    const pass = await addEntitlement(userId, "trip_pass", {
+      expiresAt: endsAt,
+    });
+
+    const first = await reserve(actor, "now", "lisbon", deps);
+    if (!first.ok) throw new Error("expected ok");
+    await settle(first.requestId, "refunded", {}, deps);
+    const [fresh] = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.id, pass.id));
+    expect(fresh).toMatchObject({
+      activatedAt: null,
+      cityCode: null,
+      expiresAt: endsAt,
+      requestsUsed: 0,
+    });
+    // Settling again changes nothing.
+    await settle(first.requestId, "failed", {}, deps);
+
+    // A later first use activates it in another city, with a new 72 h window.
+    clock = new Date(T0.getTime() + 5 * HOUR);
+    const second = await reserve(actor, "check", "paris", deps);
+    expect(second).toMatchObject({ ok: true, source: "trip_pass" });
+    const [row] = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.id, pass.id));
+    expect(row).toMatchObject({
+      activatedAt: clock,
+      cityCode: "paris",
+      expiresAt: new Date(clock.getTime() + 72 * HOUR),
+      requestsUsed: 1,
+    });
+  });
+
+  it("refunding a later Trip Pass request leaves the activation intact", async () => {
+    const actor = await newUser("u_pass_keep");
+    const userId = actor.kind === "user" ? actor.userId : "";
+    await setFree(userId, 0, 0);
+    const pass = await addEntitlement(userId, "trip_pass");
+
+    const first = await reserve(actor, "now", "lisbon", deps);
+    if (!first.ok) throw new Error("expected ok");
+    await settle(first.requestId, "completed", {}, deps);
+    clock = new Date(T0.getTime() + HOUR);
+    const second = await reserve(actor, "now", "lisbon", deps);
+    if (!second.ok) throw new Error("expected ok");
+    await settle(second.requestId, "refunded", {}, deps);
+
+    const [row] = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.id, pass.id));
+    expect(row).toMatchObject({
+      activatedAt: T0,
+      cityCode: "lisbon",
+      expiresAt: new Date(T0.getTime() + 72 * HOUR),
+      requestsUsed: 1,
+    });
+  });
+
+  it("refunding the activating request while a later one is counted keeps the activation", async () => {
+    const actor = await newUser("u_pass_two");
+    const userId = actor.kind === "user" ? actor.userId : "";
+    await setFree(userId, 0, 0);
+    const pass = await addEntitlement(userId, "trip_pass");
+
+    const first = await reserve(actor, "now", "lisbon", deps);
+    clock = new Date(T0.getTime() + HOUR);
+    const second = await reserve(actor, "now", "lisbon", deps);
+    if (!first.ok || !second.ok) throw new Error("expected ok");
+    await settle(first.requestId, "failed", {}, deps);
+
+    const [row] = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.id, pass.id));
+    expect(row).toMatchObject({
+      activatedAt: T0,
+      cityCode: "lisbon",
+      requestsUsed: 1,
+    });
+  });
+
+  it("after losing the race twice, the refusal carries the fresh reason", async () => {
+    const actor = await newUser("u_lost_twice");
+    const userId = actor.kind === "user" ? actor.userId : "";
+    await setFree(userId, 0, 0);
+    const pass = await addEntitlement(userId, "trip_pass", {
+      activatedAt: T0,
+      expiresAt: new Date(T0.getTime() + 72 * HOUR),
+      cityCode: "rome",
+      requestsUsed: 39,
+    });
+    const setUsed = (n: number) =>
+      db
+        .update(entitlements)
+        .set({ requestsUsed: n })
+        .where(eq(entitlements.id, pass.id));
+    // Another request takes the last slot right before each debit (and gives it
+    // back once in between), so both decisions are stale.
+    let debits = 0;
+    const racingDb = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop !== "execute") return Reflect.get(target, prop, receiver);
+        return async (...args: Parameters<Db["execute"]>) => {
+          debits += 1;
+          await setUsed(40);
+          const result = await target.execute(...args);
+          if (debits === 1) await setUsed(39);
+          return result;
+        };
+      },
+    });
+
+    const result = await reserve(actor, "now", "rome", {
+      ...deps,
+      db: racingDb,
+    });
+    expect(debits).toBe(2);
+    expect(result).toEqual({ ok: false, reason: "fair_use" });
+    const [refused] = await db
+      .select()
+      .from(requests)
+      .where(eq(requests.status, "refused"));
+    expect(refused!.result).toEqual({ refusal: "fair_use" });
   });
 
   it("Annual counts per calendar month and stops at the fair-use cap", async () => {
