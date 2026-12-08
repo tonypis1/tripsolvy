@@ -1,0 +1,433 @@
+{
+  "city": "amsterdam",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 4.31,
+    "perKmEur": 3.17,
+    "nightSurchargeEur": 0,
+    "source": "https://www.rijksoverheid.nl/onderwerpen/taxi/vraag-en-antwoord/wat-zijn-de-kosten-voor-een-taxi",
+    "checkedAt": "2026-12-08"
+  },
+  "items": [
+    {
+      "key": "coffee_cafe",
+      "label": {
+        "en": "Cup of coffee at a café (for example a cappuccino)",
+        "it": "Tazza di caffè in un bar (ad esempio un cappuccino)"
+      },
+      "unit": "cup",
+      "minEur": 4,
+      "maxEur": 5.5,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 3,
+      "maxEur": 6,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2,
+      "maxEur": 3.9,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.5,
+      "maxEur": 3,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soft_drink_restaurant",
+      "label": {
+        "en": "Soft drink 0.33 l at a restaurant",
+        "it": "Bibita analcolica 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 3,
+      "maxEur": 4,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l",
+        "it": "Birra alla spina 0,5 l"
+      },
+      "unit": "glass",
+      "minEur": 4,
+      "maxEur": 9,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_pint_bar",
+      "label": {
+        "en": "Pint of beer (0.5 l) at a bar",
+        "it": "Pinta di birra (0,5 l) al bar"
+      },
+      "unit": "glass",
+      "minEur": 6,
+      "maxEur": 8,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_small_glass_bar",
+      "label": {
+        "en": "Small glass of beer (0.25 l) at a bar",
+        "it": "Birra piccola (0,25 l) al bar"
+      },
+      "unit": "glass",
+      "minEur": 3.5,
+      "maxEur": 5,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra importata 0,33 l in bottiglia al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 4.5,
+      "maxEur": 7,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_glass_bar",
+      "label": {
+        "en": "Glass of wine at a bar or restaurant",
+        "it": "Calice di vino al bar o al ristorante"
+      },
+      "unit": "glass",
+      "minEur": 7.5,
+      "maxEur": 9,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Mid-range bottle of wine at a supermarket",
+        "it": "Bottiglia di vino di fascia media al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 5,
+      "maxEur": 15,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "person",
+      "minEur": 15,
+      "maxEur": 40,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant, no drinks",
+        "it": "Pasto di tre portate per due in un ristorante di fascia media, bevande escluse"
+      },
+      "unit": "two people",
+      "minEur": 65,
+      "maxEur": 100,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menu fast food"
+      },
+      "unit": "meal",
+      "minEur": 12,
+      "maxEur": 15,
+      "source": "https://www.numbeo.com/cost-of-living/in/Amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "herring_sandwich",
+      "label": {
+        "en": "Dutch herring sandwich",
+        "it": "Panino con aringa olandese"
+      },
+      "unit": "piece",
+      "minEur": 4,
+      "maxEur": 6,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sandwich_lunch",
+      "label": {
+        "en": "Sandwich lunch at a café",
+        "it": "Panino a pranzo in un caffè"
+      },
+      "unit": "meal",
+      "minEur": 13,
+      "maxEur": 18,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soup_portion",
+      "label": {
+        "en": "Portion of soup",
+        "it": "Porzione di zuppa"
+      },
+      "unit": "bowl",
+      "minEur": 9,
+      "maxEur": 15,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fries_street",
+      "label": {
+        "en": "Fries at a fries shop (sauce extra)",
+        "it": "Patatine fritte in un negozio di friggitoria (salsa a parte)"
+      },
+      "unit": "cone",
+      "minEur": 4,
+      "maxEur": 6,
+      "source": "https://www.amsterdamtourism.org/cheap-eats-amsterdam/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "stroopwafel_market",
+      "label": {
+        "en": "Stroopwafel at a market stall",
+        "it": "Stroopwafel in una bancarella del mercato"
+      },
+      "unit": "piece",
+      "minEur": 2.5,
+      "maxEur": 2.5,
+      "source": "https://www.amsterdamtourism.org/cheap-eats-amsterdam/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_1h",
+      "label": {
+        "en": "GVB 1-hour ticket",
+        "it": "GVB biglietto 1 ora"
+      },
+      "unit": "ticket",
+      "minEur": 3.4,
+      "maxEur": 3.4,
+      "source": "https://www.amsterdamtips.com/gvb-tickets-amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_24h",
+      "label": {
+        "en": "GVB 24-hour ticket",
+        "it": "GVB biglietto 24 ore"
+      },
+      "unit": "pass",
+      "minEur": 10,
+      "maxEur": 10,
+      "source": "https://www.amsterdamtips.com/gvb-tickets-amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_48h",
+      "label": {
+        "en": "GVB 48-hour ticket",
+        "it": "GVB biglietto 48 ore"
+      },
+      "unit": "pass",
+      "minEur": 16,
+      "maxEur": 16,
+      "source": "https://www.amsterdamtips.com/gvb-tickets-amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_72h",
+      "label": {
+        "en": "GVB 72-hour ticket",
+        "it": "GVB biglietto 72 ore"
+      },
+      "unit": "pass",
+      "minEur": 21.5,
+      "maxEur": 21.5,
+      "source": "https://www.amsterdamtips.com/gvb-tickets-amsterdam",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "schiphol_train_centraal",
+      "label": {
+        "en": "Train from Schiphol to Amsterdam Centraal",
+        "it": "Treno da Schiphol ad Amsterdam Centraal"
+      },
+      "unit": "ticket",
+      "minEur": 5.9,
+      "maxEur": 5.9,
+      "source": "https://holland-explorer.com/amsterdam-prices/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "canal_cruise_classic",
+      "label": {
+        "en": "Classic 60-minute canal cruise",
+        "it": "Crociera classica sui canali di 60 minuti"
+      },
+      "unit": "ticket",
+      "minEur": 17.5,
+      "maxEur": 30,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "rijksmuseum_ticket",
+      "label": {
+        "en": "Rijksmuseum ticket",
+        "it": "Rijksmuseum, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 25,
+      "maxEur": 25,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "van_gogh_museum_ticket",
+      "label": {
+        "en": "Van Gogh Museum ticket",
+        "it": "Museo Van Gogh, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 25,
+      "maxEur": 25,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "anne_frank_house_ticket",
+      "label": {
+        "en": "Anne Frank House ticket (online only)",
+        "it": "Casa di Anna Frank, biglietto (solo online)"
+      },
+      "unit": "ticket",
+      "minEur": 16.5,
+      "maxEur": 16.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "stedelijk_museum_ticket",
+      "label": {
+        "en": "Stedelijk Museum ticket (regular exhibitions)",
+        "it": "Stedelijk Museum, biglietto (mostre ordinarie)"
+      },
+      "unit": "ticket",
+      "minEur": 22.5,
+      "maxEur": 22.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "heineken_experience_ticket",
+      "label": {
+        "en": "Heineken Experience ticket",
+        "it": "Heineken Experience, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 24.95,
+      "maxEur": 29.95,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "moco_museum_ticket",
+      "label": {
+        "en": "Moco Museum ticket",
+        "it": "Museo Moco, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 17.95,
+      "maxEur": 21.95,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "rembrandt_house_ticket",
+      "label": {
+        "en": "Rembrandt House ticket",
+        "it": "Casa di Rembrandt, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 20,
+      "maxEur": 23.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "artis_zoo_ticket",
+      "label": {
+        "en": "ARTIS Royal Zoo ticket (age 13+)",
+        "it": "Zoo reale ARTIS, biglietto (13+ anni)"
+      },
+      "unit": "ticket",
+      "minEur": 29.5,
+      "maxEur": 29.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "nemo_science_museum_ticket",
+      "label": {
+        "en": "NEMO Science Museum ticket",
+        "it": "Museo della scienza NEMO, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 21.5,
+      "maxEur": 21.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "adam_lookout_ticket",
+      "label": {
+        "en": "A'DAM Lookout ticket",
+        "it": "A'DAM Lookout, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 16.5,
+      "maxEur": 16.5,
+      "source": "https://www.amsterdamtourism.org/amsterdam-attractions-tickets/",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}

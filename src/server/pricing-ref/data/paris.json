@@ -1,0 +1,451 @@
+{
+  "city": "paris",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 3,
+    "perKmEur": 1.3,
+    "nightSurchargeEur": 0,
+    "airportFlatEur": {
+      "cdg_right_bank": 56,
+      "cdg_left_bank": 65,
+      "orly_right_bank": 45,
+      "orly_left_bank": 36
+    },
+    "source": "https://www.service-public.gouv.fr/particuliers/actualites/A15396?lang=en",
+    "checkedAt": "2026-12-08"
+  },
+  "items": [
+    {
+      "key": "espresso_bar",
+      "label": {
+        "en": "Espresso at the bar counter",
+        "it": "Caffè espresso al banco"
+      },
+      "unit": "cup",
+      "minEur": 1.2,
+      "maxEur": 3,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "espresso_seated_or_terrace",
+      "label": {
+        "en": "Espresso seated inside or on a terrace",
+        "it": "Caffè espresso seduti in sala o in terrazza"
+      },
+      "unit": "cup",
+      "minEur": 2.5,
+      "maxEur": 3.5,
+      "source": "https://www.mightytravels.com/2026/11/paris-cafe-espresso-prices-2026-pay-by-position-verify-posted-rates/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 2,
+      "maxEur": 6,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cafe_creme_terrace",
+      "label": {
+        "en": "Café crème on a terrace",
+        "it": "Café crème in terrazza"
+      },
+      "unit": "cup",
+      "minEur": 3.5,
+      "maxEur": 5.5,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "croissant_bakery",
+      "label": {
+        "en": "Butter croissant at a bakery",
+        "it": "Croissant al burro in panetteria"
+      },
+      "unit": "piece",
+      "minEur": 1.2,
+      "maxEur": 1.8,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pain_au_chocolat_bakery",
+      "label": {
+        "en": "Pain au chocolat at a bakery",
+        "it": "Pain au chocolat in panetteria"
+      },
+      "unit": "piece",
+      "minEur": 1.3,
+      "maxEur": 2,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "baguette_tradition",
+      "label": {
+        "en": "Baguette tradition",
+        "it": "Baguette tradition"
+      },
+      "unit": "piece",
+      "minEur": 1.2,
+      "maxEur": 1.6,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "breakfast_cafe_full",
+      "label": {
+        "en": "Full café breakfast (croissant, coffee, juice)",
+        "it": "Colazione completa al caffè (croissant, caffè, succo)"
+      },
+      "unit": "set",
+      "minEur": 8,
+      "maxEur": 14,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "jambon_beurre_sandwich",
+      "label": {
+        "en": "Baguette sandwich (jambon-beurre)",
+        "it": "Panino baguette (jambon-beurre)"
+      },
+      "unit": "piece",
+      "minEur": 4,
+      "maxEur": 7,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "lunch_formule",
+      "label": {
+        "en": "Lunch formule (set menu)",
+        "it": "Formule pranzo (menu fisso)"
+      },
+      "unit": "person",
+      "minEur": 15,
+      "maxEur": 25,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_glass_restaurant",
+      "label": {
+        "en": "Glass of wine at a restaurant or wine bar",
+        "it": "Calice di vino al ristorante o in enoteca"
+      },
+      "unit": "glass",
+      "minEur": 5,
+      "maxEur": 12,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_glass_bar_cafe",
+      "label": {
+        "en": "Glass of wine at a bar or café",
+        "it": "Calice di vino al bar o al caffè"
+      },
+      "unit": "glass",
+      "minEur": 4,
+      "maxEur": 8,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "main_course_bistro",
+      "label": {
+        "en": "Dinner main course at a mid-range bistro",
+        "it": "Secondo di cena in un bistrot di fascia media"
+      },
+      "unit": "dish",
+      "minEur": 18,
+      "maxEur": 35,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "dinner_two_with_wine",
+      "label": {
+        "en": "Dinner for two with wine",
+        "it": "Cena per due con vino"
+      },
+      "unit": "two people",
+      "minEur": 80,
+      "maxEur": 140,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_demi",
+      "label": {
+        "en": "Draught beer, demi (25 cl)",
+        "it": "Birra alla spina, demi (25 cl)"
+      },
+      "unit": "glass",
+      "minEur": 5,
+      "maxEur": 8,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cocktail",
+      "label": {
+        "en": "Cocktail",
+        "it": "Cocktail"
+      },
+      "unit": "glass",
+      "minEur": 12,
+      "maxEur": 20,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soft_drink_cafe",
+      "label": {
+        "en": "Soft drink at a café",
+        "it": "Bibita analcolica al caffè"
+      },
+      "unit": "bottle",
+      "minEur": 3.5,
+      "maxEur": 5,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2,
+      "maxEur": 5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.2,
+      "maxEur": 1.5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l at a restaurant",
+        "it": "Birra alla spina 0,5 l al ristorante"
+      },
+      "unit": "glass",
+      "minEur": 6,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra importata 0,33 l in bottiglia al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 5,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Mid-range bottle of wine at a supermarket",
+        "it": "Bottiglia di vino di fascia media al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 5,
+      "maxEur": 10,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "person",
+      "minEur": 12,
+      "maxEur": 25,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant, no drinks",
+        "it": "Pasto di tre portate per due in un ristorante di fascia media, bevande escluse"
+      },
+      "unit": "two people",
+      "minEur": 60,
+      "maxEur": 100,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menu fast food"
+      },
+      "unit": "meal",
+      "minEur": 11,
+      "maxEur": 13,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "metro_single",
+      "label": {
+        "en": "Metro/bus single ticket",
+        "it": "Biglietto singolo metro/bus"
+      },
+      "unit": "ticket",
+      "minEur": 2.5,
+      "maxEur": 2.55,
+      "source": "https://www.numbeo.com/cost-of-living/in/Paris",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "navigo_day_pass",
+      "label": {
+        "en": "Navigo day pass",
+        "it": "Navigo giornaliero"
+      },
+      "unit": "pass",
+      "minEur": 12.3,
+      "maxEur": 12.3,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "paris_visite_1day",
+      "label": {
+        "en": "Paris Visite travel pass, 1 day",
+        "it": "Paris Visite, 1 giorno"
+      },
+      "unit": "pass",
+      "minEur": 30.6,
+      "maxEur": 30.6,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "airport_train_cdg_orly",
+      "label": {
+        "en": "Airport to Paris by train (CDG or Orly)",
+        "it": "Dall'aeroporto a Parigi in treno (CDG o Orly)"
+      },
+      "unit": "ticket",
+      "minEur": 14,
+      "maxEur": 14,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "eiffel_tower_summit_ticket",
+      "label": {
+        "en": "Eiffel Tower summit ticket",
+        "it": "Torre Eiffel, biglietto fino alla cima"
+      },
+      "unit": "ticket",
+      "minEur": 36.7,
+      "maxEur": 36.7,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "louvre_ticket",
+      "label": {
+        "en": "Louvre Museum ticket",
+        "it": "Museo del Louvre, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 32,
+      "maxEur": 32,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "notre_dame_towers_ticket",
+      "label": {
+        "en": "Notre-Dame towers ticket (cathedral entry is free)",
+        "it": "Torri di Notre-Dame, biglietto (l'ingresso alla cattedrale è gratuito)"
+      },
+      "unit": "ticket",
+      "minEur": 16,
+      "maxEur": 16,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "versailles_ticket",
+      "label": {
+        "en": "Palace of Versailles ticket",
+        "it": "Reggia di Versailles, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 25,
+      "maxEur": 35,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "orsay_ticket",
+      "label": {
+        "en": "Musée d'Orsay ticket",
+        "it": "Musée d'Orsay, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 16,
+      "maxEur": 16,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "catacombs_ticket",
+      "label": {
+        "en": "Paris Catacombs ticket",
+        "it": "Catacombe di Parigi, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 31,
+      "maxEur": 31,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "seine_cruise",
+      "label": {
+        "en": "Seine river cruise",
+        "it": "Crociera sulla Senna"
+      },
+      "unit": "ticket",
+      "minEur": 17,
+      "maxEur": 20,
+      "source": "https://lesfrenchiestravel.com/?p=19161",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}

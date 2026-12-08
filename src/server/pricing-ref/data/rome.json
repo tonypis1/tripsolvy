@@ -1,0 +1,514 @@
+{
+  "city": "rome",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 3.5,
+    "perKmEur": 1.33,
+    "nightSurchargeEur": 4,
+    "airportFlatEur": {
+      "fco_centre": 55,
+      "ciampino_centre": 40,
+      "fco_ostiense": 50,
+      "fco_tiburtina": 60
+    },
+    "source": "https://www.money.it/quanto-costa-una-corsa-in-taxi-nelle-grandi-citta-italiane",
+    "checkedAt": "2026-12-08"
+  },
+  "items": [
+    {
+      "key": "espresso_bar",
+      "label": {
+        "en": "Espresso at the bar counter",
+        "it": "Caffè al banco"
+      },
+      "unit": "cup",
+      "minEur": 1,
+      "maxEur": 1.5,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "espresso_table",
+      "label": {
+        "en": "Espresso seated at a table",
+        "it": "Caffè seduti al tavolo"
+      },
+      "unit": "cup",
+      "minEur": 3,
+      "maxEur": 4,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08",
+      "area": "tourist centre"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 1.2,
+      "maxEur": 2.5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_cornetto_bar",
+      "label": {
+        "en": "Cappuccino and cornetto at the bar",
+        "it": "Cappuccino e cornetto al banco"
+      },
+      "unit": "set",
+      "minEur": 3,
+      "maxEur": 3,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_cornetto_cafe_seated",
+      "label": {
+        "en": "Cappuccino and cornetto at a sit-down café",
+        "it": "Cappuccino e cornetto in un caffè con tavoli"
+      },
+      "unit": "set",
+      "minEur": 3,
+      "maxEur": 5,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 1,
+      "maxEur": 2,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.2,
+      "maxEur": 1,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soft_drink_restaurant",
+      "label": {
+        "en": "Soft drink 0.33 l at a restaurant",
+        "it": "Bibita analcolica 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2,
+      "maxEur": 3.5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l",
+        "it": "Birra alla spina 0,5 l"
+      },
+      "unit": "glass",
+      "minEur": 3,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra importata 0,33 l in bottiglia al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 4,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Mid-range bottle of wine at a supermarket",
+        "it": "Bottiglia di vino di fascia media al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 2.5,
+      "maxEur": 10,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "person",
+      "minEur": 12,
+      "maxEur": 25,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant, no drinks",
+        "it": "Pasto di tre portate per due in un ristorante di fascia media, bevande escluse"
+      },
+      "unit": "two people",
+      "minEur": 50,
+      "maxEur": 100,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menu fast food"
+      },
+      "unit": "meal",
+      "minEur": 10,
+      "maxEur": 15,
+      "source": "https://www.numbeo.com/cost-of-living/in/Rome",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "coperto",
+      "label": {
+        "en": "Coperto (cover charge)",
+        "it": "Coperto"
+      },
+      "unit": "person",
+      "minEur": 1.5,
+      "maxEur": 3,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pizza_al_taglio_slice",
+      "label": {
+        "en": "Pizza al taglio, one piece",
+        "it": "Pizza al taglio, un trancio"
+      },
+      "unit": "piece",
+      "minEur": 2,
+      "maxEur": 5,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "suppli",
+      "label": {
+        "en": "Supplì",
+        "it": "Supplì"
+      },
+      "unit": "piece",
+      "minEur": 1.5,
+      "maxEur": 2.5,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "trapizzino",
+      "label": {
+        "en": "Trapizzino",
+        "it": "Trapizzino"
+      },
+      "unit": "piece",
+      "minEur": 4,
+      "maxEur": 5,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "maritozzo",
+      "label": {
+        "en": "Maritozzo",
+        "it": "Maritozzo"
+      },
+      "unit": "piece",
+      "minEur": 2.5,
+      "maxEur": 4,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "porchetta_panino",
+      "label": {
+        "en": "Porchetta sandwich",
+        "it": "Panino con porchetta"
+      },
+      "unit": "piece",
+      "minEur": 5,
+      "maxEur": 7,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fritti_piece",
+      "label": {
+        "en": "Fried snack (fritto)",
+        "it": "Fritto (pezzo)"
+      },
+      "unit": "piece",
+      "minEur": 1,
+      "maxEur": 3,
+      "source": "https://thebettervacation.com/rome/rome-street-food/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "braised_meat_sandwich",
+      "label": {
+        "en": "Roman braised-meat sandwich",
+        "it": "Panino con carne in umido"
+      },
+      "unit": "piece",
+      "minEur": 4,
+      "maxEur": 5,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08",
+      "area": "Testaccio"
+    },
+    {
+      "key": "bakery_cornetto_or_pizza_bianca",
+      "label": {
+        "en": "Bakery cornetto or pizza bianca",
+        "it": "Cornetto o pizza bianca da forno"
+      },
+      "unit": "piece",
+      "minEur": 2,
+      "maxEur": 4,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "gelato_small",
+      "label": {
+        "en": "Small gelato cup",
+        "it": "Gelato piccolo in coppetta"
+      },
+      "unit": "cup",
+      "minEur": 2.5,
+      "maxEur": 3.5,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "trattoria_pasta_with_drink",
+      "label": {
+        "en": "Trattoria pasta dish with a drink",
+        "it": "Piatto di pasta in trattoria con bevanda"
+      },
+      "unit": "meal",
+      "minEur": 13,
+      "maxEur": 17,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pizzeria_pizza_with_drink",
+      "label": {
+        "en": "Pizzeria pizza with water or house wine",
+        "it": "Pizza in pizzeria con acqua o vino della casa"
+      },
+      "unit": "meal",
+      "minEur": 12,
+      "maxEur": 15,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "trattoria_two_courses",
+      "label": {
+        "en": "Two courses at a trattoria",
+        "it": "Due portate in trattoria"
+      },
+      "unit": "person",
+      "minEur": 25,
+      "maxEur": 35,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "trattoria_dinner_house_wine",
+      "label": {
+        "en": "Trattoria dinner with house wine",
+        "it": "Cena in trattoria con vino della casa"
+      },
+      "unit": "person",
+      "minEur": 20,
+      "maxEur": 25,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08",
+      "area": "Monti and Trastevere"
+    },
+    {
+      "key": "market_lunch",
+      "label": {
+        "en": "Lunch at a neighbourhood food market",
+        "it": "Pranzo in un mercato rionale"
+      },
+      "unit": "person",
+      "minEur": 6,
+      "maxEur": 10,
+      "source": "https://www.eatingeurope.com/blog/rome-on-a-budget/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "deli_counter_lunch",
+      "label": {
+        "en": "Complete lunch at a deli counter",
+        "it": "Pranzo completo al banco di una salumeria"
+      },
+      "unit": "person",
+      "minEur": 8,
+      "maxEur": 12,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_single_100min",
+      "label": {
+        "en": "Public transport single ticket (BIT, 100 minutes)",
+        "it": "Biglietto singolo dei trasporti pubblici (BIT, 100 minuti)"
+      },
+      "unit": "ticket",
+      "minEur": 1.5,
+      "maxEur": 1.5,
+      "source": "https://www.atac.roma.it/en/tickets-and-passes",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_24h",
+      "label": {
+        "en": "Public transport 24-hour ticket",
+        "it": "Biglietto trasporti 24 ore"
+      },
+      "unit": "ticket",
+      "minEur": 8.5,
+      "maxEur": 8.5,
+      "source": "https://www.atac.roma.it/en/tickets-and-passes",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_48h",
+      "label": {
+        "en": "Public transport 48-hour ticket",
+        "it": "Biglietto trasporti 48 ore"
+      },
+      "unit": "ticket",
+      "minEur": 15,
+      "maxEur": 15,
+      "source": "https://www.atac.roma.it/en/tickets-and-passes",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_72h",
+      "label": {
+        "en": "Public transport 72-hour ticket",
+        "it": "Biglietto trasporti 72 ore"
+      },
+      "unit": "ticket",
+      "minEur": 22,
+      "maxEur": 22,
+      "source": "https://www.atac.roma.it/en/tickets-and-passes",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_weekly",
+      "label": {
+        "en": "Public transport weekly card (CIS)",
+        "it": "Abbonamento settimanale trasporti (CIS)"
+      },
+      "unit": "card",
+      "minEur": 29,
+      "maxEur": 29,
+      "source": "https://www.atac.roma.it/en/tickets-and-passes",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "colosseum_forum_palatine_ticket",
+      "label": {
+        "en": "Colosseum, Forum and Palatine ticket",
+        "it": "Biglietto Colosseo, Foro e Palatino"
+      },
+      "unit": "ticket",
+      "minEur": 18,
+      "maxEur": 20,
+      "source": "https://www.artvisitguide.com/rome-museum-tickets-2026/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "vatican_museums_ticket",
+      "label": {
+        "en": "Vatican Museums full-price ticket (online booking adds 5 EUR)",
+        "it": "Musei Vaticani biglietto intero (la prenotazione online aggiunge 5 EUR)"
+      },
+      "unit": "ticket",
+      "minEur": 20,
+      "maxEur": 25,
+      "source": "https://www.museivaticani.va/content/museivaticani/en/organizza-visita/tariffe-e-biglietti.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "borghese_gallery_ticket",
+      "label": {
+        "en": "Borghese Gallery ticket (booking required)",
+        "it": "Galleria Borghese biglietto (prenotazione obbligatoria)"
+      },
+      "unit": "ticket",
+      "minEur": 18,
+      "maxEur": 18,
+      "source": "https://www.artvisitguide.com/rome-museum-tickets-2026/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "castel_sant_angelo_ticket",
+      "label": {
+        "en": "Castel Sant'Angelo ticket",
+        "it": "Castel Sant'Angelo biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 15,
+      "maxEur": 15,
+      "source": "https://www.artvisitguide.com/rome-museum-tickets-2026/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pantheon_ticket",
+      "label": {
+        "en": "Pantheon interior entry",
+        "it": "Pantheon ingresso all'interno"
+      },
+      "unit": "ticket",
+      "minEur": 7,
+      "maxEur": 7,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "trevi_fountain_basin_access",
+      "label": {
+        "en": "Trevi Fountain basin access",
+        "it": "Accesso alla vasca della Fontana di Trevi"
+      },
+      "unit": "ticket",
+      "minEur": 2,
+      "maxEur": 2,
+      "source": "https://italyplanner.com/rome-budget-guide.html",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}
