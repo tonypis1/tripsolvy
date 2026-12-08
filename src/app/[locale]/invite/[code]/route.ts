@@ -8,24 +8,25 @@ import { getSessionUserId } from "@/server/auth/actor";
 import { resolveCookieSecret } from "@/server/cookie-secret";
 import { normalizeInviteCode } from "@/server/invites/codes";
 import { getInviteDeps, hashInviteIp } from "@/server/invites/runtime";
-import { openInvite } from "@/server/invites/service";
+import { checkInvite } from "@/server/invites/service";
 import { clientIpFrom } from "@/server/ip-hash";
 import {
   ANON_COOKIE,
-  APP_COOKIE_MAX_AGE_S,
+  appCookieOptions,
   INVITE_COOKIE,
   readSignedCookie,
   signCookie,
 } from "@/server/signed-cookie";
 
 /**
- * The invite link. A code that opens sets the signed ts_invite cookie, then:
+ * The invite link (GET). Email scanners and prefetchers follow it too, so it never
+ * claims anything (ruling R16). A code that opens sets only the signed ts_invite
+ * cookie, then:
  * - signed-in visitor → the app, whose gate redeems ts_invite if this user has no
- *   invite yet; the code's anonymous session is never claimed for them, so the real
- *   recipient keeps the first use;
- * - the first anonymous open (or the device that holds this code's live session) →
- *   ts_anon and the app;
- * - any other device → sign-up (the code is redeemed after it).
+ *   invite yet (the code's anonymous session stays for the real recipient);
+ * - the device that already holds this code's live anonymous session → the app;
+ * - anyone else → the "Start" page, whose button (a server action) claims the code's
+ *   anonymous session or sends a later device to sign-up.
  * Anything else (unknown, revoked, redeemed, rate limited) goes to the same friendly
  * "beta is closed" page, so the reason is never revealed.
  */
@@ -46,13 +47,11 @@ export async function GET(
   const noStore = { "Cache-Control": "no-store" };
   const secret = resolveCookieSecret(serverEnv);
 
-  const signedIn = (await getSessionUserId()) !== null;
-  const result = await openInvite(
+  const result = await checkInvite(
     code,
     hashInviteIp(clientIpFrom(req.headers)),
     await getInviteDeps(),
     {
-      claim: !signedIn,
       anonId: readSignedCookie(
         ANON_COOKIE,
         req.cookies.get(ANON_COOKIE)?.value,
@@ -68,28 +67,15 @@ export async function GET(
     });
   }
 
+  const signedIn = (await getSessionUserId()) !== null;
   const response = NextResponse.redirect(
-    to(signedIn || result.anonId ? "/app" : "/sign-up"),
+    to(signedIn || result.holdsSession ? "/app" : "/invite/start"),
     { status: 303, headers: noStore },
   );
-  const options = {
-    httpOnly: true,
-    sameSite: "lax" as const,
-    secure: req.nextUrl.protocol === "https:",
-    path: "/",
-    maxAge: APP_COOKIE_MAX_AGE_S,
-  };
   response.cookies.set(
     INVITE_COOKIE,
     signCookie(INVITE_COOKIE, normalized, secret),
-    options,
+    appCookieOptions(req.nextUrl.protocol === "https:"),
   );
-  if (result.anonId) {
-    response.cookies.set(
-      ANON_COOKIE,
-      signCookie(ANON_COOKIE, result.anonId, secret),
-      options,
-    );
-  }
   return response;
 }

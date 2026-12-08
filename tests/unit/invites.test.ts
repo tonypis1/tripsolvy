@@ -19,10 +19,11 @@ import {
 } from "@/server/invites/codes";
 import { createInviteRepository } from "@/server/invites/repository";
 import {
+  checkInvite,
   createInvites,
-  openInvite,
   redeemInvite,
   revokeInvite,
+  startInvite,
   type InviteDeps,
 } from "@/server/invites/service";
 import { reserve, settle } from "@/server/quota/reserve";
@@ -127,43 +128,62 @@ describe("invites service (PGlite)", () => {
     expect(JSON.stringify(rows)).not.toContain(code);
   });
 
-  it("openInvite gives one anonymous session per code", async () => {
+  it("startInvite gives one anonymous session per code", async () => {
     const code = await oneInvite();
 
-    const first = await openInvite(code, "ip-1", deps);
-    const second = await openInvite(code, "ip-2", deps);
+    const first = await startInvite(code, deps);
+    const second = await startInvite(code, deps);
 
     expect(first).toMatchObject({ ok: true });
     expect(first.ok && first.anonId).toMatch(/^[0-9a-f-]{36}$/);
     expect(second).toEqual({ ok: true, anonId: null });
-    const sessions = await db.select().from(anonSessions);
-    expect(sessions).toHaveLength(1);
+    expect(await db.select().from(anonSessions)).toHaveLength(1);
   });
 
-  it("two concurrent opens of one code still create one anonymous session", async () => {
+  // PGlite serialises statements: this proves the conditional insert refuses the
+  // stale path, not real interleaving on Neon.
+  it("two overlapping starts of one code still create one anonymous session", async () => {
     const code = await oneInvite();
     const results = await Promise.all([
-      openInvite(code, "ip-1", deps),
-      openInvite(code, "ip-2", deps),
+      startInvite(code, deps),
+      startInvite(code, deps),
     ]);
     const anonIds = results.map((r) => (r.ok ? r.anonId : "fail"));
     expect(anonIds.filter((id) => id !== null)).toHaveLength(1);
     expect(await db.select().from(anonSessions)).toHaveLength(1);
   });
 
-  it("openInvite: unknown, revoked, redeemed and rate-limited codes", async () => {
+  it("checkInvite (the link GET) validates but never claims the anonymous session", async () => {
     const code = await oneInvite();
-    expect(await openInvite(newInviteCode().code, "ip", deps)).toEqual({
-      ok: false,
-      reason: "invalid",
+    expect(await checkInvite(code, "ip-1", deps)).toEqual({
+      ok: true,
+      holdsSession: false,
     });
-    expect(await openInvite("not-a-code", "ip", deps)).toEqual({
-      ok: false,
-      reason: "invalid",
+    expect(await checkInvite(code, "ip-2", deps)).toEqual({
+      ok: true,
+      holdsSession: false,
     });
+    expect(await db.select().from(anonSessions)).toHaveLength(0);
+    // The real recipient still gets the first use when they press Start.
+    const started = await startInvite(code, deps);
+    expect(started.ok && started.anonId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("checkInvite and startInvite: unknown, revoked, redeemed and rate-limited codes", async () => {
+    const code = await oneInvite();
+    for (const bad of [newInviteCode().code, "not-a-code"]) {
+      expect(await checkInvite(bad, "ip", deps)).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
+      expect(await startInvite(bad, deps)).toEqual({
+        ok: false,
+        reason: "invalid",
+      });
+    }
 
     allowed = false;
-    expect(await openInvite(code, "ip", deps)).toEqual({
+    expect(await checkInvite(code, "ip", deps)).toEqual({
       ok: false,
       reason: "rate_limited",
     });
@@ -173,17 +193,26 @@ describe("invites service (PGlite)", () => {
 
     const { userId } = await ensureUser("user_r", "en", db);
     expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
-    expect(await openInvite(code, "ip", deps)).toEqual({
+    expect(await checkInvite(code, "ip", deps)).toEqual({
       ok: false,
       reason: "redeemed",
     });
+    expect(await startInvite(code, deps)).toEqual({
+      ok: false,
+      reason: "redeemed",
+    });
+    expect(await db.select().from(anonSessions)).toHaveLength(0);
   });
 
-  it("a revoked code: openInvite returns revoked and redemption fails", async () => {
+  it("a revoked code: check and start return revoked and redemption fails", async () => {
     const code = await oneInvite();
     expect(await revokeInvite(hashInviteCode(code), deps)).toBe(true);
     expect(await revokeInvite(hashInviteCode(code), deps)).toBe(false);
-    expect(await openInvite(code, "ip", deps)).toEqual({
+    expect(await checkInvite(code, "ip", deps)).toEqual({
+      ok: false,
+      reason: "revoked",
+    });
+    expect(await startInvite(code, deps)).toEqual({
       ok: false,
       reason: "revoked",
     });
@@ -218,7 +247,7 @@ describe("invites service (PGlite)", () => {
 
   it("redemption merges the anonymous request and leaves creditsCheck === 2 when the anon used Check", async () => {
     const code = await oneInvite();
-    const opened = await openInvite(code, "ip-1", deps);
+    const opened = await startInvite(code, deps);
     const anonId = opened.ok ? opened.anonId! : "";
 
     const [trip] = await db
@@ -265,7 +294,7 @@ describe("invites service (PGlite)", () => {
 
   it("redemption after a refunded anonymous Check keeps creditsCheck === 3", async () => {
     const code = await oneInvite();
-    const opened = await openInvite(code, "ip-1", deps);
+    const opened = await startInvite(code, deps);
     const anonId = opened.ok ? opened.anonId! : "";
     const quotaDeps = {
       db,
@@ -292,7 +321,7 @@ describe("invites service (PGlite)", () => {
 
   it("redemption without anonymous use keeps the full free credits", async () => {
     const code = await oneInvite();
-    await openInvite(code, "ip-1", deps);
+    await startInvite(code, deps);
     const { userId } = await ensureUser("user_n", "en", db);
     expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
     const [grant] = await db
@@ -304,7 +333,7 @@ describe("invites service (PGlite)", () => {
 
   it("resolveActor: a valid, unmerged anonymous session is the anon actor", async () => {
     const code = await oneInvite();
-    const opened = await openInvite(code, "ip-1", deps);
+    const opened = await startInvite(code, deps);
     const anonId = opened.ok ? opened.anonId! : "";
     const base = {
       db,
@@ -343,7 +372,7 @@ describe("invites service (PGlite)", () => {
 
   it("resolveActor: a revoked invite ends its anonymous session", async () => {
     const code = await oneInvite();
-    const opened = await openInvite(code, "ip-1", deps);
+    const opened = await startInvite(code, deps);
     const anonId = opened.ok ? opened.anonId! : "";
     await revokeInvite(hashInviteCode(code), deps);
     expect(
@@ -370,46 +399,43 @@ describe("invites service (PGlite)", () => {
     expect(await resolveActor(deps2)).toMatchObject({ inviteRedeemed: false });
   });
 
-  it("openInvite for a signed-in visitor does not claim the anonymous session", async () => {
+  it("start and check recognise a live anonymous session of this invite, and only that", async () => {
     const code = await oneInvite();
-    expect(await openInvite(code, "ip-1", deps, { claim: false })).toEqual({
-      ok: true,
-      anonId: null,
-    });
-    expect(await db.select().from(anonSessions)).toHaveLength(0);
-    // The real recipient still gets the first use.
-    const later = await openInvite(code, "ip-2", deps);
-    expect(later.ok && later.anonId).toMatch(/^[0-9a-f-]{36}$/);
-  });
-
-  it("openInvite keeps a live anonymous session of this invite, and only that", async () => {
-    const code = await oneInvite();
-    const first = await openInvite(code, "ip-1", deps);
+    const first = await startInvite(code, deps);
     const anonId = first.ok ? first.anonId! : "";
 
     // Same device again: its own live session for this code.
-    expect(await openInvite(code, "ip-1", deps, { anonId })).toEqual({
+    expect(await startInvite(code, deps, { anonId })).toEqual({
       ok: true,
       anonId,
+    });
+    expect(await checkInvite(code, "ip-1", deps, { anonId })).toEqual({
+      ok: true,
+      holdsSession: true,
     });
     // Unknown, malformed or foreign session ids give no session (→ sign-up).
     for (const stale of [
       "00000000-0000-4000-8000-000000000000",
       "not-a-uuid",
     ]) {
-      expect(await openInvite(code, "ip-1", deps, { anonId: stale })).toEqual({
+      expect(await startInvite(code, deps, { anonId: stale })).toEqual({
         ok: true,
         anonId: null,
+      });
+      expect(await checkInvite(code, "ip-1", deps, { anonId: stale })).toEqual({
+        ok: true,
+        holdsSession: false,
       });
     }
     await addWaitlist("other@example.com", "en", true);
     const [other] = await createInvites(["other@example.com"], deps);
     const otherCode = other!.link.split("/").at(-1)!;
-    const otherOpen = await openInvite(otherCode, "ip-3", deps);
+    const otherOpen = await startInvite(otherCode, deps);
     const otherAnon = otherOpen.ok ? otherOpen.anonId! : "";
-    expect(await openInvite(code, "ip-1", deps, { anonId: otherAnon })).toEqual(
-      { ok: true, anonId: null },
-    );
+    expect(await startInvite(code, deps, { anonId: otherAnon })).toEqual({
+      ok: true,
+      anonId: null,
+    });
   });
 
   it("an unmerged anonymous session on a redeemed invite is not an actor", async () => {

@@ -27,6 +27,21 @@ async function useOwnIp(page: Page) {
 
 const HOME = { en: "What do you need?", it: "Di cosa hai bisogno?" };
 const CLOSED = { en: "The beta is closed", it: "La beta è chiusa" };
+const START = { en: "Start", it: "Inizia" };
+
+// The link lands on the "Start" page (the GET claims nothing, ruling R16); the
+// button's server action claims the code's anonymous session. It is a plain form
+// POST, so it works before hydration.
+async function pressStart(page: Page, locale: "en" | "it") {
+  await expect(page).toHaveURL(new RegExp(`/${locale}/invite/start$`));
+  await page.getByRole("button", { name: START[locale] }).click();
+}
+
+async function cookieNames(context: {
+  cookies(): Promise<{ name: string }[]>;
+}) {
+  return (await context.cookies()).map((c) => c.name);
+}
 
 test.describe("invites (stub)", () => {
   test("an invite link with no account opens the app home in the link's locale", async ({
@@ -36,6 +51,9 @@ test.describe("invites (stub)", () => {
     await useOwnIp(page);
     const code = await newCode(page.request);
     await page.goto(`/it/invite/${code}`);
+    expect(await cookieNames(context)).toContain("ts_invite");
+    expect(await cookieNames(context)).not.toContain("ts_anon");
+    await pressStart(page, "it");
     await expect(page).toHaveURL(/\/it\/app$/);
     await expect(
       page.getByRole("heading", { level: 1, name: HOME.it }),
@@ -47,6 +65,58 @@ test.describe("invites (stub)", () => {
     expect(names).toContain("ts_invite");
     const anon = (await context.cookies()).find((c) => c.name === "ts_anon");
     expect(anon?.httpOnly).toBe(true);
+
+    // The same device opening the link again goes straight back to the app.
+    await page.goto(`/it/invite/${code}`);
+    await expect(page).toHaveURL(/\/it\/app$/);
+  });
+
+  test("a plain GET of the link (a mail scanner) claims nothing: the recipient still gets the first use", async ({
+    page,
+    browser,
+    playwright,
+    baseURL,
+  }) => {
+    const code = await newCode(page.request);
+    const scanner = await playwright.request.newContext({
+      baseURL,
+      extraHTTPHeaders: { "x-forwarded-for": randomIp() },
+    });
+    try {
+      const response = await scanner.get(`/en/invite/${code}`);
+      expect(response.status()).toBe(200);
+      expect(response.url()).toMatch(/\/en\/invite\/start$/);
+      const names = (await scanner.storageState()).cookies.map((c) => c.name);
+      expect(names).toContain("ts_invite");
+      expect(names).not.toContain("ts_anon");
+    } finally {
+      await scanner.dispose();
+    }
+
+    const recipient = await browser.newContext();
+    try {
+      const page2 = await recipient.newPage();
+      await useOwnIp(page2);
+      await page2.goto(`/en/invite/${code}`);
+      await pressStart(page2, "en");
+      await expect(page2).toHaveURL(/\/en\/app$/);
+      expect(await cookieNames(recipient)).toContain("ts_anon");
+    } finally {
+      await recipient.close();
+    }
+  });
+
+  test("Start without an invite cookie shows the closed screen", async ({
+    page,
+    context,
+  }) => {
+    await page.goto("/en/invite/start");
+    await page.getByRole("button", { name: START.en }).click();
+    await expect(page).toHaveURL(/\/en\/invite$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: CLOSED.en }),
+    ).toBeVisible();
+    expect(await cookieNames(context)).not.toContain("ts_anon");
   });
 
   test("stub sign-up redeems the code and the app opens", async ({
@@ -57,6 +127,7 @@ test.describe("invites (stub)", () => {
     await useOwnIp(page);
     const code = await newCode(page.request);
     await page.goto(`/en/invite/${code}`);
+    await pressStart(page, "en");
     await expect(page).toHaveURL(/\/en\/app$/);
 
     await page.getByRole("link", { name: "Create account" }).click();
@@ -90,6 +161,7 @@ test.describe("invites (stub)", () => {
     await useOwnIp(page);
     const code = await newCode(page.request);
     await page.goto(`/en/invite/${code}`);
+    await pressStart(page, "en");
     await expect(page).toHaveURL(/\/en\/app$/);
 
     const other = await browser.newContext();
@@ -97,6 +169,7 @@ test.describe("invites (stub)", () => {
       const second = await other.newPage();
       await useOwnIp(second);
       await second.goto(`/en/invite/${code}`);
+      await pressStart(second, "en");
       await expect(second).toHaveURL(/\/en\/sign-up$/);
       const names = (await other.cookies()).map((c) => c.name);
       expect(names).toContain("ts_invite");
@@ -114,6 +187,7 @@ test.describe("invites (stub)", () => {
     await useOwnIp(page);
     const code = await newCode(page.request);
     await page.goto(`/en/invite/${code}`);
+    await pressStart(page, "en");
     await expect(page).toHaveURL(/\/en\/app$/);
 
     const other = await browser.newContext();
@@ -128,6 +202,7 @@ test.describe("invites (stub)", () => {
       const second = await other.newPage();
       await useOwnIp(second);
       await second.goto(`/en/invite/${code}`);
+      await pressStart(second, "en");
       await expect(second).toHaveURL(/\/en\/sign-up$/);
     } finally {
       await other.close();
@@ -172,6 +247,7 @@ test.describe("invites (stub)", () => {
       const page2 = await recipient.newPage();
       await useOwnIp(page2);
       await page2.goto(`/en/invite/${theirs}`);
+      await pressStart(page2, "en");
       await expect(page2).toHaveURL(/\/en\/app$/);
       expect((await recipient.cookies()).map((c) => c.name)).toContain(
         "ts_anon",

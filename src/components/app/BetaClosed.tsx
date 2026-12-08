@@ -20,6 +20,8 @@ export async function BetaClosed({ locale }: { locale: string }) {
         {t("lead", { brand: brand.name })}
       </p>
       <Button href={`/${locale}#waitlist`}>{t("cta")}</Button>
+      {/* For invitees who signed up on another device (no ts_invite here). */}
+      <p className="text-muted max-w-prose text-sm">{t("hasInvite")}</p>
     </Container>
   );
 }

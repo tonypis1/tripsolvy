@@ -459,7 +459,15 @@
       "metaTitle": "The beta is closed — {brand}",
       "title": "The beta is closed",
       "lead": "Right now {brand} is open only to people with an invite. Join the waitlist and we'll write to you when there's a place.",
-      "cta": "Join the waitlist"
+      "cta": "Join the waitlist",
+      "hasInvite": "Have an invite? Open its link again on this device."
+    },
+    "start": {
+      "metaTitle": "Your invite — {brand}",
+      "title": "You're invited to the {brand} beta",
+      "lead": "Tap Start to open {brand} on this device. Your first answer needs no account.",
+      "cta": "Start",
+      "note": "If this invite was already opened on another device, we'll ask you to create an account instead."
     }
   }
 }

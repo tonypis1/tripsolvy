@@ -9,6 +9,17 @@ export const ANON_COOKIE = "ts_anon";
 /** Both app cookies live 30 days. */
 export const APP_COOKIE_MAX_AGE_S = 30 * 24 * 60 * 60;
 
+/** Attributes of both app cookies (httpOnly, sameSite lax, 30 days). */
+export function appCookieOptions(secure: boolean) {
+  return {
+    httpOnly: true,
+    sameSite: "lax" as const,
+    secure,
+    path: "/",
+    maxAge: APP_COOKIE_MAX_AGE_S,
+  };
+}
+
 // The cookie name is part of the signed message, so a value signed for one cookie
 // never verifies as another (both share COOKIE_SECRET).
 function signatureOf(name: string, value: string, secret: string): string {

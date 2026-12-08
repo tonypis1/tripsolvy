@@ -459,7 +459,15 @@
       "metaTitle": "La beta è chiusa — {brand}",
       "title": "La beta è chiusa",
       "lead": "Per ora {brand} è aperto solo a chi ha un invito. Iscriviti alla lista d'attesa e ti scriveremo quando ci sarà un posto.",
-      "cta": "Iscriviti alla lista d'attesa"
+      "cta": "Iscriviti alla lista d'attesa",
+      "hasInvite": "Hai un invito? Apri di nuovo il suo link su questo dispositivo."
+    },
+    "start": {
+      "metaTitle": "Il tuo invito — {brand}",
+      "title": "Sei invitato alla beta di {brand}",
+      "lead": "Tocca Inizia per aprire {brand} su questo dispositivo. La prima risposta non richiede un account.",
+      "cta": "Inizia",
+      "note": "Se questo invito è già stato aperto su un altro dispositivo, ti chiederemo invece di creare un account."
     }
   }
 }

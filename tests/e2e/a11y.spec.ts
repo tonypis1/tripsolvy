@@ -14,11 +14,13 @@ const PATHS = [
   "/en/app",
   "/it/app",
   "/it/invite",
+  "/en/invite/start",
 ];
 // The app needs a session: the auth stub treats this cookie as a signed-in user.
 // "/en/app" is the home of a user whose invite is redeemed; "/it/app" is the
 // "beta is closed" screen of a user without one ("/it/invite" is the same screen
-// for an invite link that does not open).
+// for an invite link that does not open; "/en/invite/start" is where a valid link
+// lands).
 const SIGNED_IN_PATHS = new Set(["/en/app", "/it/app"]);
 const INVITED_PATHS = new Set(["/en/app"]);
 
@@ -40,7 +42,7 @@ async function signInIfNeeded(
   ]);
   if (!INVITED_PATHS.has(path)) return;
   // A fresh invite (stub-only endpoint), opened from its own client IP: the link
-  // sets ts_invite and the app layout redeems it for this user.
+  // sets ts_invite and sends a signed-in user to the app, whose layout redeems it.
   const created = await context.request.post("/api/test/invites");
   const { code } = (await created.json()) as { code: string };
   const octet = () => Math.floor(Math.random() * 254) + 1;
