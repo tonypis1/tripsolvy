@@ -3,28 +3,37 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AppHeader } from "@/components/app/AppHeader";
+import { BetaClosed } from "@/components/app/BetaClosed";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
-import { getActor } from "@/server/auth/actor";
+import { getAppAccess } from "@/server/invites/gate";
 
 // The app is never indexed, whatever the page below sets.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// Defence in depth: the proxy already redirects visitors without a session; this
-// covers anything that reaches the app without passing the proxy check.
-async function RequireSession({
+// The gate (rules in getAppAccess): open → app bar + page; closed → "beta is closed";
+// signed out → sign-in (the proxy already redirects; this covers anything that
+// skips it).
+async function AppGate({
   locale,
   children,
 }: {
   locale: string;
   children: ReactNode;
 }) {
-  const actor = await getActor();
-  if (!actor) redirect(`/${locale}/sign-in`);
-  return children;
+  const access = await getAppAccess();
+  if (access.kind === "signed-out") redirect(`/${locale}/sign-in`);
+  if (access.kind === "closed") return <BetaClosed locale={locale} />;
+  return (
+    <>
+      <AppHeader locale={locale} anonymous={access.actor.kind === "anon"} />
+      {children}
+    </>
+  );
 }
 
 export default async function AppLayout({
@@ -42,7 +51,7 @@ export default async function AppLayout({
   return (
     <AuthProvider>
       <Suspense fallback={null}>
-        <RequireSession locale={locale}>{children}</RequireSession>
+        <AppGate locale={locale}>{children}</AppGate>
       </Suspense>
     </AuthProvider>
   );

@@ -1,0 +1,152 @@
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+} from "@playwright/test";
+
+// The e2e server runs with BETA_APP_ENABLED=true and the auth stub. Invites come from
+// the stub-only /api/test/invites endpoint (the local PGlite database is owned by the
+// server process). Each test opens links from its own client IP (x-forwarded-for) so
+// the per-IP invite limit never interferes.
+
+function randomIp() {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  return `10.${octet()}.${octet()}.${octet()}`;
+}
+
+async function newCode(request: APIRequestContext): Promise<string> {
+  const response = await request.post("/api/test/invites");
+  expect(response.ok()).toBe(true);
+  return ((await response.json()) as { code: string }).code;
+}
+
+async function useOwnIp(page: Page) {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": randomIp() });
+}
+
+const HOME = { en: "What do you need?", it: "Di cosa hai bisogno?" };
+const CLOSED = { en: "The beta is closed", it: "La beta è chiusa" };
+
+test.describe("invites (stub)", () => {
+  test("an invite link with no account opens the app home in the link's locale", async ({
+    page,
+    context,
+  }) => {
+    await useOwnIp(page);
+    const code = await newCode(page.request);
+    await page.goto(`/it/invite/${code}`);
+    await expect(page).toHaveURL(/\/it\/app$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME.it }),
+    ).toBeVisible();
+    await expect(page.getByRole("link", { name: /Now/ })).toBeVisible();
+    await expect(page.getByText("Presto")).toBeVisible();
+    const names = (await context.cookies()).map((c) => c.name);
+    expect(names).toContain("ts_anon");
+    expect(names).toContain("ts_invite");
+    const anon = (await context.cookies()).find((c) => c.name === "ts_anon");
+    expect(anon?.httpOnly).toBe(true);
+  });
+
+  test("stub sign-up redeems the code and the app opens", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await useOwnIp(page);
+    const code = await newCode(page.request);
+    await page.goto(`/en/invite/${code}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+
+    await page.getByRole("link", { name: "Create account" }).click();
+    await expect(page).toHaveURL(/\/en\/sign-up$/);
+    await expect(page.locator("a[data-ready]").first()).toBeAttached();
+    await page.getByLabel(/Test identifier/i).fill(`e2e_invitee_${Date.now()}`);
+    await page.getByRole("button", { name: /Sign in/i }).click();
+    await expect(page).toHaveURL(/\/en\/app$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME.en }),
+    ).toBeVisible();
+    // Signed in: no anonymous prompt any more.
+    await expect(
+      page.getByRole("link", { name: "Create account" }),
+    ).toHaveCount(0);
+
+    // The redemption is stored: without the invite cookies the app still opens.
+    await context.clearCookies({ name: "ts_invite" });
+    await context.clearCookies({ name: "ts_anon" });
+    expect(baseURL).toBeTruthy();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME.en }),
+    ).toBeVisible();
+  });
+
+  test("a second device on an opened code goes to sign-up", async ({
+    page,
+    browser,
+  }) => {
+    await useOwnIp(page);
+    const code = await newCode(page.request);
+    await page.goto(`/en/invite/${code}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+
+    const other = await browser.newContext();
+    try {
+      const second = await other.newPage();
+      await useOwnIp(second);
+      await second.goto(`/en/invite/${code}`);
+      await expect(second).toHaveURL(/\/en\/sign-up$/);
+      const names = (await other.cookies()).map((c) => c.name);
+      expect(names).toContain("ts_invite");
+      expect(names).not.toContain("ts_anon");
+    } finally {
+      await other.close();
+    }
+  });
+
+  for (const locale of ["en", "it"] as const) {
+    test(`a stub user with no invite sees the closed screen (${locale})`, async ({
+      context,
+      page,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        {
+          name: "ts_test_user",
+          value: `e2e_uninvited_${locale}`,
+          url: baseURL!,
+        },
+      ]);
+      const response = await page.goto(`/${locale}/app`);
+      expect(response?.status()).toBe(200);
+      await expect(
+        page.getByRole("heading", { level: 1, name: CLOSED[locale] }),
+      ).toBeVisible();
+      await expect(page.locator("main").getByRole("link")).toHaveAttribute(
+        "href",
+        `/${locale}#waitlist`,
+      );
+    });
+  }
+
+  test("an unknown code shows the same friendly closed screen with status 200", async ({
+    page,
+    context,
+  }) => {
+    await useOwnIp(page);
+    const response = await page.goto("/en/invite/AAAAAAAAAAAAAAAAAAAAAAAAAA");
+    expect(response?.status()).toBe(200);
+    await expect(
+      page.getByRole("heading", { level: 1, name: CLOSED.en }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    const names = (await context.cookies()).map((c) => c.name);
+    expect(names).not.toContain("ts_anon");
+    expect(names).not.toContain("ts_invite");
+  });
+});

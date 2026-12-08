@@ -434,7 +434,32 @@
     }
   },
   "App": {
-    "title": "Benvenuto nella beta",
-    "lead": "Il tuo account è pronto. La schermata principale arriva a breve."
+    "metaTitle": "Home — beta di {brand}",
+    "header": {
+      "label": "App beta",
+      "beta": "Beta",
+      "anonNotice": "Stai provando {brand} con il tuo invito. Crea un account per tenere i risultati e gli utilizzi gratuiti.",
+      "createAccount": "Crea account"
+    },
+    "home": {
+      "title": "Di cosa hai bisogno?",
+      "lead": "Una risposta chiara, più un piano B.",
+      "services": "Servizi",
+      "now": "Now",
+      "nowHint": "E adesso?",
+      "check": "Check",
+      "checkHint": "È una trappola?",
+      "vote": "Vote",
+      "voteHint": "Decidete insieme",
+      "soon": "Presto"
+    }
+  },
+  "Invite": {
+    "closed": {
+      "metaTitle": "La beta è chiusa — {brand}",
+      "title": "La beta è chiusa",
+      "lead": "Per ora {brand} è aperto solo a chi ha un invito. Iscriviti alla lista d'attesa e ti scriveremo quando ci sarà un posto.",
+      "cta": "Iscriviti alla lista d'attesa"
+    }
   }
 }

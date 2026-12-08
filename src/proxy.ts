@@ -5,6 +5,7 @@ import { parseServerEnv } from "./env/schema";
 import { routing } from "./i18n/routing";
 import { activeAuthMode, STUB_USER_COOKIE } from "./server/auth/mode";
 import { isApiPath, needsClerk } from "./server/auth/paths";
+import { ANON_COOKIE } from "./server/signed-cookie";
 
 const intlMiddleware = createMiddleware(routing);
 const mode = activeAuthMode(parseServerEnv(process.env));
@@ -12,8 +13,13 @@ const mode = activeAuthMode(parseServerEnv(process.env));
 // `/{locale}/app` and everything below it.
 const APP_PATH = new RegExp(`^/(${routing.locales.join("|")})/app(?:/|$)`);
 
-/** Redirects an unauthenticated visit to the app to the sign-in page of its locale. */
+/**
+ * Redirects an unauthenticated visit to the app to the sign-in page of its locale.
+ * A ts_anon cookie (the invite-only anonymous first use) passes: the app layout
+ * verifies its signature and session, and sends invalid ones to sign-in.
+ */
 function signInRedirect(req: NextRequest): NextResponse | undefined {
+  if (req.cookies.get(ANON_COOKIE)?.value) return undefined;
   const locale = APP_PATH.exec(req.nextUrl.pathname)?.[1];
   if (!locale) return undefined;
   const url = req.nextUrl.clone();

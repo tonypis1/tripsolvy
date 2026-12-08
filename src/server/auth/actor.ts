@@ -1,7 +1,7 @@
-import { eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/routing";
-import { invites } from "@/server/db/schema";
+import { anonSessions, invites } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 import { ensureUser } from "./ensure-user";
 import type { Actor } from "./types";
@@ -14,7 +14,11 @@ export type ActorDeps = {
   sessionUserId: () => Promise<string | null>;
   /** Locale of the current request, used when the user row is created. */
   locale: () => Promise<Locale>;
+  /** Anonymous session id from a correctly signed ts_anon cookie, or null. */
+  anonSessionId?: () => Promise<string | null>;
 };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Pure core of getActor: everything it touches is injected. */
 export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
@@ -25,7 +29,10 @@ export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
     const [redeemed] = await deps.db
       .select({ id: invites.id })
       .from(invites)
-      .where(eq(invites.redeemedByUserId, userId))
+      // A revoked invite no longer grants access, even after redemption.
+      .where(
+        and(eq(invites.redeemedByUserId, userId), isNull(invites.revokedAt)),
+      )
       .limit(1);
     return {
       kind: "user",
@@ -34,20 +41,47 @@ export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
       inviteRedeemed: Boolean(redeemed),
     };
   }
-  // The signed ts_anon cookie branch (first-use anonymous session) is added with the
-  // signed cookies in the invite-gate task.
-  return null;
+  // No user session: the invite-only anonymous first use, while its session is not
+  // merged into an account and its invite is not revoked.
+  const anonId = await deps.anonSessionId?.();
+  if (!anonId || !UUID.test(anonId)) return null;
+  const [session] = await deps.db
+    .select({ id: anonSessions.id })
+    .from(anonSessions)
+    .innerJoin(invites, eq(invites.id, anonSessions.inviteId))
+    .where(
+      and(
+        eq(anonSessions.id, anonId),
+        isNull(anonSessions.mergedIntoUserId),
+        isNull(invites.revokedAt),
+      ),
+    )
+    .limit(1);
+  return session ? { kind: "anon", anonId: session.id } : null;
 }
 
-/** The current actor: the user session (Clerk, or the stub locally), else null. */
+/**
+ * The current actor: the user session (Clerk, or the stub locally), else a valid
+ * signed ts_anon cookie whose session is not merged, else null.
+ */
 export async function getActor(): Promise<Actor | null> {
   // Request-time data from the first line: nothing below may run during prerendering
   // (opening the local PGlite database reads the clock).
   await connection();
-  const [{ serverEnv }, { getDb }, { getLocale }] = await Promise.all([
+  const [
+    { serverEnv },
+    { getDb },
+    { getLocale },
+    { cookies },
+    { resolveCookieSecret },
+    { ANON_COOKIE, readSignedCookie },
+  ] = await Promise.all([
     import("@/env/server"),
     import("@/server/db/client"),
     import("next-intl/server"),
+    import("next/headers"),
+    import("@/server/cookie-secret"),
+    import("@/server/signed-cookie"),
   ]);
   const sessionUserId =
     serverEnv.AUTH_MODE === "clerk"
@@ -57,5 +91,10 @@ export async function getActor(): Promise<Actor | null> {
     db: await getDb(),
     sessionUserId,
     locale: async () => (await getLocale()) as Locale,
+    anonSessionId: async () =>
+      readSignedCookie(
+        (await cookies()).get(ANON_COOKIE)?.value,
+        resolveCookieSecret(serverEnv),
+      ),
   });
 }

@@ -12,9 +12,17 @@ const PATHS = [
   "/en/sign-in",
   "/it/sign-up",
   "/en/app",
+  "/it/app",
+  "/it/invite",
 ];
 // The app needs a session: the auth stub treats this cookie as a signed-in user.
-const SIGNED_IN_PATHS = new Set(["/en/app"]);
+// "/en/app" is the home of a user whose invite is redeemed; "/it/app" is the
+// "beta is closed" screen of a user without one ("/it/invite" is the same screen
+// for an invite link that does not open).
+const SIGNED_IN_PATHS = new Set(["/en/app", "/it/app"]);
+const INVITED_PATHS = new Set(["/en/app"]);
+
+let users = 0;
 
 async function signInIfNeeded(
   context: BrowserContext,
@@ -22,9 +30,24 @@ async function signInIfNeeded(
   path: string,
 ) {
   if (!SIGNED_IN_PATHS.has(path)) return;
+  users += 1;
   await context.addCookies([
-    { name: "ts_test_user", value: "a11y_user", url: baseURL },
+    {
+      name: "ts_test_user",
+      value: `a11y_${process.pid}_${Date.now()}_${users}`,
+      url: baseURL,
+    },
   ]);
+  if (!INVITED_PATHS.has(path)) return;
+  // A fresh invite (stub-only endpoint), opened from its own client IP: the link
+  // sets ts_invite and the app layout redeems it for this user.
+  const created = await context.request.post("/api/test/invites");
+  const { code } = (await created.json()) as { code: string };
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await context.request.get(`/en/invite/${code}`, {
+    headers: { "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` },
+    maxRedirects: 0,
+  });
 }
 const THEMES = ["dark", "light"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
