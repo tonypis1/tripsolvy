@@ -5,24 +5,27 @@ import { getSiteUrl } from "@/lib/site-url";
 import { getDb } from "@/server/db/client";
 import { createMailer } from "@/server/email/mailer";
 import { hashIp, hmacHex, resolveHashSecret } from "@/server/ip-hash";
-import { createRateLimiter, type RateLimiter } from "@/server/rate-limit";
+import { createRateLimiters } from "@/server/rate-limit";
 import { deferMailer } from "./deferred-mailer";
 import { createWaitlistRepository } from "./repository";
 import type { Deps } from "./types";
 
 // Built once per server instance: the in-memory fallback limiter and Upstash's
 // ephemeral cache only work when the limiter outlives a single request.
-let rateLimit: RateLimiter | undefined;
+let limiters: ReturnType<typeof createRateLimiters> | undefined;
 
 /** Production wiring of the waitlist service (DB, deferred mailer, limiter, clock). */
 export async function getWaitlistDeps(): Promise<Deps> {
   const secret = resolveHashSecret(serverEnv);
-  rateLimit ??= createRateLimiter(serverEnv);
+  limiters ??= createRateLimiters(serverEnv);
+  const limit = limiters;
   return {
     repo: createWaitlistRepository(await getDb()),
     mailer: deferMailer(createMailer(serverEnv), (task) => after(task)),
     now: () => new Date(),
-    rateLimit,
+    // Waitlist keys are `ip:<hmac>` or `email:<hmac>`; anything else counts as email (strict).
+    rateLimit: (key) =>
+      limit(key.startsWith("ip:") ? "waitlistIp" : "waitlistEmail", key),
     emailKey: (email) => hmacHex(email, secret),
     baseUrl: getSiteUrl(),
   };
