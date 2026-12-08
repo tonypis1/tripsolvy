@@ -75,7 +75,7 @@ describe("Phase 2 tables", () => {
       .returning();
     const [anon] = await db
       .insert(anonSessions)
-      .values({ inviteId: invite!.id, ipHash: "h" })
+      .values({ inviteId: invite!.id })
       .returning();
     return anon!;
   }

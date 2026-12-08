@@ -1,7 +1,6 @@
 CREATE TABLE "anon_sessions" (
 	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"invite_id" uuid,
-	"ip_hash" text,
 	"used_at" timestamp with time zone,
 	"merged_into_user_id" uuid,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -13,7 +12,8 @@ CREATE TABLE "budget_state" (
 	"spent_eur" numeric(10, 5) DEFAULT '0' NOT NULL,
 	"ceiling_eur" numeric(10, 2) DEFAULT '150' NOT NULL,
 	"alerted_level" text DEFAULT 'ok' NOT NULL,
-	CONSTRAINT "budget_state_month_check" CHECK ("budget_state"."month" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$')
+	CONSTRAINT "budget_state_month_check" CHECK ("budget_state"."month" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),
+	CONSTRAINT "budget_state_alerted_level_check" CHECK ("budget_state"."alerted_level" in ('ok', 'warn50', 'warn80', 'free_paused', 'all_paused'))
 );
 --> statement-breakpoint
 CREATE TABLE "entitlements" (
@@ -112,4 +112,9 @@ ALTER TABLE "requests" ADD CONSTRAINT "requests_anon_id_anon_sessions_id_fk" FOR
 ALTER TABLE "requests" ADD CONSTRAINT "requests_trip_id_trips_id_fk" FOREIGN KEY ("trip_id") REFERENCES "public"."trips"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "requests" ADD CONSTRAINT "requests_entitlement_id_entitlements_id_fk" FOREIGN KEY ("entitlement_id") REFERENCES "public"."entitlements"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "trips" ADD CONSTRAINT "trips_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE "trips" ADD CONSTRAINT "trips_anon_id_anon_sessions_id_fk" FOREIGN KEY ("anon_id") REFERENCES "public"."anon_sessions"("id") ON DELETE no action ON UPDATE no action;
+ALTER TABLE "trips" ADD CONSTRAINT "trips_anon_id_anon_sessions_id_fk" FOREIGN KEY ("anon_id") REFERENCES "public"."anon_sessions"("id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "entitlements_user_id_idx" ON "entitlements" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "requests_user_id_idx" ON "requests" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "requests_anon_id_idx" ON "requests" USING btree ("anon_id");--> statement-breakpoint
+CREATE INDEX "trips_user_id_idx" ON "trips" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "trips_anon_id_idx" ON "trips" USING btree ("anon_id");

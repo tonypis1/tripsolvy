@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  index,
   integer,
   jsonb,
   numeric,
@@ -13,6 +14,7 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 import { CITY_CODES, type CityCode } from "@/config/cities";
+import { BUDGET_LEVELS } from "@/server/budget/levels";
 
 export const WAITLIST_LOCALES = ["en", "it"] as const;
 export const WAITLIST_CITIES = CITY_CODES;
@@ -150,14 +152,13 @@ export const invites = pgTable("invites", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
-// Anonymous first-use session, one per invite.
+// Anonymous first-use session, one per invite. No IP or device data is stored (data
+// minimisation): the per-IP invite limit lives in the rate limiter only.
 export const anonSessions = pgTable("anon_sessions", {
   id: uuid("id").primaryKey().defaultRandom(),
   inviteId: uuid("invite_id")
     .unique()
     .references(() => invites.id),
-  // HMAC of the client IP; raw IPs are never stored.
-  ipHash: text("ip_hash"),
   usedAt: timestamptz("used_at"),
   mergedIntoUserId: uuid("merged_into_user_id").references(() => users.id),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
@@ -175,6 +176,8 @@ export const trips = pgTable(
     nowDefaults: jsonb("now_defaults"),
   },
   (table) => [
+    index("trips_user_id_idx").on(table.userId),
+    index("trips_anon_id_idx").on(table.anonId),
     check(
       "trips_owner_check",
       sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
@@ -210,6 +213,7 @@ export const entitlements = pgTable(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [
+    index("entitlements_user_id_idx").on(table.userId),
     check(
       "entitlements_kind_check",
       sql`${table.kind} in (${inList(ENTITLEMENT_KINDS)})`,
@@ -249,6 +253,8 @@ export const requests = pgTable(
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [
+    index("requests_user_id_idx").on(table.userId),
+    index("requests_anon_id_idx").on(table.anonId),
     check(
       "requests_owner_check",
       sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
@@ -297,6 +303,10 @@ export const budgetState = pgTable(
     check(
       "budget_state_month_check",
       sql`${table.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
+    ),
+    check(
+      "budget_state_alerted_level_check",
+      sql`${table.alertedLevel} in (${inList(BUDGET_LEVELS)})`,
     ),
   ],
 );

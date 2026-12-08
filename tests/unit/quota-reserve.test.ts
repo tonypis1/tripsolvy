@@ -92,7 +92,7 @@ describe("quota reserve/settle (PGlite)", () => {
       .returning();
     const [anon] = await db
       .insert(anonSessions)
-      .values({ inviteId: invite!.id, ipHash: "h" })
+      .values({ inviteId: invite!.id })
       .returning();
     return { kind: "anon", anonId: anon!.id };
   }

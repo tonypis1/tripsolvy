@@ -138,7 +138,6 @@ describe("invites service (PGlite)", () => {
     expect(second).toEqual({ ok: true, anonId: null });
     const sessions = await db.select().from(anonSessions);
     expect(sessions).toHaveLength(1);
-    expect(sessions[0]!.ipHash).toBe("ip-1");
   });
 
   it("two concurrent opens of one code still create one anonymous session", async () => {
@@ -421,7 +420,7 @@ describe("invites service (PGlite)", () => {
     const [invite] = await db.select().from(invites);
     const [late] = await db
       .insert(anonSessions)
-      .values({ inviteId: invite!.id, ipHash: "ip" })
+      .values({ inviteId: invite!.id })
       .returning();
     expect(
       await resolveActor({

@@ -85,7 +85,7 @@ export async function openInvite(
   }
   return {
     ok: true,
-    anonId: await deps.repo.claimAnonSession(invite.id, ipHash),
+    anonId: await deps.repo.claimAnonSession(invite.id),
   };
 }
 

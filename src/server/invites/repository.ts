@@ -18,7 +18,7 @@ export type InviteRepository = {
   /** True when this anonymous session belongs to the invite and is not merged. */
   isLiveAnonSession(anonId: string, inviteId: string): Promise<boolean>;
   /** The new anonymous session id, or null when the code already has one (or closed). */
-  claimAnonSession(inviteId: string, ipHash: string): Promise<string | null>;
+  claimAnonSession(inviteId: string): Promise<string | null>;
   /** Redeems the code for the user and merges its anonymous session (one statement). */
   redeem(userId: string, codeHash: string): Promise<RedeemResult>;
   /** True when the invite existed and was not revoked yet. */
@@ -96,12 +96,12 @@ export function createInviteRepository(db: Db): InviteRepository {
       return Boolean(row);
     },
 
-    async claimAnonSession(inviteId, ipHash) {
+    async claimAnonSession(inviteId) {
       // Conditional insert: the unique invite_id makes a second (or concurrent) claim a
       // no-op, and a revoked or redeemed invite yields no row.
       const result = (await db.execute(sql`
-        insert into anon_sessions (invite_id, ip_hash)
-        select id, ${ipHash} from invites
+        insert into anon_sessions (invite_id)
+        select id from invites
         where id = ${inviteId} and revoked_at is null and redeemed_by_user_id is null
         on conflict (invite_id) do nothing
         returning id

@@ -1,5 +1,5 @@
 {
-  "id": "03360c31-4ece-4a5c-844e-c068c4cf09be",
+  "id": "0f6838f8-d7da-4533-9b9c-af4b631eebdf",
   "prevId": "5315581a-a73c-446d-970a-561e221273d1",
   "version": "7",
   "dialect": "postgresql",
@@ -18,12 +18,6 @@
         "invite_id": {
           "name": "invite_id",
           "type": "uuid",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "ip_hash": {
-          "name": "ip_hash",
-          "type": "text",
           "primaryKey": false,
           "notNull": false
         },
@@ -121,6 +115,10 @@
         "budget_state_month_check": {
           "name": "budget_state_month_check",
           "value": "\"budget_state\".\"month\" ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'"
+        },
+        "budget_state_alerted_level_check": {
+          "name": "budget_state_alerted_level_check",
+          "value": "\"budget_state\".\"alerted_level\" in ('ok', 'warn50', 'warn80', 'free_paused', 'all_paused')"
         }
       },
       "isRLSEnabled": false
@@ -223,7 +221,23 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "entitlements_user_id_idx": {
+          "name": "entitlements_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "entitlements_user_id_users_id_fk": {
           "name": "entitlements_user_id_users_id_fk",
@@ -470,7 +484,38 @@
           "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "requests_user_id_idx": {
+          "name": "requests_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "requests_anon_id_idx": {
+          "name": "requests_anon_id_idx",
+          "columns": [
+            {
+              "expression": "anon_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "requests_user_id_users_id_fk": {
           "name": "requests_user_id_users_id_fk",
@@ -593,7 +638,38 @@
           "notNull": false
         }
       },
-      "indexes": {},
+      "indexes": {
+        "trips_user_id_idx": {
+          "name": "trips_user_id_idx",
+          "columns": [
+            {
+              "expression": "user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trips_anon_id_idx": {
+          "name": "trips_anon_id_idx",
+          "columns": [
+            {
+              "expression": "anon_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
         "trips_user_id_users_id_fk": {
           "name": "trips_user_id_users_id_fk",
