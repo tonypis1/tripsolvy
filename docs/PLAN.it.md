@@ -57,6 +57,7 @@ Design: [`2026-12-03-phase-1-public-site-design.it.md`](superpowers/specs/2026-1
 **Costo ricorrente:** per ora solo i domini (Vercel Hobby, D36); circa 20 €/mese quando si passa a Vercel Pro.
 
 ## Fase 2 — Beta chiusa dell'MVP (D14)
+Design: [`2026-12-08-phase-2-closed-beta-design.it.md`](superpowers/specs/2026-12-08-phase-2-closed-beta-design.it.md) (approvato, D38) · Piano dettagliato: [`2026-12-08-phase-2-closed-beta.md`](superpowers/plans/2026-12-08-phase-2-closed-beta.md) (5 blocchi, 25 task; in attesa di revisione del fondatore).
 **Obiettivo:** circa 50 persone invitate possono usare Check e Now, vedere storico e risparmi, installare la PWA e provare un pagamento in modalità test.
 
 | # | Task |
