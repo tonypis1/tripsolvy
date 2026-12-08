@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
-import { invites, waitlist } from "@/server/db/schema";
+import { anonSessions, invites, waitlist } from "@/server/db/schema";
 import type { WaitlistLocale } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 
@@ -15,6 +15,8 @@ export type InviteRepository = {
   findInvite(
     codeHash: string,
   ): Promise<{ id: string; revoked: boolean; redeemed: boolean } | null>;
+  /** True when this anonymous session belongs to the invite and is not merged. */
+  isLiveAnonSession(anonId: string, inviteId: string): Promise<boolean>;
   /** The new anonymous session id, or null when the code already has one (or closed). */
   claimAnonSession(inviteId: string, ipHash: string): Promise<string | null>;
   /** Redeems the code for the user and merges its anonymous session (one statement). */
@@ -77,6 +79,21 @@ export function createInviteRepository(db: Db): InviteRepository {
         revoked: row.revokedAt !== null,
         redeemed: row.redeemedByUserId !== null,
       };
+    },
+
+    async isLiveAnonSession(anonId, inviteId) {
+      const [row] = await db
+        .select({ id: anonSessions.id })
+        .from(anonSessions)
+        .where(
+          and(
+            eq(anonSessions.id, anonId),
+            eq(anonSessions.inviteId, inviteId),
+            isNull(anonSessions.mergedIntoUserId),
+          ),
+        )
+        .limit(1);
+      return Boolean(row);
     },
 
     async claimAnonSession(inviteId, ipHash) {

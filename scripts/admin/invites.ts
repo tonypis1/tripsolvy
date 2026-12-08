@@ -14,7 +14,9 @@ import { logError } from "@/server/log";
 
 const USAGE = `Usage:
   pnpm admin:invites create --emails a@x.com,b@y.com   one invite per confirmed waitlist address; prints the links
-  pnpm admin:invites revoke --code <code|code hash>    revokes an invite
+  pnpm admin:invites revoke --code <code|code hash>    revokes an invite; if it was already redeemed, that user
+                                                       loses access for good (one invite per user: they cannot
+                                                       redeem another)
   pnpm admin:invites list                              lists invites and their state`;
 
 const HASH = /^[0-9a-f]{64}$/;
@@ -83,7 +85,7 @@ async function main(argv: string[]): Promise<void> {
     if (!codeHash)
       fail("revoke needs --code with an invite code or code hash.");
     const revoked = await revokeInvite(codeHash, { repo: await openRepo() });
-    console.log(revoked ? "Revoked." : "No open invite with that code.");
+    console.log(revoked ? "Revoked." : "No unrevoked invite with that code.");
     return;
   }
 

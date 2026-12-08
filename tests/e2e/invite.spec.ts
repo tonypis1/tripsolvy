@@ -106,6 +106,81 @@ test.describe("invites (stub)", () => {
     }
   });
 
+  test("a device with a stale ts_anon cookie on an opened code goes to sign-up", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    await useOwnIp(page);
+    const code = await newCode(page.request);
+    await page.goto(`/en/invite/${code}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+
+    const other = await browser.newContext();
+    try {
+      await other.addCookies([
+        {
+          name: "ts_anon",
+          value: "00000000-0000-4000-8000-000000000000.forged",
+          url: baseURL!,
+        },
+      ]);
+      const second = await other.newPage();
+      await useOwnIp(second);
+      await second.goto(`/en/invite/${code}`);
+      await expect(second).toHaveURL(/\/en\/sign-up$/);
+    } finally {
+      await other.close();
+    }
+  });
+
+  test("a signed-in invited user opening another link leaves its first use to the recipient", async ({
+    page,
+    context,
+    browser,
+    baseURL,
+  }) => {
+    await useOwnIp(page);
+    await context.addCookies([
+      {
+        name: "ts_test_user",
+        value: `e2e_holder_${Date.now()}`,
+        url: baseURL!,
+      },
+    ]);
+    // The user's own invite: signed in, so the gate redeems it.
+    await page.goto(`/en/invite/${await newCode(page.request)}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME.en }),
+    ).toBeVisible();
+
+    // Someone else's link: the user stays in their app, no anonymous session.
+    const theirs = await newCode(page.request);
+    await page.goto(`/en/invite/${theirs}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: HOME.en }),
+    ).toBeVisible();
+    expect((await context.cookies()).map((c) => c.name)).not.toContain(
+      "ts_anon",
+    );
+
+    // The real recipient still gets the anonymous first use.
+    const recipient = await browser.newContext();
+    try {
+      const page2 = await recipient.newPage();
+      await useOwnIp(page2);
+      await page2.goto(`/en/invite/${theirs}`);
+      await expect(page2).toHaveURL(/\/en\/app$/);
+      expect((await recipient.cookies()).map((c) => c.name)).toContain(
+        "ts_anon",
+      );
+    } finally {
+      await recipient.close();
+    }
+  });
+
   for (const locale of ["en", "it"] as const) {
     test(`a stub user with no invite sees the closed screen (${locale})`, async ({
       context,

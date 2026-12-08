@@ -32,6 +32,7 @@ export const getAppAccess = cache(async (): Promise<AppAccess> => {
     return { kind: "open", actor };
   }
   const code = readSignedCookie(
+    INVITE_COOKIE,
     (await cookies()).get(INVITE_COOKIE)?.value,
     resolveCookieSecret(serverEnv),
   );

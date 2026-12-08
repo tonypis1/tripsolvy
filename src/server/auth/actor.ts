@@ -42,7 +42,7 @@ export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
     };
   }
   // No user session: the invite-only anonymous first use, while its session is not
-  // merged into an account and its invite is not revoked.
+  // merged into an account and its invite is neither revoked nor redeemed.
   const anonId = await deps.anonSessionId?.();
   if (!anonId || !UUID.test(anonId)) return null;
   const [session] = await deps.db
@@ -54,10 +54,24 @@ export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
         eq(anonSessions.id, anonId),
         isNull(anonSessions.mergedIntoUserId),
         isNull(invites.revokedAt),
+        // A claim that committed during a redemption is never merged: the redeemed
+        // invite ends it anyway.
+        isNull(invites.redeemedByUserId),
       ),
     )
     .limit(1);
   return session ? { kind: "anon", anonId: session.id } : null;
+}
+
+/**
+ * The signed-in (Clerk, or stub locally) user id, or null. No database access: route
+ * handlers use it to tell a signed-in visitor apart without creating the user row.
+ */
+export async function getSessionUserId(): Promise<string | null> {
+  const { serverEnv } = await import("@/env/server");
+  return serverEnv.AUTH_MODE === "clerk"
+    ? (await import("./clerk")).getClerkUserId()
+    : (await import("./stub")).getStubUserId();
 }
 
 /**
@@ -83,16 +97,13 @@ export async function getActor(): Promise<Actor | null> {
     import("@/server/cookie-secret"),
     import("@/server/signed-cookie"),
   ]);
-  const sessionUserId =
-    serverEnv.AUTH_MODE === "clerk"
-      ? (await import("./clerk")).getClerkUserId
-      : (await import("./stub")).getStubUserId;
   return resolveActor({
     db: await getDb(),
-    sessionUserId,
+    sessionUserId: getSessionUserId,
     locale: async () => (await getLocale()) as Locale,
     anonSessionId: async () =>
       readSignedCookie(
+        ANON_COOKIE,
         (await cookies()).get(ANON_COOKIE)?.value,
         resolveCookieSecret(serverEnv),
       ),

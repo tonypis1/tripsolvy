@@ -343,6 +343,68 @@ describe("invites service (PGlite)", () => {
     expect(await resolveActor(deps2)).toMatchObject({ inviteRedeemed: false });
   });
 
+  it("openInvite for a signed-in visitor does not claim the anonymous session", async () => {
+    const code = await oneInvite();
+    expect(await openInvite(code, "ip-1", deps, { claim: false })).toEqual({
+      ok: true,
+      anonId: null,
+    });
+    expect(await db.select().from(anonSessions)).toHaveLength(0);
+    // The real recipient still gets the first use.
+    const later = await openInvite(code, "ip-2", deps);
+    expect(later.ok && later.anonId).toMatch(/^[0-9a-f-]{36}$/);
+  });
+
+  it("openInvite keeps a live anonymous session of this invite, and only that", async () => {
+    const code = await oneInvite();
+    const first = await openInvite(code, "ip-1", deps);
+    const anonId = first.ok ? first.anonId! : "";
+
+    // Same device again: its own live session for this code.
+    expect(await openInvite(code, "ip-1", deps, { anonId })).toEqual({
+      ok: true,
+      anonId,
+    });
+    // Unknown, malformed or foreign session ids give no session (→ sign-up).
+    for (const stale of [
+      "00000000-0000-4000-8000-000000000000",
+      "not-a-uuid",
+    ]) {
+      expect(await openInvite(code, "ip-1", deps, { anonId: stale })).toEqual({
+        ok: true,
+        anonId: null,
+      });
+    }
+    await addWaitlist("other@example.com", "en", true);
+    const [other] = await createInvites(["other@example.com"], deps);
+    const otherCode = other!.link.split("/").at(-1)!;
+    const otherOpen = await openInvite(otherCode, "ip-3", deps);
+    const otherAnon = otherOpen.ok ? otherOpen.anonId! : "";
+    expect(await openInvite(code, "ip-1", deps, { anonId: otherAnon })).toEqual(
+      { ok: true, anonId: null },
+    );
+  });
+
+  it("an unmerged anonymous session on a redeemed invite is not an actor", async () => {
+    const code = await oneInvite();
+    const { userId } = await ensureUser("user_race", "en", db);
+    expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
+    // A claim that committed while the redeem ran (its CTE could not see it).
+    const [invite] = await db.select().from(invites);
+    const [late] = await db
+      .insert(anonSessions)
+      .values({ inviteId: invite!.id, ipHash: "ip" })
+      .returning();
+    expect(
+      await resolveActor({
+        db,
+        sessionUserId: async () => null,
+        locale: async () => "en",
+        anonSessionId: async () => late!.id,
+      }),
+    ).toBeNull();
+  });
+
   it("listInvites reports each invite's state without codes", async () => {
     const code = await oneInvite();
     const listed = await deps.repo.listInvites();

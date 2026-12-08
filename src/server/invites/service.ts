@@ -41,15 +41,29 @@ export async function createInvites(
   return created;
 }
 
+export type OpenInviteOptions = {
+  /**
+   * Session id from the visitor's verified ts_anon cookie. When it is this invite's
+   * live (unmerged) session, it is returned again instead of claiming.
+   */
+  anonId?: string | null;
+  /** False for a signed-in visitor: the code's anonymous session stays unclaimed. */
+  claim?: boolean;
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 /**
- * Opens an invite link: rate limited per IP hash, then the first open of a valid code
- * gets the code's single anonymous session. Later opens (another device) get
- * `anonId: null` and go to sign-up.
+ * Opens an invite link: rate limited per IP hash, then the first anonymous open of a
+ * valid code gets the code's single anonymous session. The device that holds it gets
+ * it back; any other device, and every signed-in visitor, gets `anonId: null` (the
+ * route sends the former to sign-up and the latter to the app gate).
  */
 export async function openInvite(
   code: string,
   ipHash: string,
   deps: Pick<InviteDeps, "repo" | "rateLimit">,
+  options: OpenInviteOptions = {},
 ): Promise<OpenInviteResult> {
   if (!(await deps.rateLimit(ipHash))) {
     return { ok: false, reason: "rate_limited" };
@@ -60,6 +74,15 @@ export async function openInvite(
   if (!invite) return { ok: false, reason: "invalid" };
   if (invite.revoked) return { ok: false, reason: "revoked" };
   if (invite.redeemed) return { ok: false, reason: "redeemed" };
+  if (options.claim === false) return { ok: true, anonId: null };
+  const held = options.anonId;
+  if (
+    held &&
+    UUID.test(held) &&
+    (await deps.repo.isLiveAnonSession(held, invite.id))
+  ) {
+    return { ok: true, anonId: held };
+  }
   return {
     ok: true,
     anonId: await deps.repo.claimAnonSession(invite.id, ipHash),

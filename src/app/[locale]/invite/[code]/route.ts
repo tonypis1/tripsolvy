@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { serverEnv } from "@/env/server";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
+import { getSessionUserId } from "@/server/auth/actor";
 import { resolveCookieSecret } from "@/server/cookie-secret";
 import { normalizeInviteCode } from "@/server/invites/codes";
 import { getInviteDeps, hashInviteIp } from "@/server/invites/runtime";
@@ -13,13 +14,18 @@ import {
   ANON_COOKIE,
   APP_COOKIE_MAX_AGE_S,
   INVITE_COOKIE,
+  readSignedCookie,
   signCookie,
 } from "@/server/signed-cookie";
 
 /**
- * The invite link. A code that opens sets the signed ts_invite cookie (redeemed after
- * sign-up) and, on the first open, the ts_anon cookie of the code's single anonymous
- * session, then goes to the app; a later open on another device goes to sign-up.
+ * The invite link. A code that opens sets the signed ts_invite cookie, then:
+ * - signed-in visitor → the app, whose gate redeems ts_invite if this user has no
+ *   invite yet; the code's anonymous session is never claimed for them, so the real
+ *   recipient keeps the first use;
+ * - the first anonymous open (or the device that holds this code's live session) →
+ *   ts_anon and the app;
+ * - any other device → sign-up (the code is redeemed after it).
  * Anything else (unknown, revoked, redeemed, rate limited) goes to the same friendly
  * "beta is closed" page, so the reason is never revealed.
  */
@@ -38,11 +44,21 @@ export async function GET(
     return url;
   };
   const noStore = { "Cache-Control": "no-store" };
+  const secret = resolveCookieSecret(serverEnv);
 
+  const signedIn = (await getSessionUserId()) !== null;
   const result = await openInvite(
     code,
     hashInviteIp(clientIpFrom(req.headers)),
     await getInviteDeps(),
+    {
+      claim: !signedIn,
+      anonId: readSignedCookie(
+        ANON_COOKIE,
+        req.cookies.get(ANON_COOKIE)?.value,
+        secret,
+      ),
+    },
   );
   const normalized = normalizeInviteCode(code);
   if (!result.ok || !normalized) {
@@ -52,14 +68,10 @@ export async function GET(
     });
   }
 
-  // The device that already holds the anonymous session (a second click on the
-  // link) keeps it; the layout re-checks the cookie.
-  const keepsAnon = Boolean(req.cookies.get(ANON_COOKIE)?.value);
   const response = NextResponse.redirect(
-    to(result.anonId || keepsAnon ? "/app" : "/sign-up"),
+    to(signedIn || result.anonId ? "/app" : "/sign-up"),
     { status: 303, headers: noStore },
   );
-  const secret = resolveCookieSecret(serverEnv);
   const options = {
     httpOnly: true,
     sameSite: "lax" as const,
@@ -67,11 +79,15 @@ export async function GET(
     path: "/",
     maxAge: APP_COOKIE_MAX_AGE_S,
   };
-  response.cookies.set(INVITE_COOKIE, signCookie(normalized, secret), options);
+  response.cookies.set(
+    INVITE_COOKIE,
+    signCookie(INVITE_COOKIE, normalized, secret),
+    options,
+  );
   if (result.anonId) {
     response.cookies.set(
       ANON_COOKIE,
-      signCookie(result.anonId, secret),
+      signCookie(ANON_COOKIE, result.anonId, secret),
       options,
     );
   }
