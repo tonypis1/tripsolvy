@@ -2,23 +2,22 @@
 // After changing it, run `pnpm db:generate` and commit the new migration in `drizzle/`.
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
+  index,
   integer,
+  jsonb,
+  numeric,
   pgTable,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+import { CITY_CODES, type CityCode } from "@/config/cities";
+import { BUDGET_LEVELS } from "@/server/budget/levels";
 
 export const WAITLIST_LOCALES = ["en", "it"] as const;
-export const WAITLIST_CITIES = [
-  "rome",
-  "paris",
-  "barcelona",
-  "lisbon",
-  "amsterdam",
-  "other",
-] as const;
+export const WAITLIST_CITIES = CITY_CODES;
 export const WAITLIST_TRAVEL_PARTIES = [
   "solo",
   "couple",
@@ -87,6 +86,238 @@ export const waitlistSuppressions = pgTable("waitlist_suppressions", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
+export const USER_LOCALES = WAITLIST_LOCALES;
+export const REQUEST_KINDS = ["now", "check"] as const;
+export const REQUEST_STATUSES = [
+  "reserved",
+  "completed",
+  "refunded",
+  "failed",
+  "refused",
+] as const;
+export const GRANT_SOURCES = [
+  "anon",
+  "free",
+  "trip_pass",
+  "annual",
+  "check_pack",
+] as const;
+export const FEEDBACK_VALUES = ["up", "down"] as const;
+export const ENTITLEMENT_KINDS = [
+  "free",
+  "trip_pass",
+  "check_pack",
+  "annual",
+] as const;
+
+export type RequestKind = (typeof REQUEST_KINDS)[number];
+export type RequestStatus = (typeof REQUEST_STATUSES)[number];
+export type GrantSource = (typeof GRANT_SOURCES)[number];
+export type Feedback = (typeof FEEDBACK_VALUES)[number];
+export type EntitlementKind = (typeof ENTITLEMENT_KINDS)[number];
+
+// Closed-beta app accounts. Identity lives in Clerk; only its user id is stored here.
+export const users = pgTable(
+  "users",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    clerkUserId: text("clerk_user_id").notNull().unique(),
+    locale: text("locale").$type<WaitlistLocale>().notNull(),
+    passReminders: boolean("pass_reminders").notNull().default(true),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    deletedAt: timestamptz("deleted_at"),
+  },
+  (table) => [
+    check(
+      "users_locale_check",
+      sql`${table.locale} in (${inList(USER_LOCALES)})`,
+    ),
+  ],
+);
+
+// Invite codes: only a hash is stored. One invite is redeemed by at most one user, and a
+// user redeems at most one invite. Double redemption of one code is stopped by a
+// conditional update in the redeem service, not by a constraint.
+export const invites = pgTable("invites", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  codeHash: text("code_hash").notNull().unique(),
+  waitlistId: uuid("waitlist_id").references(() => waitlist.id, {
+    onDelete: "set null",
+  }),
+  redeemedByUserId: uuid("redeemed_by_user_id")
+    .unique()
+    .references(() => users.id),
+  redeemedAt: timestamptz("redeemed_at"),
+  revokedAt: timestamptz("revoked_at"),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+// Anonymous first-use session, one per invite. No IP or device data is stored (data
+// minimisation): the per-IP invite limit lives in the rate limiter only.
+export const anonSessions = pgTable("anon_sessions", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  inviteId: uuid("invite_id")
+    .unique()
+    .references(() => invites.id),
+  usedAt: timestamptz("used_at"),
+  mergedIntoUserId: uuid("merged_into_user_id").references(() => users.id),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+export const trips = pgTable(
+  "trips",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id),
+    anonId: uuid("anon_id").references(() => anonSessions.id),
+    cityCode: text("city_code").$type<CityCode>().notNull(),
+    startedAt: timestamptz("started_at").notNull().defaultNow(),
+    lastRequestAt: timestamptz("last_request_at"),
+    nowDefaults: jsonb("now_defaults"),
+  },
+  (table) => [
+    index("trips_user_id_idx").on(table.userId),
+    index("trips_anon_id_idx").on(table.anonId),
+    check(
+      "trips_owner_check",
+      sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
+    ),
+    check(
+      "trips_city_check",
+      sql`${table.cityCode} in (${inList(CITY_CODES)})`,
+    ),
+  ],
+);
+
+export const entitlements = pgTable(
+  "entitlements",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    kind: text("kind").$type<EntitlementKind>().notNull(),
+    creditsNow: integer("credits_now"),
+    creditsCheck: integer("credits_check"),
+    requestsUsed: integer("requests_used").notNull().default(0),
+    periodStart: timestamptz("period_start"),
+    cityCode: text("city_code").$type<CityCode>(),
+    startsAt: timestamptz("starts_at").notNull(),
+    activatedAt: timestamptz("activated_at"),
+    expiresAt: timestamptz("expires_at"),
+    revokedAt: timestamptz("revoked_at"),
+    // Null for non-Stripe entitlements (free, admin grants); Stripe ones store false in
+    // test mode and true in live mode.
+    livemode: boolean("livemode"),
+    stripeRef: text("stripe_ref"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("entitlements_user_id_idx").on(table.userId),
+    check(
+      "entitlements_kind_check",
+      sql`${table.kind} in (${inList(ENTITLEMENT_KINDS)})`,
+    ),
+    check(
+      "entitlements_city_check",
+      sql`${table.cityCode} in (${inList(CITY_CODES)})`,
+    ),
+  ],
+);
+
+export const requests = pgTable(
+  "requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").references(() => users.id),
+    anonId: uuid("anon_id").references(() => anonSessions.id),
+    tripId: uuid("trip_id").references(() => trips.id),
+    kind: text("kind").$type<RequestKind>().notNull(),
+    cityCode: text("city_code").$type<CityCode>().notNull(),
+    // Never holds coordinates.
+    inputSummary: jsonb("input_summary").notNull(),
+    result: jsonb("result"),
+    status: text("status").$type<RequestStatus>().notNull(),
+    // Null only for refused rows (nothing was granted).
+    grantSource: text("grant_source").$type<GrantSource>(),
+    entitlementId: uuid("entitlement_id").references(() => entitlements.id),
+    promptVersion: text("prompt_version"),
+    model: text("model"),
+    tokensIn: integer("tokens_in"),
+    tokensOut: integer("tokens_out"),
+    aiCostEur: numeric("ai_cost_eur", { precision: 10, scale: 5 }),
+    placesCostEur: numeric("places_cost_eur", { precision: 10, scale: 5 }),
+    latencyMs: integer("latency_ms"),
+    feedback: text("feedback").$type<Feedback>(),
+    goAt: timestamptz("go_at"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("requests_user_id_idx").on(table.userId),
+    index("requests_anon_id_idx").on(table.anonId),
+    check(
+      "requests_owner_check",
+      sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
+    ),
+    check(
+      "requests_kind_check",
+      sql`${table.kind} in (${inList(REQUEST_KINDS)})`,
+    ),
+    check(
+      "requests_city_check",
+      sql`${table.cityCode} in (${inList(CITY_CODES)})`,
+    ),
+    check(
+      "requests_status_check",
+      sql`${table.status} in (${inList(REQUEST_STATUSES)})`,
+    ),
+    check(
+      "requests_grant_source_check",
+      sql`${table.grantSource} in (${inList(GRANT_SOURCES)})`,
+    ),
+    check(
+      "requests_grant_source_required_check",
+      sql`${table.grantSource} is not null or ${table.status} = 'refused'`,
+    ),
+    check(
+      "requests_feedback_check",
+      sql`${table.feedback} in (${inList(FEEDBACK_VALUES)})`,
+    ),
+  ],
+);
+
+// Monthly AI/Places spend against the ceiling, one row per 'YYYY-MM'.
+export const budgetState = pgTable(
+  "budget_state",
+  {
+    month: text("month").primaryKey(),
+    spentEur: numeric("spent_eur", { precision: 10, scale: 5 })
+      .notNull()
+      .default("0"),
+    ceilingEur: numeric("ceiling_eur", { precision: 10, scale: 2 })
+      .notNull()
+      .default("150"),
+    alertedLevel: text("alerted_level").notNull().default("ok"),
+  },
+  (table) => [
+    check(
+      "budget_state_month_check",
+      sql`${table.month} ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'`,
+    ),
+    check(
+      "budget_state_alerted_level_check",
+      sql`${table.alertedLevel} in (${inList(BUDGET_LEVELS)})`,
+    ),
+  ],
+);
+
 export type WaitlistRow = typeof waitlist.$inferSelect;
 export type NewWaitlistRow = typeof waitlist.$inferInsert;
 export type WaitlistSuppressionRow = typeof waitlistSuppressions.$inferSelect;
+export type UserRow = typeof users.$inferSelect;
+export type InviteRow = typeof invites.$inferSelect;
+export type AnonSessionRow = typeof anonSessions.$inferSelect;
+export type TripRow = typeof trips.$inferSelect;
+export type RequestRow = typeof requests.$inferSelect;
+export type EntitlementRow = typeof entitlements.$inferSelect;
+export type BudgetStateRow = typeof budgetState.$inferSelect;

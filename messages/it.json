@@ -413,5 +413,61 @@
       "terms": "Le regole per usare il sito di {brand} prima del lancio: niente acquisti, lista d'attesa gratuita, legge italiana.",
       "cookies": "Tutti i cookie e i dati salvati nel browser da {brand}, a cosa servono e quanto durano. Statistiche solo con il tuo OK."
     }
+  },
+  "Auth": {
+    "signIn": {
+      "metaTitle": "Accedi — {brand}",
+      "title": "Accedi",
+      "lead": "Usa la tua email o Google per entrare nella beta."
+    },
+    "signUp": {
+      "metaTitle": "Crea il tuo account — {brand}",
+      "title": "Crea il tuo account",
+      "lead": "Registrati con la tua email o Google per entrare nella beta chiusa."
+    },
+    "stub": {
+      "notice": "Accesso di prova locale. Esiste solo sui computer di sviluppo e mai su un sito online.",
+      "label": "Identificativo di prova",
+      "hint": "Lettere, numeri, trattini e trattini bassi.",
+      "submit": "Accedi",
+      "invalid": "Usa solo lettere, numeri, trattini e trattini bassi (massimo 64)."
+    }
+  },
+  "App": {
+    "metaTitle": "Home — beta di {brand}",
+    "header": {
+      "label": "App beta",
+      "beta": "Beta",
+      "anonNotice": "Stai provando {brand} con il tuo invito. Crea un account per tenere i risultati e gli utilizzi gratuiti.",
+      "createAccount": "Crea account"
+    },
+    "home": {
+      "title": "Di cosa hai bisogno?",
+      "lead": "Una risposta chiara, più un piano B.",
+      "services": "Servizi",
+      "now": "Now",
+      "nowHint": "E adesso?",
+      "check": "Check",
+      "checkHint": "È una trappola?",
+      "vote": "Vote",
+      "voteHint": "Decidete insieme",
+      "soon": "Presto"
+    }
+  },
+  "Invite": {
+    "closed": {
+      "metaTitle": "La beta è chiusa — {brand}",
+      "title": "La beta è chiusa",
+      "lead": "Per ora {brand} è aperto solo a chi ha un invito. Iscriviti alla lista d'attesa e ti scriveremo quando ci sarà un posto.",
+      "cta": "Iscriviti alla lista d'attesa",
+      "hasInvite": "Hai un invito? Apri di nuovo il suo link su questo dispositivo."
+    },
+    "start": {
+      "metaTitle": "Il tuo invito — {brand}",
+      "title": "Sei invitato alla beta di {brand}",
+      "lead": "Tocca Inizia per aprire {brand} su questo dispositivo. La prima risposta non richiede un account.",
+      "cta": "Inizia",
+      "note": "Se questo invito è già stato aperto su un altro dispositivo, ti chiederemo invece di creare un account."
+    }
   }
 }

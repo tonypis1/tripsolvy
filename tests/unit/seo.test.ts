@@ -139,10 +139,30 @@ describe("buildRobots", () => {
     }
   });
 
-  it("allows all and points to the sitemap in production", () => {
+  it("allows all but the app and auth routes, and points to the sitemap in production", () => {
     const robots = buildRobots({ vercelEnv: "production", siteUrl });
-    expect(robots.rules).toEqual({ userAgent: "*", allow: "/" });
+    expect(robots.rules).toEqual({
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/en/app",
+        "/it/app",
+        "/en/sign-in",
+        "/it/sign-in",
+        "/en/sign-up",
+        "/it/sign-up",
+        "/en/invite",
+        "/it/invite",
+      ],
+    });
     expect(robots.sitemap).toBe("https://tripsolvy.com/sitemap.xml");
+  });
+
+  it("never lists app routes in the sitemap", () => {
+    const urls = buildSitemap(siteUrl).map((entry) => entry.url);
+    expect(
+      urls.filter((url) => /\/(app|sign-in|sign-up|invite)/.test(url)),
+    ).toEqual([]);
   });
 });
 

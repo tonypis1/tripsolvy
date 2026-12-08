@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { brand } from "@/config/brand";
 import { EnvError } from "@/env/public";
 import { parseServerEnv } from "@/env/server";
 import { parsePublicEnv } from "@/env/schema";
@@ -152,6 +153,220 @@ describe("parseServerEnv", () => {
     const error = catchError(() => parseServerEnv({ NODE_ENV: "staging" }));
     expect(error).toBeInstanceOf(EnvError);
     expect((error as EnvError).variables).toContain("NODE_ENV");
+  });
+});
+
+describe("parseServerEnv beta app switches", () => {
+  const prod = { NODE_ENV: "production", VERCEL_ENV: "production" } as const;
+
+  it("defaults BETA_APP_ENABLED to false", () => {
+    expect(parseServerEnv({ NODE_ENV: "development" }).BETA_APP_ENABLED).toBe(
+      "false",
+    );
+  });
+
+  it("rejects a BETA_APP_ENABLED value that is not true or false", () => {
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", BETA_APP_ENABLED: "yes" }),
+    );
+    expect((error as EnvError).variables).toContain("BETA_APP_ENABLED");
+  });
+
+  it("defaults FOUNDER_ALERT_EMAIL to the support address, empty counts as unset", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development" }).FOUNDER_ALERT_EMAIL,
+    ).toBe(brand.supportEmail);
+    expect(
+      parseServerEnv({ NODE_ENV: "development", FOUNDER_ALERT_EMAIL: "" })
+        .FOUNDER_ALERT_EMAIL,
+    ).toBe(brand.supportEmail);
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        FOUNDER_ALERT_EMAIL: "me@example.com",
+      }).FOUNDER_ALERT_EMAIL,
+    ).toBe("me@example.com");
+  });
+
+  it("rejects an invalid FOUNDER_ALERT_EMAIL", () => {
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", FOUNDER_ALERT_EMAIL: "nope" }),
+    );
+    expect((error as EnvError).variables).toContain("FOUNDER_ALERT_EMAIL");
+  });
+
+  it("defaults AUTH_MODE to stub locally", () => {
+    expect(parseServerEnv({ NODE_ENV: "development" }).AUTH_MODE).toBe("stub");
+  });
+
+  it("defaults AUTH_MODE to clerk when a Clerk secret key is set", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development", CLERK_SECRET_KEY: "sk_test" })
+        .AUTH_MODE,
+    ).toBe("clerk");
+  });
+
+  it("defaults AUTH_MODE to clerk on Vercel", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "preview" })
+        .AUTH_MODE,
+    ).toBe("clerk");
+    expect(
+      parseServerEnv({ NODE_ENV: "production", VERCEL: "1" }).AUTH_MODE,
+    ).toBe("clerk");
+  });
+
+  it("refuses AUTH_MODE=stub when VERCEL is set", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL: "1",
+        AUTH_MODE: "stub",
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual(["AUTH_MODE"]);
+  });
+
+  it("refuses AUTH_MODE=stub when VERCEL_ENV is set", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        AUTH_MODE: "stub",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual(["AUTH_MODE"]);
+  });
+
+  it("requires COOKIE_SECRET on a Vercel preview when the beta app is enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        BETA_APP_ENABLED: "true",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual(["COOKIE_SECRET"]);
+  });
+
+  it("requires both Clerk keys on a Vercel preview when the beta app is enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual([
+      "CLERK_SECRET_KEY",
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    ]);
+  });
+
+  it("accepts a Vercel preview with the beta app enabled and all app secrets", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+      BETA_APP_ENABLED: "true",
+      COOKIE_SECRET: "cookie",
+      CLERK_SECRET_KEY: "sk_test_x",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+    });
+    expect(result.AUTH_MODE).toBe("clerk");
+  });
+
+  it("does not require the Clerk keys on a preview while the beta app is off", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+    });
+    expect(result.CLERK_SECRET_KEY).toBeUndefined();
+  });
+
+  it("does not require COOKIE_SECRET locally when the beta app is enabled", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "development",
+      BETA_APP_ENABLED: "true",
+    });
+    expect(result.COOKIE_SECRET).toBeUndefined();
+  });
+
+  it("requires COOKIE_SECRET in production when the beta app is enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        ...prod,
+        ...productionSecrets,
+        BETA_APP_ENABLED: "true",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual(["COOKIE_SECRET"]);
+  });
+
+  it("accepts production with the beta app enabled and the app secrets", () => {
+    const result = parseServerEnv({
+      ...prod,
+      ...productionSecrets,
+      BETA_APP_ENABLED: "true",
+      COOKIE_SECRET: "cookie",
+      CLERK_SECRET_KEY: "sk_test_x",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+    });
+    expect(result.BETA_APP_ENABLED).toBe("true");
+  });
+
+  it("requires the Clerk keys in production with the beta app enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        ...prod,
+        ...productionSecrets,
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual([
+      "CLERK_SECRET_KEY",
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    ]);
+  });
+
+  it("succeeds in production with the beta app switch unset", () => {
+    const result = parseServerEnv({ ...prod, ...productionSecrets });
+    expect(result.BETA_APP_ENABLED).toBe("false");
+    expect(result.COOKIE_SECRET).toBeUndefined();
+  });
+
+  it("enforces the app-required list only in production with the beta app on", () => {
+    const options = {
+      productionRequired: [],
+      appProductionRequired: ["CRON_SECRET"],
+    } as const;
+    expect(
+      catchError(() =>
+        parseServerEnv({ ...prod, COOKIE_SECRET: "c" }, options),
+      ),
+    ).toBeUndefined();
+    const error = catchError(() =>
+      parseServerEnv(
+        {
+          ...prod,
+          BETA_APP_ENABLED: "true",
+          COOKIE_SECRET: "c",
+          CLERK_SECRET_KEY: "sk_test_x",
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+        },
+        options,
+      ),
+    );
+    expect((error as EnvError).variables).toEqual(["CRON_SECRET"]);
   });
 });
 

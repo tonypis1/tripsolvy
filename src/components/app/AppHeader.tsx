@@ -1,0 +1,40 @@
+import { getTranslations } from "next-intl/server";
+import { BetaBadge } from "@/components/app/BetaBadge";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { brand } from "@/config/brand";
+
+/**
+ * The app bar under the site header: the beta badge and, during the invite-only
+ * anonymous first use, a prompt to create an account (the code is redeemed after it).
+ */
+export async function AppHeader({
+  locale,
+  anonymous,
+}: {
+  locale: string;
+  anonymous: boolean;
+}) {
+  const t = await getTranslations({ locale, namespace: "App.header" });
+
+  return (
+    <div className="border-surface-2 border-b">
+      <Container className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          {t("label")}
+          <BetaBadge label={t("beta")} />
+        </p>
+        {anonymous ? (
+          <div className="flex flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-2">
+            <p className="text-muted max-w-prose text-sm">
+              {t("anonNotice", { brand: brand.name })}
+            </p>
+            <Button href={`/${locale}/sign-up`} variant="secondary">
+              {t("createAccount")}
+            </Button>
+          </div>
+        ) : null}
+      </Container>
+    </div>
+  );
+}

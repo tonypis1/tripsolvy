@@ -391,3 +391,55 @@ describe("EMAIL_TRANSPORT validation", () => {
     expect(result.EMAIL_TRANSPORT).toBe("resend");
   });
 });
+
+describe("sendBudgetAlert", () => {
+  it("sends an Italian alert with level, spend and next step, and no links", async () => {
+    const { resend, send } = fakeResend();
+    const mailer = createMailer(env({ VERCEL_ENV: "production" }), { resend });
+    await mailer.sendBudgetAlert({
+      to: "Founder@Example.com",
+      level: "free_paused",
+      spentEur: 150,
+      ceilingEur: 150,
+    });
+    const payload = send.mock.calls[0]![0] as unknown as Payload;
+    expect(payload.to).toEqual(["founder@example.com"]);
+    expect(payload.subject).toContain("100%");
+    expect(payload.html).toContain('lang="it"');
+    expect(payload.text).toContain("150,00");
+    expect(payload.text).toContain("gratuite e anonime");
+    expect(payload.text).not.toContain("http");
+  });
+
+  it("throws without the address when Resend rejects", async () => {
+    const { resend } = fakeResend({ name: "validation_error" });
+    const mailer = createMailer(env({ VERCEL_ENV: "production" }), { resend });
+    const error = await mailer
+      .sendBudgetAlert({
+        to: "founder@example.com",
+        level: "warn50",
+        spentEur: 75,
+        ceilingEur: 150,
+      })
+      .catch((e: unknown) => e as Error);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).not.toContain("founder@");
+  });
+
+  it("applies the preview allowlist", async () => {
+    const { resend, send } = fakeResend();
+    const warn = vi.fn();
+    const mailer = createMailer(env({ VERCEL_ENV: "preview" }), {
+      resend,
+      warn,
+    });
+    await mailer.sendBudgetAlert({
+      to: "founder@example.com",
+      level: "warn80",
+      spentEur: 120,
+      ceilingEur: 150,
+    });
+    expect(send).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(1);
+  });
+});

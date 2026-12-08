@@ -96,7 +96,9 @@ describe("waitlist service", () => {
   });
 
   beforeEach(async () => {
-    await db.execute(sql`truncate ${waitlist}, ${waitlistSuppressions}`);
+    await db.execute(
+      sql`truncate ${waitlist}, ${waitlistSuppressions} cascade`,
+    );
     vi.mocked(db.transaction).mockClear();
     sent = [];
     clock = START;

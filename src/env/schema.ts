@@ -1,6 +1,7 @@
 // Pure parsing, deliberately without the "server-only" marker so next.config.ts can
 // validate the environment at build time. Import `serverEnv` / `publicEnv` elsewhere.
 import { z } from "zod";
+import { brand } from "../config/brand";
 
 export class EnvError extends Error {
   readonly variables: string[];
@@ -32,6 +33,14 @@ const PRODUCTION_REQUIRED: readonly Requirement[] = [
   ["UPSTASH_REDIS_REST_TOKEN", "KV_REST_API_TOKEN"],
 ];
 
+// Secrets that must be set when VERCEL_ENV === "production" AND BETA_APP_ENABLED is
+// "true" (the closed-beta app uses them). Later tasks append their secrets here.
+const APP_PRODUCTION_REQUIRED: readonly Requirement[] = [
+  "COOKIE_SECRET",
+  "CLERK_SECRET_KEY",
+  "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+];
+
 const serverSchema = z
   .object({
     NODE_ENV: z
@@ -55,8 +64,50 @@ const serverSchema = z
     // Comma-separated list of recipients allowed to receive mail from previews.
     WAITLIST_EMAIL_ALLOWLIST: z.string().min(1).optional(),
     EMAIL_TRANSPORT: z.enum(["resend", "log"]).optional(),
+    // Closed-beta app switch: the app routes stay dark until this is "true".
+    BETA_APP_ENABLED: z.enum(["true", "false"]).default("false"),
+    // Signs app cookies. Required on Vercel (preview and production) when the app is on.
+    COOKIE_SECRET: z.string().min(1).optional(),
+    CLERK_SECRET_KEY: z.string().min(1).optional(),
+    // Public by design (it ships to the browser); listed here so the production check can see it.
+    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
+    // Default: "clerk" with a Clerk key or on Vercel, otherwise "stub" (local dev, tests).
+    AUTH_MODE: z.enum(["clerk", "stub"]).optional(),
+    // Where the monthly budget alerts go (the founder). Empty = unset = support address.
+    FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
   .superRefine((value, ctx) => {
+    const onVercel = Boolean(value.VERCEL || value.VERCEL_ENV);
+    if (value.AUTH_MODE === "stub" && onVercel) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AUTH_MODE"],
+        message: "stub is not allowed on Vercel",
+      });
+    }
+    if (value.BETA_APP_ENABLED === "true" && onVercel && !value.COOKIE_SECRET) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["COOKIE_SECRET"],
+        message: "Required on Vercel when BETA_APP_ENABLED is true",
+      });
+    }
+    // On Vercel the effective mode is clerk (stub is refused above), and clerkMiddleware
+    // also wraps /api/*: without keys it would fail at runtime, so refuse at build time.
+    if (value.BETA_APP_ENABLED === "true" && onVercel) {
+      for (const key of [
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+      ] as const) {
+        if (!value[key]) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: "Required on Vercel when BETA_APP_ENABLED is true",
+          });
+        }
+      }
+    }
     if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
       ctx.addIssue({
         code: "custom",
@@ -76,6 +127,11 @@ const serverSchema = z
       value.RESEND_API_KEY
         ? "resend"
         : "log"),
+    AUTH_MODE:
+      value.AUTH_MODE ??
+      (value.CLERK_SECRET_KEY || value.VERCEL || value.VERCEL_ENV
+        ? "clerk"
+        : "stub"),
   }));
 
 const publicSchema = z.object({
@@ -109,12 +165,20 @@ function parseWith<T extends z.ZodType>(
 
 export function parseServerEnv(
   source: Source,
-  options: { productionRequired?: readonly Requirement[] } = {},
+  options: {
+    productionRequired?: readonly Requirement[];
+    appProductionRequired?: readonly Requirement[];
+  } = {},
 ): ServerEnv {
   const env = parseWith(serverSchema, source);
   if (env.VERCEL_ENV !== "production") return env;
 
-  const required = options.productionRequired ?? PRODUCTION_REQUIRED;
+  const required = [
+    ...(options.productionRequired ?? PRODUCTION_REQUIRED),
+    ...(env.BETA_APP_ENABLED === "true"
+      ? (options.appProductionRequired ?? APP_PRODUCTION_REQUIRED)
+      : []),
+  ];
   const missing = required
     .map((entry) => (typeof entry === "string" ? [entry] : entry))
     .filter((names) => names.every((key) => env[key] === undefined))

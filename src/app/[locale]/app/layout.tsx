@@ -1,0 +1,58 @@
+import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { setRequestLocale } from "next-intl/server";
+import { notFound, redirect } from "next/navigation";
+import { Suspense, type ReactNode } from "react";
+import { AppHeader } from "@/components/app/AppHeader";
+import { BetaClosed } from "@/components/app/BetaClosed";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { routing } from "@/i18n/routing";
+import { assertAppEnabled } from "@/server/app-enabled";
+import { getAppAccess } from "@/server/invites/gate";
+
+// The app is never indexed, whatever the page below sets.
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
+
+// The gate (rules in getAppAccess): open → app bar + page; closed → "beta is closed";
+// signed out → sign-in (the proxy already redirects; this covers anything that
+// skips it).
+async function AppGate({
+  locale,
+  children,
+}: {
+  locale: string;
+  children: ReactNode;
+}) {
+  const access = await getAppAccess();
+  if (access.kind === "signed-out") redirect(`/${locale}/sign-in`);
+  if (access.kind === "closed") return <BetaClosed locale={locale} />;
+  return (
+    <>
+      <AppHeader locale={locale} anonymous={access.actor.kind === "anon"} />
+      {children}
+    </>
+  );
+}
+
+export default async function AppLayout({
+  children,
+  params,
+}: {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
+}) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+  assertAppEnabled();
+
+  return (
+    <AuthProvider>
+      <Suspense fallback={null}>
+        <AppGate locale={locale}>{children}</AppGate>
+      </Suspense>
+    </AuthProvider>
+  );
+}

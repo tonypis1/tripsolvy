@@ -413,5 +413,61 @@
       "terms": "The rules for using the {brand} website before launch: no purchases, a free waitlist, Italian law.",
       "cookies": "Every cookie and storage item {brand} uses, what it does and how long it lasts. Analytics only with your OK."
     }
+  },
+  "Auth": {
+    "signIn": {
+      "metaTitle": "Sign in — {brand}",
+      "title": "Sign in",
+      "lead": "Use your email or Google to open the beta."
+    },
+    "signUp": {
+      "metaTitle": "Create your account — {brand}",
+      "title": "Create your account",
+      "lead": "Sign up with your email or Google to join the closed beta."
+    },
+    "stub": {
+      "notice": "Local test sign-in. It exists only on development machines and never on a live site.",
+      "label": "Test identifier",
+      "hint": "Letters, numbers, dashes and underscores.",
+      "submit": "Sign in",
+      "invalid": "Use only letters, numbers, dashes and underscores (up to 64)."
+    }
+  },
+  "App": {
+    "metaTitle": "Home — {brand} beta",
+    "header": {
+      "label": "Beta app",
+      "beta": "Beta",
+      "anonNotice": "You're trying {brand} with your invite. Create an account to keep your results and your free uses.",
+      "createAccount": "Create account"
+    },
+    "home": {
+      "title": "What do you need?",
+      "lead": "One clear answer, plus a plan B.",
+      "services": "Services",
+      "now": "Now",
+      "nowHint": "What now?",
+      "check": "Check",
+      "checkHint": "Is it a trap?",
+      "vote": "Vote",
+      "voteHint": "Decide together",
+      "soon": "Soon"
+    }
+  },
+  "Invite": {
+    "closed": {
+      "metaTitle": "The beta is closed — {brand}",
+      "title": "The beta is closed",
+      "lead": "Right now {brand} is open only to people with an invite. Join the waitlist and we'll write to you when there's a place.",
+      "cta": "Join the waitlist",
+      "hasInvite": "Have an invite? Open its link again on this device."
+    },
+    "start": {
+      "metaTitle": "Your invite — {brand}",
+      "title": "You're invited to the {brand} beta",
+      "lead": "Tap Start to open {brand} on this device. Your first answer needs no account.",
+      "cta": "Start",
+      "note": "If this invite was already opened on another device, we'll ask you to create an account instead."
+    }
   }
 }

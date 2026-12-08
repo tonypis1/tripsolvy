@@ -83,7 +83,7 @@ Le versioni di tutte le librerie si fissano al momento dell'implementazione sull
 
 ```
 users            id, clerk_user_id, locale, created_at, deleted_at
-anon_sessions    id (cookie firmato), ip_hash, used_credit, created_at
+anon_sessions    id (cookie firmato), invite_id, used_at, merged_into_user_id, created_at   -- nessun IP salvato
 trips            id, user_id, city_code, started_at            -- raggruppa lo storico per città
 requests         id, user_id|anon_id, trip_id, kind(now|check), city_code,
                  input_summary(jsonb, senza posizione precisa), result(jsonb),

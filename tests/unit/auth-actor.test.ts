@@ -1,0 +1,94 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { resolveActor } from "@/server/auth/actor";
+import { ensureUser } from "@/server/auth/ensure-user";
+import { entitlements, invites, users } from "@/server/db/schema";
+import type { Db } from "@/server/db/types";
+import {
+  closeTestDb,
+  createTestDb,
+  PGLITE_START_TIMEOUT_MS,
+} from "../helpers/test-db";
+
+describe("auth actor", () => {
+  let db: Db;
+
+  beforeAll(async () => {
+    db = await createTestDb();
+  }, PGLITE_START_TIMEOUT_MS);
+
+  afterAll(async () => {
+    await closeTestDb(db);
+  });
+
+  beforeEach(async () => {
+    await db.delete(invites);
+    await db.delete(entitlements);
+    await db.delete(users);
+  });
+
+  it("ensureUser twice creates one user and one free entitlement (3 + 3)", async () => {
+    const first = await ensureUser("user_a", "it", db);
+    const second = await ensureUser("user_a", "en", db);
+
+    expect(first.created).toBe(true);
+    expect(second.created).toBe(false);
+    expect(second.userId).toBe(first.userId);
+
+    const rows = await db.select().from(users);
+    expect(rows).toHaveLength(1);
+    // The first locale wins: a later call never rewrites the stored one.
+    expect(rows[0]?.locale).toBe("it");
+
+    const grants = await db.select().from(entitlements);
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({
+      userId: first.userId,
+      kind: "free",
+      creditsNow: 3,
+      creditsCheck: 3,
+      livemode: null,
+    });
+  });
+
+  it("resolveActor returns null without a session", async () => {
+    const actor = await resolveActor({
+      db,
+      sessionUserId: async () => null,
+      locale: async () => "en",
+    });
+    expect(actor).toBeNull();
+    expect(await db.select().from(users)).toHaveLength(0);
+  });
+
+  it("resolveActor creates the user on first sign-in and reports the invite state", async () => {
+    const deps = {
+      db,
+      sessionUserId: async () => "user_b",
+      locale: async () => "it" as const,
+    };
+    const first = await resolveActor(deps);
+    expect(first).toMatchObject({
+      kind: "user",
+      locale: "it",
+      inviteRedeemed: false,
+    });
+
+    const [row] = await db
+      .select()
+      .from(users)
+      .where(eq(users.clerkUserId, "user_b"));
+    await db.insert(invites).values({
+      codeHash: "h".repeat(64),
+      redeemedByUserId: row!.id,
+      redeemedAt: new Date(),
+    });
+
+    const second = await resolveActor(deps);
+    expect(second).toMatchObject({
+      kind: "user",
+      userId: row!.id,
+      inviteRedeemed: true,
+    });
+  });
+});

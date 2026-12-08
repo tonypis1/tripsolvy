@@ -34,6 +34,11 @@ export default defineConfig({
       // tests intercept every request to the PostHog hosts (consent.spec.ts),
       // so nothing ever reaches PostHog.
       NEXT_PUBLIC_POSTHOG_KEY: "phc_e2e_test",
+      // The closed-beta app is on, with the local auth stub (no Clerk keys, no
+      // CLERK_SECRET_KEY, so AUTH_MODE resolves to stub).
+      BETA_APP_ENABLED: "true",
+      AUTH_MODE: "stub",
+      CLERK_SECRET_KEY: "",
     },
   },
   projects: [

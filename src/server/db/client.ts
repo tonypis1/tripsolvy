@@ -35,5 +35,22 @@ async function createDb(): Promise<Db> {
       "DATABASE_URL is not set: the database is unavailable. Set it in the Vercel project (Neon integration).",
     );
   }
-  return createLocalDb(path.join(process.cwd(), ".tmp", "pglite"));
+  return localDb();
+}
+
+// One PGlite instance per process, shared through globalThis: Next loads this module
+// more than once (route handlers and pages are bundled separately), and two PGlite
+// instances on one data folder neither see each other's writes nor survive it (the
+// folder ends up unreadable).
+const LOCAL_DB = Symbol.for("app.localPglite");
+
+function localDb(): Promise<Db> {
+  const holder = globalThis as { [LOCAL_DB]?: Promise<Db> };
+  holder[LOCAL_DB] ??= createLocalDb(
+    path.join(process.cwd(), ".tmp", "pglite"),
+  ).catch((error: unknown) => {
+    holder[LOCAL_DB] = undefined;
+    throw error;
+  });
+  return holder[LOCAL_DB];
 }

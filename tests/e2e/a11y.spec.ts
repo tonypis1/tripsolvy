@@ -1,9 +1,56 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 // WCAG 2.2 A/AA, audited on a fresh visit (consent banner visible, so the
 // banner itself is covered) and after a consent choice, in both themes.
-const PATHS = ["/en", "/it", "/en/pricing", "/it/faq", "/en/privacy"];
+const PATHS = [
+  "/en",
+  "/it",
+  "/en/pricing",
+  "/it/faq",
+  "/en/privacy",
+  "/en/sign-in",
+  "/it/sign-up",
+  "/en/app",
+  "/it/app",
+  "/it/invite",
+  "/en/invite/start",
+];
+// The app needs a session: the auth stub treats this cookie as a signed-in user.
+// "/en/app" is the home of a user whose invite is redeemed; "/it/app" is the
+// "beta is closed" screen of a user without one ("/it/invite" is the same screen
+// for an invite link that does not open; "/en/invite/start" is where a valid link
+// lands).
+const SIGNED_IN_PATHS = new Set(["/en/app", "/it/app"]);
+const INVITED_PATHS = new Set(["/en/app"]);
+
+let users = 0;
+
+async function signInIfNeeded(
+  context: BrowserContext,
+  baseURL: string,
+  path: string,
+) {
+  if (!SIGNED_IN_PATHS.has(path)) return;
+  users += 1;
+  await context.addCookies([
+    {
+      name: "ts_test_user",
+      value: `a11y_${process.pid}_${Date.now()}_${users}`,
+      url: baseURL,
+    },
+  ]);
+  if (!INVITED_PATHS.has(path)) return;
+  // A fresh invite (stub-only endpoint), opened from its own client IP: the link
+  // sets ts_invite and sends a signed-in user to the app, whose layout redeems it.
+  const created = await context.request.post("/api/test/invites");
+  const { code } = (await created.json()) as { code: string };
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await context.request.get(`/en/invite/${code}`, {
+    headers: { "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}` },
+    maxRedirects: 0,
+  });
+}
 const THEMES = ["dark", "light"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -33,7 +80,12 @@ for (const theme of THEMES) {
     });
 
     for (const path of PATHS) {
-      test(`${path} with the consent banner`, async ({ page }) => {
+      test(`${path} with the consent banner`, async ({
+        page,
+        context,
+        baseURL,
+      }) => {
+        await signInIfNeeded(context, baseURL!, path);
         await page.goto(path);
         await expect(page.locator("[data-consent-banner]")).toBeVisible();
         const results = await audit(page, theme);
@@ -45,6 +97,7 @@ for (const theme of THEMES) {
         context,
         baseURL,
       }) => {
+        await signInIfNeeded(context, baseURL!, path);
         const decidedAt = new Date().toISOString();
         await context.addCookies([
           {
