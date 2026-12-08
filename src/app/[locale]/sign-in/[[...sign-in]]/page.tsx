@@ -66,6 +66,7 @@ export default async function SignInPage({
             notice: t("stub.notice"),
             label: t("stub.label"),
             hint: t("stub.hint"),
+            invalid: t("stub.invalid"),
             submit: t("stub.submit"),
           }}
         />

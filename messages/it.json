@@ -429,7 +429,8 @@
       "notice": "Accesso di prova locale. Esiste solo sui computer di sviluppo e mai su un sito online.",
       "label": "Identificativo di prova",
       "hint": "Lettere, numeri, trattini e trattini bassi.",
-      "submit": "Accedi"
+      "submit": "Accedi",
+      "invalid": "Usa solo lettere, numeri, trattini e trattini bassi (massimo 64)."
     }
   },
   "App": {

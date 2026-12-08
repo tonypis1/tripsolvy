@@ -221,10 +221,48 @@ describe("parseServerEnv beta app switches", () => {
         NODE_ENV: "production",
         VERCEL_ENV: "preview",
         BETA_APP_ENABLED: "true",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
       }),
     );
     expect(error).toBeInstanceOf(EnvError);
     expect((error as EnvError).variables).toEqual(["COOKIE_SECRET"]);
+  });
+
+  it("requires both Clerk keys on a Vercel preview when the beta app is enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "production",
+        VERCEL_ENV: "preview",
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+      }),
+    );
+    expect(error).toBeInstanceOf(EnvError);
+    expect((error as EnvError).variables).toEqual([
+      "CLERK_SECRET_KEY",
+      "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+    ]);
+  });
+
+  it("accepts a Vercel preview with the beta app enabled and all app secrets", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+      BETA_APP_ENABLED: "true",
+      COOKIE_SECRET: "cookie",
+      CLERK_SECRET_KEY: "sk_test_x",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+    });
+    expect(result.AUTH_MODE).toBe("clerk");
+  });
+
+  it("does not require the Clerk keys on a preview while the beta app is off", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+    });
+    expect(result.CLERK_SECRET_KEY).toBeUndefined();
   });
 
   it("does not require COOKIE_SECRET locally when the beta app is enabled", () => {
@@ -241,6 +279,8 @@ describe("parseServerEnv beta app switches", () => {
         ...prod,
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
       }),
     );
     expect(error).toBeInstanceOf(EnvError);
@@ -292,7 +332,13 @@ describe("parseServerEnv beta app switches", () => {
     ).toBeUndefined();
     const error = catchError(() =>
       parseServerEnv(
-        { ...prod, BETA_APP_ENABLED: "true", COOKIE_SECRET: "c" },
+        {
+          ...prod,
+          BETA_APP_ENABLED: "true",
+          COOKIE_SECRET: "c",
+          CLERK_SECRET_KEY: "sk_test_x",
+          NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+        },
         options,
       ),
     );

@@ -13,9 +13,11 @@ type IdRows = { rows: { id: string }[] };
 export async function ensureUser(
   clerkUserId: string,
   locale: Locale,
-  db: Db,
+  db?: Db,
 ): Promise<{ userId: string; created: boolean }> {
-  const inserted = (await db.execute(sql`
+  // Lazy: keeps the server-only database client out of unit tests that pass their own db.
+  const database = db ?? (await (await import("@/server/db/client")).getDb());
+  const inserted = (await database.execute(sql`
     with new_user as (
       insert into users (clerk_user_id, locale)
       values (${clerkUserId}, ${locale})
@@ -32,7 +34,7 @@ export async function ensureUser(
   if (created) return { userId: created.id, created: true };
 
   // Lost the race or the user already exists: read the row the winner wrote.
-  const existing = (await db.execute(
+  const existing = (await database.execute(
     sql`select id from users where clerk_user_id = ${clerkUserId}`,
   )) as unknown as IdRows;
   const row = existing.rows[0];

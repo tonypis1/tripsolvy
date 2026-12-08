@@ -89,6 +89,22 @@ const serverSchema = z
         message: "Required on Vercel when BETA_APP_ENABLED is true",
       });
     }
+    // On Vercel the effective mode is clerk (stub is refused above), and clerkMiddleware
+    // also wraps /api/*: without keys it would fail at runtime, so refuse at build time.
+    if (value.BETA_APP_ENABLED === "true" && onVercel) {
+      for (const key of [
+        "CLERK_SECRET_KEY",
+        "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+      ] as const) {
+        if (!value[key]) {
+          ctx.addIssue({
+            code: "custom",
+            path: [key],
+            message: "Required on Vercel when BETA_APP_ENABLED is true",
+          });
+        }
+      }
+    }
     if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
       ctx.addIssue({
         code: "custom",

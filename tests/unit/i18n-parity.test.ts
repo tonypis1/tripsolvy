@@ -45,6 +45,7 @@ describe("message parity", () => {
       "Auth.signUp.metaTitle",
       "Auth.signUp.title",
       "Auth.stub.hint",
+      "Auth.stub.invalid",
       "Auth.stub.label",
       "Auth.stub.notice",
       "Auth.stub.submit",

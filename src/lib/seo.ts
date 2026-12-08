@@ -15,9 +15,12 @@ export const SITEMAP_PATHS: readonly string[] = [
   "/cookies",
 ];
 
-/** App and auth routes: never in the sitemap, disallowed here and noindex on the pages. */
-const NON_INDEXED_PATHS = ["app", "sign-in", "sign-up"].flatMap((segment) =>
-  routing.locales.map((locale) => `/${locale}/${segment}`),
+/**
+ * App and auth routes: never in the sitemap, disallowed here and noindex on the pages.
+ * Robots rules match by prefix, so `/xx/app` intentionally also covers any `/xx/app...`.
+ */
+const NON_INDEXED_PATHS = ["app", "sign-in", "sign-up", "invite"].flatMap(
+  (segment) => routing.locales.map((locale) => `/${locale}/${segment}`),
 );
 
 const OG_LOCALE: Record<Locale, string> = { en: "en_US", it: "it_IT" };

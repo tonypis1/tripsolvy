@@ -8,7 +8,13 @@ import { STUB_USER_COOKIE, STUB_USER_ID_PATTERN } from "@/server/auth/mode";
 const field =
   "bg-surface text-text focus-visible:outline-accent h-12 w-full rounded-xl border px-4 text-base focus-visible:outline-2 focus-visible:outline-offset-2";
 
-type Labels = { notice: string; label: string; hint: string; submit: string };
+type Labels = {
+  notice: string;
+  label: string;
+  hint: string;
+  invalid: string;
+  submit: string;
+};
 
 /**
  * Local and e2e stand-in for Clerk's sign-in: sets the ts_test_user cookie, which the
@@ -50,12 +56,17 @@ export function StubSignIn({
         maxLength={64}
         autoComplete="off"
         aria-invalid={invalid}
-        aria-describedby={`${id}-hint`}
+        aria-describedby={invalid ? `${id}-hint ${id}-error` : `${id}-hint`}
         className={field}
       />
       <p id={`${id}-hint`} className="text-muted text-sm">
         {labels.hint}
       </p>
+      {invalid ? (
+        <p id={`${id}-error`} role="alert" className="text-sm font-semibold">
+          {labels.invalid}
+        </p>
+      ) : null}
       <Button type="submit">{labels.submit}</Button>
     </form>
   );

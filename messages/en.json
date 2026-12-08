@@ -429,7 +429,8 @@
       "notice": "Local test sign-in. It exists only on development machines and never on a live site.",
       "label": "Test identifier",
       "hint": "Letters, numbers, dashes and underscores.",
-      "submit": "Sign in"
+      "submit": "Sign in",
+      "invalid": "Use only letters, numbers, dashes and underscores (up to 64)."
     }
   },
   "App": {

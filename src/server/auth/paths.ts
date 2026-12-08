@@ -14,10 +14,17 @@ export function isApiPath(pathname: string): boolean {
   return pathname === "/api" || pathname.startsWith("/api/");
 }
 
+// Machine-authenticated API paths (Bearer secret or provider signature, never a user
+// session). Clerk must not parse their Authorization header as a session token.
+// Prefix rule: `/api/health` itself and `/api/cron/...`, `/api/stripe/...` below it;
+// `/api/healthz` is not exempt.
+const MACHINE_API = /^\/api\/(?:health$|cron(?:\/|$)|stripe(?:\/|$))/;
+
 /**
- * Where Clerk runs: the app-facing pages and the API handlers. Every other page (the
+ * Where Clerk runs: the app-facing pages and the user-facing API handlers (not the machine-authenticated ones). Every other page (the
  * public site) goes straight to next-intl, stays static and never gets Clerk JS or cookies.
  */
 export function needsClerk(pathname: string): boolean {
+  if (MACHINE_API.test(pathname)) return false;
   return isApiPath(pathname) || CLERK_PATH.test(pathname);
 }

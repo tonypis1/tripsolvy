@@ -1,9 +1,31 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 
 // WCAG 2.2 A/AA, audited on a fresh visit (consent banner visible, so the
 // banner itself is covered) and after a consent choice, in both themes.
-const PATHS = ["/en", "/it", "/en/pricing", "/it/faq", "/en/privacy"];
+const PATHS = [
+  "/en",
+  "/it",
+  "/en/pricing",
+  "/it/faq",
+  "/en/privacy",
+  "/en/sign-in",
+  "/it/sign-up",
+  "/en/app",
+];
+// The app needs a session: the auth stub treats this cookie as a signed-in user.
+const SIGNED_IN_PATHS = new Set(["/en/app"]);
+
+async function signInIfNeeded(
+  context: BrowserContext,
+  baseURL: string,
+  path: string,
+) {
+  if (!SIGNED_IN_PATHS.has(path)) return;
+  await context.addCookies([
+    { name: "ts_test_user", value: "a11y_user", url: baseURL },
+  ]);
+}
 const THEMES = ["dark", "light"] as const;
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
@@ -33,7 +55,12 @@ for (const theme of THEMES) {
     });
 
     for (const path of PATHS) {
-      test(`${path} with the consent banner`, async ({ page }) => {
+      test(`${path} with the consent banner`, async ({
+        page,
+        context,
+        baseURL,
+      }) => {
+        await signInIfNeeded(context, baseURL!, path);
         await page.goto(path);
         await expect(page.locator("[data-consent-banner]")).toBeVisible();
         const results = await audit(page, theme);
@@ -45,6 +72,7 @@ for (const theme of THEMES) {
         context,
         baseURL,
       }) => {
+        await signInIfNeeded(context, baseURL!, path);
         const decidedAt = new Date().toISOString();
         await context.addCookies([
           {

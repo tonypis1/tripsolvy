@@ -63,6 +63,7 @@ export default async function SignUpPage({
             notice: t("stub.notice"),
             label: t("stub.label"),
             hint: t("stub.hint"),
+            invalid: t("stub.invalid"),
             submit: t("stub.submit"),
           }}
         />

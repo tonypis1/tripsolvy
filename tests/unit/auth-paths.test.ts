@@ -24,11 +24,20 @@ describe("needsClerk", () => {
     "/it/sign-up",
     "/en/invite/abc",
     "/api/check",
-    "/api/health",
+    "/api/healthz",
+    "/api/cronjobs",
+    "/api/stripe-x",
     "/api",
   ])("is true for %s", (path) => {
     expect(needsClerk(path)).toBe(true);
   });
+
+  it.each(["/api/health", "/api/cron/waitlist-purge", "/api/stripe/webhook"])(
+    "is false for the machine-authenticated %s",
+    (path) => {
+      expect(needsClerk(path)).toBe(false);
+    },
+  );
 
   it("matches only real /api paths", () => {
     expect(isApiPath("/api/health")).toBe(true);

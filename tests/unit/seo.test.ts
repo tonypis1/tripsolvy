@@ -151,6 +151,8 @@ describe("buildRobots", () => {
         "/it/sign-in",
         "/en/sign-up",
         "/it/sign-up",
+        "/en/invite",
+        "/it/invite",
       ],
     });
     expect(robots.sitemap).toBe("https://tripsolvy.com/sitemap.xml");
@@ -158,9 +160,9 @@ describe("buildRobots", () => {
 
   it("never lists app routes in the sitemap", () => {
     const urls = buildSitemap(siteUrl).map((entry) => entry.url);
-    expect(urls.filter((url) => /\/(app|sign-in|sign-up)/.test(url))).toEqual(
-      [],
-    );
+    expect(
+      urls.filter((url) => /\/(app|sign-in|sign-up|invite)/.test(url)),
+    ).toEqual([]);
   });
 });
 
