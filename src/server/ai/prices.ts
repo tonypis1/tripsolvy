@@ -39,9 +39,14 @@ const HAIKU_LONG_PROMPT: ModelPrice = {
   cacheWrite: 0.625,
 };
 
+/** True when `costEur` can price this model. Check it before a paid call, not after. */
+export function isPricedModel(model: string): boolean {
+  return Object.hasOwn(PRICES_USD_PER_MTOK, model);
+}
+
 function priceFor(model: string, usage: AiUsage): ModelPrice {
   const table: Record<string, ModelPrice> = PRICES_USD_PER_MTOK;
-  const price = table[model];
+  const price = isPricedModel(model) ? table[model] : undefined;
   if (!price) throw new Error(`No price configured for model ${model}`);
   const prompt =
     usage.inputTokens + usage.cacheReadTokens + usage.cacheWriteTokens;

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AI_CONFIG } from "@/config/ai";
-import { costEur, PRICES_USD_PER_MTOK } from "@/server/ai/prices";
+import {
+  costEur,
+  isPricedModel,
+  PRICES_USD_PER_MTOK,
+} from "@/server/ai/prices";
 import { loadPrompt } from "@/server/ai/prompts";
 
 const zero = {
@@ -62,5 +66,14 @@ describe("loadPrompt", () => {
 
   it("throws for a prompt that does not exist", () => {
     expect(() => loadPrompt("check", 99)).toThrow();
+  });
+});
+
+describe("isPricedModel", () => {
+  it("is true for the configured models and false for an unknown one", () => {
+    expect(isPricedModel(AI_CONFIG.checkModel)).toBe(true);
+    expect(isPricedModel(AI_CONFIG.nowModel)).toBe(true);
+    expect(isPricedModel("claude-unpriced-9")).toBe(false);
+    expect(isPricedModel("toString")).toBe(false);
   });
 });

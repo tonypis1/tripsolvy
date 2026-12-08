@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
     "/\\[locale\\]/privacy": ["./content/legal/**/*.md"],
     "/\\[locale\\]/terms": ["./content/legal/**/*.md"],
     "/\\[locale\\]/cookies": ["./content/legal/**/*.md"],
+    // AI prompts are read from disk per request (src/server/ai/prompts.ts).
+    "/api/check": ["./src/server/ai/prompts/*.md"],
   },
   partialPrefetching: true,
   experimental: {

@@ -79,6 +79,12 @@ const serverSchema = z
     // "anthropic" on Vercel, "fake" elsewhere. Never "fake" on Vercel (refused below).
     // A missing key does not fail the build: the adapter throws at call time instead.
     AI_PROVIDER: z.enum(["anthropic", "fake"]).optional(),
+    // Check photo opt-in. Default false: the photo is never stored anywhere. When true,
+    // ticked photos go to a private Vercel Blob store (EU region, set up by the founder).
+    PHOTO_OPT_IN_ENABLED: z.enum(["true", "false"]).default("false"),
+    // Set by Vercel when a Blob store is connected (OIDC auth); the token is the fallback.
+    BLOB_STORE_ID: z.string().min(1).optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
     // Where the monthly budget alerts go (the founder). Empty = unset = support address.
     FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
@@ -120,6 +126,18 @@ const serverSchema = z
           });
         }
       }
+    }
+    if (
+      value.PHOTO_OPT_IN_ENABLED === "true" &&
+      !value.BLOB_STORE_ID &&
+      !value.BLOB_READ_WRITE_TOKEN
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PHOTO_OPT_IN_ENABLED"],
+        message:
+          "Needs a connected Blob store (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN)",
+      });
     }
     if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
       ctx.addIssue({

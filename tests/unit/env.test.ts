@@ -409,6 +409,23 @@ describe("parseServerEnv beta app switches", () => {
     }
   });
 
+  it("PHOTO_OPT_IN_ENABLED defaults to false and needs a Blob store when true", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development" }).PHOTO_OPT_IN_ENABLED,
+    ).toBe("false");
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", PHOTO_OPT_IN_ENABLED: "true" }),
+    );
+    expect((error as EnvError).variables).toEqual(["PHOTO_OPT_IN_ENABLED"]);
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        PHOTO_OPT_IN_ENABLED: "true",
+        BLOB_STORE_ID: "store_123",
+      }).PHOTO_OPT_IN_ENABLED,
+    ).toBe("true");
+  });
+
   it("succeeds in production with the beta app switch unset", () => {
     const result = parseServerEnv({ ...prod, ...productionSecrets });
     expect(result.BETA_APP_ENABLED).toBe("false");
