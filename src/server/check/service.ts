@@ -210,6 +210,10 @@ export async function runCheck(
     return { ok: false, error: "ai_failed" };
   }
 
+  // Anything that can fail without the AI runs before a credit is reserved.
+  const prompt = loadPrompt("check", PROMPT_VERSION);
+  const ref = datasetFor(input.city);
+
   const reservation = await reserve(
     input.actor,
     "check",
@@ -224,7 +228,6 @@ export async function runCheck(
   const { requestId } = reservation;
 
   const started = Date.now();
-  const prompt = loadPrompt("check", PROMPT_VERSION);
   const inputSummary = {
     mediaType,
     imageBytes: input.image.length,
@@ -232,102 +235,142 @@ export async function runCheck(
     savePhoto: input.savePhoto,
     locale: input.locale,
   };
-  const ref = datasetFor(input.city);
+  // What the AI billed and whether it already reached the budget: the fallback below
+  // records a known cost exactly once.
+  const spend = { billed: {} as Partial<RequestRecord>, recorded: false };
+  const recordOnce = async () => {
+    if (spend.recorded) return;
+    spend.recorded = true;
+    await recordSpend(deps, spend.billed.aiCostEur ?? 0);
+  };
 
-  let out: CheckAiOutput;
-  let usage: AiUsage;
-  let cost: number;
   try {
-    const result = await runStructured(deps.ai, {
-      model,
-      effort: AI_CONFIG.checkEffort,
-      system: prompt.text,
-      content: buildContent(input, mediaType, ref),
-      schema: CheckAiOutput,
-      maxTokens: MAX_TOKENS,
-      signal: deps.signal,
-    });
-    out = result.output;
-    usage = result.usage;
-    cost = result.costEur;
+    return await afterReserve(mediaType);
   } catch (error) {
-    logAiFailure(error);
-    const billed: Partial<ReturnType<typeof usageRecord>> =
-      error instanceof AiInvalidOutputError
-        ? usageRecord(model, error.usage, costEur(model, error.usage))
-        : {};
-    await settle(
-      requestId,
-      "refunded",
-      {
-        inputSummary,
-        result: { error: "ai_failed" },
-        promptVersion: prompt.version,
-        latencyMs: Date.now() - started,
-        ...billed,
-      },
-      deps.quota,
-    );
-    await recordSpend(deps, billed.aiCostEur ?? 0);
+    // An unexpected failure after the reservation (a database error in settle, a bug):
+    // give the credit back and keep the paid call in the budget. settle only touches a
+    // row still 'reserved', so a request that was already settled stays as it is.
+    logError("check", "check failed after reserve", error);
+    try {
+      await settle(
+        requestId,
+        "failed",
+        {
+          inputSummary,
+          result: { error: "ai_failed" },
+          promptVersion: prompt.version,
+          latencyMs: Date.now() - started,
+          ...spend.billed,
+        },
+        deps.quota,
+      );
+    } catch (settleError) {
+      logError("check", "fallback settle failed", settleError);
+    }
+    await recordOnce();
     return { ok: false, error: "ai_failed" };
   }
 
-  const record = {
-    inputSummary: { ...inputSummary, photoType: out.photoType },
-    promptVersion: prompt.version,
-    latencyMs: Date.now() - started,
-    ...usageRecord(model, usage, cost),
-  } satisfies RequestRecord;
+  async function afterReserve(
+    mediaType: ImageMediaType,
+  ): Promise<CheckOutcome> {
+    let out: CheckAiOutput;
+    let usage: AiUsage;
+    let cost: number;
+    try {
+      const result = await runStructured(deps.ai, {
+        model,
+        effort: AI_CONFIG.checkEffort,
+        system: prompt.text,
+        content: buildContent(input, mediaType, ref),
+        schema: CheckAiOutput,
+        maxTokens: MAX_TOKENS,
+        signal: deps.signal,
+      });
+      out = result.output;
+      usage = result.usage;
+      cost = result.costEur;
+      spend.billed = usageRecord(model, usage, cost);
+    } catch (error) {
+      logAiFailure(error);
+      const billed: Partial<RequestRecord> =
+        error instanceof AiInvalidOutputError
+          ? usageRecord(model, error.usage, costEur(model, error.usage))
+          : {};
+      spend.billed = billed;
+      await settle(
+        requestId,
+        "refunded",
+        {
+          inputSummary,
+          result: { error: "ai_failed" },
+          promptVersion: prompt.version,
+          latencyMs: Date.now() - started,
+          ...billed,
+        },
+        deps.quota,
+      );
+      await recordOnce();
+      return { ok: false, error: "ai_failed" };
+    }
 
-  if (out.photoType === "unsupported" || out.photoType === "unreadable") {
+    const record = {
+      inputSummary: { ...inputSummary, photoType: out.photoType },
+      promptVersion: prompt.version,
+      latencyMs: Date.now() - started,
+      ...spend.billed,
+    } satisfies RequestRecord;
+
+    if (out.photoType === "unsupported" || out.photoType === "unreadable") {
+      await settle(
+        requestId,
+        "refunded",
+        { ...record, result: { error: out.photoType } },
+        deps.quota,
+      );
+      await recordOnce();
+      return { ok: false, error: out.photoType };
+    }
+
+    const { items, matchedRatio, fxNote } = mapItems(out, ref);
+    const { confidence, beta } = applyCaps(out, input.city, matchedRatio);
+    const result: CheckResult = {
+      requestId,
+      verdict: out.verdict,
+      confidence,
+      beta,
+      items,
+      hiddenCosts: out.hiddenCosts,
+      instead: out.instead,
+      scams: out.scams,
+      savedEur: potentialSavings(
+        out.verdict,
+        items.map((item) => ({ asked: item.askedEur, range: item.rangeEur })),
+      ),
+      city: input.city,
+      ...(fxNote ? { fxNote } : {}),
+    };
+
     await settle(
       requestId,
-      "refunded",
-      { ...record, result: { error: out.photoType } },
+      "completed",
+      {
+        ...record,
+        result: {
+          ...result,
+          photoType: out.photoType,
+          suspiciousText: out.suspiciousText,
+        },
+      },
       deps.quota,
     );
-    await recordSpend(deps, cost);
-    return { ok: false, error: out.photoType };
+    await recordOnce();
+
+    if (input.savePhoto && deps.photos) {
+      await savePhoto(deps, requestId, input.image, mediaType);
+    }
+    return { ok: true, result };
   }
-
-  const { items, matchedRatio, fxNote } = mapItems(out, ref);
-  const { confidence, beta } = applyCaps(out, input.city, matchedRatio);
-  const result: CheckResult = {
-    requestId,
-    verdict: out.verdict,
-    confidence,
-    beta,
-    items,
-    hiddenCosts: out.hiddenCosts,
-    instead: out.instead,
-    scams: out.scams,
-    savedEur: potentialSavings(
-      out.verdict,
-      items.map((item) => ({ asked: item.askedEur, range: item.rangeEur })),
-    ),
-    city: input.city,
-    ...(fxNote ? { fxNote } : {}),
-  };
-
-  await settle(
-    requestId,
-    "completed",
-    {
-      ...record,
-      result: {
-        ...result,
-        photoType: out.photoType,
-        suspiciousText: out.suspiciousText,
-      },
-    },
-    deps.quota,
-  );
-  await recordSpend(deps, cost);
-
-  if (input.savePhoto && deps.photos) {
-    await savePhoto(deps, requestId, input.image, mediaType);
-  }
-  return { ok: true, result };
 }
 
 /** Stores an opted-in photo. A failure is logged and never fails the verdict. */

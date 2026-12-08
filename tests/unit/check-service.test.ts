@@ -452,6 +452,92 @@ describe("runCheck (fake AI, PGlite, memory photo store)", () => {
     expect((await allRequests())[0]?.status).toBe("refunded");
   });
 
+  /**
+   * Deps whose database statements (`execute`, used by settle) fail after the AI call:
+   * `failures` statements fail, then the database recovers. Reserve runs before the
+   * AI call, so it is unaffected; addSpend uses its own handle.
+   */
+  function failingAfterAi(
+    steps: FakeStep[],
+    failures: number,
+  ): CheckDeps & { ai: FakeAiProvider } {
+    let armed = false;
+    let left = failures;
+    const flaky = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "execute" && armed && left > 0) {
+          return () => {
+            left -= 1;
+            return Promise.reject(new Error("db down"));
+          };
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+    const base = deps(steps, { quota: { ...quota, db: flaky } });
+    const fake = base.ai;
+    const ai = {
+      generate: async (args: Parameters<FakeAiProvider["generate"]>[0]) => {
+        try {
+          return await fake.generate(args);
+        } finally {
+          armed = true;
+        }
+      },
+    } as unknown as FakeAiProvider;
+    return { ...base, ai };
+  }
+
+  it("an unexpected error after reserve settles the request and returns the credit", async () => {
+    const actor = await newUser();
+    // The success-path settle fails once; the fallback settle then succeeds.
+    const res = await runCheck(
+      input(actor),
+      failingAfterAi([{ output: output(), usage: usage(2000, 300) }], 1),
+    );
+    expect(res).toEqual({ ok: false, error: "ai_failed" });
+    const [row] = await allRequests();
+    expect(row?.status).not.toBe("reserved");
+    expect(row?.status).toBe("failed");
+    expect(await checkCredits(actor.kind === "user" ? actor.userId : "")).toBe(
+      3,
+    );
+    // The paid call still reaches the budget.
+    expect(await spent()).toBeCloseTo(costEur(MODEL, usage(2000, 300)), 5);
+  });
+
+  it("an unexpected error on the refund path is settled too, AI cost still recorded", async () => {
+    const actor = await newUser();
+    const res = await runCheck(
+      input(actor),
+      failingAfterAi(
+        [
+          {
+            output: output({ photoType: "unsupported", items: [] }),
+            usage: usage(1500, 40),
+          },
+        ],
+        1,
+      ),
+    );
+    expect(res).toEqual({ ok: false, error: "ai_failed" });
+    expect((await allRequests())[0]?.status).toBe("failed");
+    expect(await checkCredits(actor.kind === "user" ? actor.userId : "")).toBe(
+      3,
+    );
+    expect(await spent()).toBeCloseTo(costEur(MODEL, usage(1500, 40)), 5);
+  });
+
+  it("if the fallback settle fails as well, runCheck still answers and records the cost", async () => {
+    const actor = await newUser();
+    const res = await runCheck(
+      input(actor),
+      failingAfterAi([{ output: output(), usage: usage(2000, 300) }], 99),
+    );
+    expect(res).toEqual({ ok: false, error: "ai_failed" });
+    expect(await spent()).toBeCloseTo(costEur(MODEL, usage(2000, 300)), 5);
+  });
+
   it("invalid output after the retry: refunded, budget += the summed usage cost", async () => {
     const actor = await newUser();
     const bad = { photoType: "menu", verdict: "purple" };
