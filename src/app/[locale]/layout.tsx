@@ -3,7 +3,6 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { AuthProvider } from "@/components/auth/AuthProvider";
 import { RootDocument } from "@/components/RootDocument";
 import { SiteShell } from "@/components/layout/SiteShell";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -49,11 +48,9 @@ export default async function LocaleLayout({
 
   return (
     <RootDocument locale={locale}>
-      <AuthProvider>
-        <JsonLd data={organizationJsonLd(siteUrl)} />
-        <JsonLd data={websiteJsonLd(siteUrl)} />
-        <SiteShell locale={locale}>{children}</SiteShell>
-      </AuthProvider>
+      <JsonLd data={organizationJsonLd(siteUrl)} />
+      <JsonLd data={websiteJsonLd(siteUrl)} />
+      <SiteShell locale={locale}>{children}</SiteShell>
     </RootDocument>
   );
 }

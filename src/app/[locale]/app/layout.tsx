@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
 import { getActor } from "@/server/auth/actor";
@@ -39,8 +40,10 @@ export default async function AppLayout({
   assertAppEnabled();
 
   return (
-    <Suspense fallback={null}>
-      <RequireSession locale={locale}>{children}</RequireSession>
-    </Suspense>
+    <AuthProvider>
+      <Suspense fallback={null}>
+        <RequireSession locale={locale}>{children}</RequireSession>
+      </Suspense>
+    </AuthProvider>
   );
 }
