@@ -19,24 +19,51 @@ Cosa significa per te: l'unico dato personale che esce dall'UE è l'identità di
 
 1. Vai su https://dashboard.clerk.com e crea un account.
 2. Crea una nuova applicazione e dalle il nome del prodotto.
-3. Nei metodi di accesso (**Sign-in options**) attiva:
-   - **Email verification code** (codice via email, niente password);
-   - **Google**.
-   Disattiva la password e gli altri metodi.
+3. Se la creazione dell'app ti chiede i metodi di accesso, scegli solo **Email** e **Google**. In ogni caso li ricontrolli al punto 2: codice via email, niente password, Google.
 4. Usa l'istanza **Development** (chiavi che iniziano con `pk_test_` e `sk_test_`). Le chiavi di produzione non servono ora.
 
-## 2. Indirizzi consentiti (redirect)
+## 2. Indirizzi (pagine di accesso e ritorno dopo l'accesso)
 
-In **Configure → Paths** (o **Domains**, a seconda della versione del pannello) imposta:
+**In breve: per le Preview non devi inserire nessun indirizzo in Clerk.** Qui sotto spiego perché e cosa controllare.
 
-- Pagina di accesso: `/en/sign-in` e `/it/sign-in`
-- Pagina di registrazione: `/en/sign-up` e `/it/sign-up`
-- Dopo l'accesso: `/en/app` e `/it/app`
+### Perché non serve inserire indirizzi
 
-Se il pannello chiede gli indirizzi consentiti per il ritorno dopo l'accesso, aggiungi:
+- Gli indirizzi delle nostre pagine sono già scritti nel codice, per ogni lingua:
+  - accesso: `/it/sign-in` e `/en/sign-in`;
+  - registrazione: `/it/sign-up` e `/en/sign-up`;
+  - dopo l'accesso: `/it/app` e `/en/app`.
+- Le pagine di Clerk sono due e hanno un solo campo ciascuna, mentre noi abbiamo due lingue. Per questo gli indirizzi li passiamo dal codice e non dal pannello.
+- Chi apre `/it/app` senza aver fatto l'accesso viene mandato a `/it/sign-in` dal nostro sito, non da Clerk.
+- Clerk dice di usare le **chiavi Development** sugli indirizzi Preview di Vercel (`…vercel.app`), ed è esattamente quello che facciamo.
+- Con le chiavi Development l'accesso con Google usa credenziali condivise già pronte di Clerk: non devi configurare niente su Google.
+- Non esiste un elenco di «indirizzi consentiti» da compilare per l'istanza Development.
 
-- l'indirizzo delle Preview di Vercel di questo progetto (`https://<nome-progetto>-*.vercel.app`, oppure l'indirizzo della singola Preview che stai provando);
-- `https://tripsolvy.com` (serve più avanti, quando si accende la produzione; non attivarlo prima).
+### Passo per passo nel pannello Clerk (solo controllo)
+
+1. Apri https://dashboard.clerk.com e scegli la tua applicazione.
+2. In alto, vicino al nome dell'app, controlla che sia selezionata l'istanza **Development** e non **Production**.
+3. Nel menu a sinistra apri **User & authentication**.
+   - Nella sezione **Email**:
+     - attiva **Email verification code**;
+     - lascia spenta **Email verification link**.
+   - Spegni **Password**.
+4. Sempre nel menu a sinistra apri **SSO connections**.
+   - Se Google non è già in elenco: **Add connection** → **For all users** → **Google**.
+   - Lascia spento **Use custom credentials**: per la Development bastano quelle condivise di Clerk.
+5. Apri la pagina **Paths**, se la trovi nel menu (indirizzo diretto: https://dashboard.clerk.com/~/paths). **Lascia tutto com'è**: le nostre pagine non usano queste impostazioni. Se un campo ti sembra in conflitto con questa guida, mandami una schermata.
+6. Facoltativo, per provare subito: apri **Account Portal** e premi **Sign-in**. Si apre la pagina di prova di Clerk, all'indirizzo `https://…accounts.dev/sign-in`. È solo un test di Clerk: il nostro sito usa la propria pagina `/it/sign-in`.
+
+I nomi dei menu sono quelli della documentazione Clerk di dicembre 2026. Se nel pannello vedi un nome leggermente diverso, cerca la voce più simile oppure mandami una schermata (mai le chiavi).
+
+### Più avanti, per la produzione (non farlo ora)
+
+Quando decideremo di aprire la beta su `tripsolvy.com` serviranno alcuni passi in più. Li prepariamo insieme in una guida separata:
+
+- creare l'istanza **Production** di Clerk sul dominio `tripsolvy.com`, aggiungendo alcuni record DNS su Hostinger, solo aggiunte;
+- creare credenziali Google proprie;
+- reimpostare la pagina **Paths**, perché quelle impostazioni non passano dalla Development alla Production.
+
+Le chiavi Production non funzionano sugli indirizzi `…vercel.app`. Per questo le Preview continueranno a usare le chiavi Development.
 
 ## 3. Variabili su Vercel (solo Preview)
 
@@ -69,4 +96,5 @@ Se qualcosa non va, dimmi cosa vedi (schermata o messaggio, mai le chiavi).
 - In locale e nei test l'accesso di Clerk è sostituito da un modulo di prova (`AUTH_MODE=stub`), che esiste solo fuori da Vercel. Su Vercel la modalità di prova viene rifiutata dalla validazione delle variabili.
 - Con `BETA_APP_ENABLED` diverso da `true`, Clerk non viene caricato affatto: il sito pubblico funziona anche senza chiavi.
 - In produzione, con `BETA_APP_ENABLED=true`, il build fallisce se mancano `COOKIE_SECRET`, `CLERK_SECRET_KEY` o `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`.
+- Indirizzi: `path`, `signUpUrl`/`signInUrl` e `fallbackRedirectUrl` sono passati come proprietà a `<SignIn />`/`<SignUp />` per ogni lingua, e il proxy reindirizza da solo a `/{locale}/sign-in`. Per questo non servono `NEXT_PUBLIC_CLERK_SIGN_IN_URL` né le impostazioni Paths del pannello. Le chiavi Development sono quelle indicate da Clerk per gli indirizzi Preview dell'host (https://clerk.com/docs/guides/development/managing-environments). Google in Development usa credenziali condivise (https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google).
 - Riferimenti Clerk usati: quickstart Next.js (https://clerk.com/docs/nextjs/getting-started/quickstart), `clerkMiddleware` con next-intl (https://clerk.com/docs/reference/nextjs/clerk-middleware), pagina di accesso personalizzata (https://clerk.com/docs/nextjs/guides/development/custom-sign-in-or-up-page), `auth()` (https://clerk.com/docs/reference/nextjs/app-router/auth).
