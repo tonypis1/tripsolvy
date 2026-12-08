@@ -25,6 +25,7 @@ import {
   revokeInvite,
   type InviteDeps,
 } from "@/server/invites/service";
+import { reserve, settle } from "@/server/quota/reserve";
 import {
   closeTestDb,
   createTestDb,
@@ -261,6 +262,33 @@ describe("invites service (PGlite)", () => {
       .from(entitlements)
       .where(eq(entitlements.userId, userId));
     expect(again).toMatchObject({ creditsNow: 3, creditsCheck: 2 });
+  });
+
+  it("redemption after a refunded anonymous Check keeps creditsCheck === 3", async () => {
+    const code = await oneInvite();
+    const opened = await openInvite(code, "ip-1", deps);
+    const anonId = opened.ok ? opened.anonId! : "";
+    const quotaDeps = {
+      db,
+      now: () => new Date(),
+      budgetLevel: async () => "ok" as const,
+    };
+    const reserved = await reserve(
+      { kind: "anon", anonId },
+      "check",
+      "lisbon",
+      quotaDeps,
+    );
+    if (!reserved.ok) throw new Error("expected the anonymous credit");
+    await settle(reserved.requestId, "refunded", {}, quotaDeps);
+
+    const { userId } = await ensureUser("user_r", "en", db);
+    expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
+    const [grant] = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.userId, userId));
+    expect(grant).toMatchObject({ creditsNow: 3, creditsCheck: 3 });
   });
 
   it("redemption without anonymous use keeps the full free credits", async () => {
