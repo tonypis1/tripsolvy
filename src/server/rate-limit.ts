@@ -11,22 +11,24 @@ type Window = `${number} ${"m" | "h"}`;
 /**
  * Named sliding-window policies. IPs get more room than emails: several people
  * can share one IP (offices, mobile carriers, NAT), while one address needs few
- * attempts. `ai*` policies guard the AI budget and fail closed (see below).
+ * attempts. `failClosed` decides what an Upstash error does (see below): the AI
+ * policies guard the budget and the invite policy guards codes against brute
+ * force, so they refuse; the waitlist allows.
  */
 export const RATE_POLICIES = {
-  waitlistIp: { requests: 20, window: "10 m" },
-  waitlistEmail: { requests: 5, window: "10 m" },
-  aiUser: { requests: 10, window: "10 m" },
-  aiAnonIp: { requests: 2, window: "24 h" },
-  inviteIp: { requests: 5, window: "10 m" },
-} as const satisfies Record<string, { requests: number; window: Window }>;
+  waitlistIp: { requests: 20, window: "10 m", failClosed: false },
+  waitlistEmail: { requests: 5, window: "10 m", failClosed: false },
+  aiUser: { requests: 10, window: "10 m", failClosed: true },
+  aiAnonIp: { requests: 2, window: "24 h", failClosed: true },
+  inviteIp: { requests: 5, window: "10 m", failClosed: true },
+} as const satisfies Record<
+  string,
+  { requests: number; window: Window; failClosed: boolean }
+>;
 
 export type RatePolicy = keyof typeof RATE_POLICIES;
 
 const POLICIES = Object.keys(RATE_POLICIES) as RatePolicy[];
-
-/** Budget-protecting policies: an Upstash error refuses instead of allowing. */
-const failsClosed = (policy: RatePolicy) => policy.startsWith("ai");
 
 const UNIT_MS = { m: 60_000, h: 3_600_000 } as const;
 
@@ -64,7 +66,13 @@ export function createMemoryRateLimiter({
   };
 }
 
-type UpstashLike = { limit(key: string): Promise<{ success: boolean }> };
+type UpstashLike = {
+  limit(key: string): Promise<{ success: boolean; reason?: string }>;
+};
+
+class UpstashTimeout extends Error {
+  override name = "UpstashTimeout";
+}
 
 type UpstashConfig = {
   url: string;
@@ -92,8 +100,8 @@ function defaultUpstash({
     redis: new Redis({ url, token, enableTelemetry: false }),
     limiter: Ratelimit.slidingWindow(requests, window),
     prefix,
-    // On a slow Redis the request passes after 1 s; the error path then decides
-    // (fail open for the waitlist, fail closed for AI).
+    // On a slow Redis Upstash answers success with reason "timeout" after 1 s;
+    // createRateLimiters treats that as an error (per-policy failClosed flag).
     timeout: 1000,
     analytics: false,
     enableTelemetry: false,
@@ -105,10 +113,11 @@ function defaultUpstash({
  * policy so policies never share state. Upstash when configured, under either
  * variable naming; otherwise in-memory fallbacks, refused in production.
  *
- * On an Upstash error one scrubbed line is logged, then: waitlist and invite
- * policies fail open (a Redis outage must not take sign-up down; the honeypot,
- * per-email send cap and cooldown still bound abuse), `ai*` policies fail
- * closed (the AI budget is at stake, so the request is refused).
+ * On an Upstash error one scrubbed line is logged, then the policy's
+ * `failClosed` flag decides: waitlist policies fail open (a Redis outage must
+ * not take sign-up down; the honeypot, per-email send cap and cooldown still
+ * bound abuse); the AI policies (budget) and `inviteIp` (invite-code brute
+ * force) fail closed and the request is refused.
  */
 export function createRateLimiters(
   env: ServerEnv,
@@ -149,9 +158,13 @@ export function createRateLimiters(
   const log = deps.log ?? ((message: string) => console.error(message));
   return async (policy, key) => {
     try {
-      return (await upstash[policy].limit(key)).success;
+      const result = await upstash[policy].limit(key);
+      // On a timeout Upstash lets the request pass; route it through the error path
+      // so fail-closed policies still refuse.
+      if (result.reason === "timeout") throw new UpstashTimeout();
+      return result.success;
     } catch (error) {
-      const closed = failsClosed(policy);
+      const closed = RATE_POLICIES[policy].failClosed;
       log(
         `[rate-limit] Upstash unavailable for ${policy}, ${closed ? "refusing" : "allowing"}: ${describeError(error)}`,
       );

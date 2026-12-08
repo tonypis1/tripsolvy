@@ -14,11 +14,11 @@ const env = (overrides: Partial<ServerEnv> = {}) =>
 describe("RATE_POLICIES", () => {
   it("holds the named policies", () => {
     expect(RATE_POLICIES).toEqual({
-      waitlistIp: { requests: 20, window: "10 m" },
-      waitlistEmail: { requests: 5, window: "10 m" },
-      aiUser: { requests: 10, window: "10 m" },
-      aiAnonIp: { requests: 2, window: "24 h" },
-      inviteIp: { requests: 5, window: "10 m" },
+      waitlistIp: { requests: 20, window: "10 m", failClosed: false },
+      waitlistEmail: { requests: 5, window: "10 m", failClosed: false },
+      aiUser: { requests: 10, window: "10 m", failClosed: true },
+      aiAnonIp: { requests: 2, window: "24 h", failClosed: true },
+      inviteIp: { requests: 5, window: "10 m", failClosed: true },
     });
   });
 });
@@ -126,6 +126,20 @@ describe("createRateLimiters", () => {
     expect(seen["rl:aiAnonIp"]).toEqual(["ip:yes"]);
   });
 
+  it("treats an Upstash timeout pass like an error: fail-closed policies refuse", async () => {
+    const log = vi.fn();
+    const limit = createRateLimiters(upstashEnv(), {
+      createUpstash: () => ({
+        limit: async () => ({ success: true, reason: "timeout" as const }),
+      }),
+      log,
+    });
+    expect(await limit("inviteIp", "k")).toBe(false);
+    expect(await limit("aiUser", "k")).toBe(false);
+    expect(await limit("waitlistIp", "k")).toBe(true);
+    expect(String(log.mock.calls[0]![0])).toContain("refusing");
+  });
+
   describe("on an Upstash error", () => {
     const failure = Object.assign(
       new Error("connect ECONNREFUSED with key email:secret-key"),
@@ -156,11 +170,13 @@ describe("createRateLimiters", () => {
       expect(line).not.toContain("ECONNREFUSED");
     });
 
-    it("fails closed for ai policies, logging a scrubbed line", async () => {
+    it("fails closed for ai and invite policies, logging a scrubbed line", async () => {
       const { limit, log } = failing();
       expect(await limit("aiUser", "secret-key")).toBe(false);
       expect(await limit("aiAnonIp", "secret-key")).toBe(false);
-      expect(log).toHaveBeenCalledTimes(2);
+      // A Redis outage must not open invite-code brute force.
+      expect(await limit("inviteIp", "secret-key")).toBe(false);
+      expect(log).toHaveBeenCalledTimes(3);
       const line = String(log.mock.calls[0]![0]);
       expect(line).toContain("UpstashError");
       expect(line).toContain("refusing");
