@@ -52,6 +52,8 @@ founder's approval.
 
 ### Photos
 
+Step-by-step guide for the founder (Italian): `docs/guides/eval-photos.it.md`.
+
 Photos are not in the repo (it is public, and photos need a licence). Put each file in
 `.tmp/evals/photos/` (git-ignored) with exactly the name below. JPEG, PNG or WebP, any
 size under 4 MB. Use a real photo you took or one with a licence that allows this use,

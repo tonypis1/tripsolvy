@@ -12,6 +12,14 @@ I prezzi sono in euro. Ogni voce ha una fonte pubblica (la pagina web da cui vie
 2. Controlla soprattutto le voci con un intervallo molto largo: sono quelle dove l'avviso del Check sarà meno preciso.
 3. Se conosci un prezzo che manca e hai una fonte pubblica, mandamela.
 
+## Tre punti su cui mi serve una tua decisione
+
+1. **Taxi a Lisbona.** La nuova tariffa nazionale (scatto 2,00 euro, 0,58 euro al km) è in fase di introduzione e non ho trovato la data esatta da cui vale ovunque. Proposta: la teniamo, perché è quella ufficiale più recente; se in quel periodo trovi a Lisbona tassametri con la tariffa vecchia, me lo dici e la aggiorno.
+2. **Taxi Orly → Parigi riva destra: 45 o 44 euro?** Una fonte dice 45, un'altra 44. Proposta: teniamo 45 (il valore più alto evita di dire "troppo caro" a un tassista onesto).
+3. **Prezzi presi da guide e medie (Numbeo, blog di viaggio).** I biglietti dei mezzi e molti musei arrivano da pagine ufficiali; cibo e bevande no, perché un listino ufficiale non esiste. Proposta: li teniamo, perché il Check li presenta sempre come stima e abbassa la sicurezza quando l'intervallo è largo.
+
+Basta che mi scrivi "ok ai tre punti" oppure quale cambiare.
+
 ## Come chiedere una modifica
 
 Scrivimi in chat, per esempio: "Roma, supplì: il prezzo tipico è 2,00-3,00 euro, fonte: (link)". Indica città, voce, nuovo prezzo e (se puoi) il link. Io aggiorno il file e la data di controllo. Se non c'è una fonte, valuto insieme a te se lasciare la voce fuori.
