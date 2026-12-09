@@ -1,0 +1,301 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// The e2e server runs with BETA_APP_ENABLED=true, the auth stub and no AI key. The
+// model is replaced by a scripted fake chosen with the x-test-ai-script header, which
+// the server honours only in stub mode (src/server/check/ai-scripts.ts). Each test is
+// its own signed-in, invited stub user with the 3 free Check credits; the invite comes
+// from the stub-only /api/test/invites endpoint, opened from the test's own client IP
+// (like invite.spec.ts) so the per-IP invite limit never interferes.
+
+const MENU = "tests/fixtures/menu.jpg";
+const UNSUPPORTED = "tests/fixtures/unsupported.jpg";
+const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+const COPY = {
+  it: {
+    verdict: /Rosso/,
+    estimate: "È una stima basata sui dati disponibili, non una certezza.",
+    saved: /potenzialmente risparmiati/,
+    unsupported: /non posso valutare questa foto/i,
+    again: "Controlla un'altra foto",
+    submit: "Controlla questa foto",
+    photo: "Scatta o scegli una foto",
+    noCharge: /nessun addebito reale/,
+    notHelpful: "Non utile",
+    thanks: /Grazie/,
+    useLocation: "Usa la mia posizione",
+    notNow: "Non ora",
+    allow: "Usa la posizione",
+    city: "Città",
+  },
+  en: {
+    verdict: /Red/,
+    estimate: "This is an estimate based on available data, not a certainty.",
+    saved: /potentially saved/,
+    unsupported: /can't judge this photo/i,
+    again: "Check another photo",
+    submit: "Check this photo",
+    photo: "Take or choose a photo",
+    noCharge: /no real charge/,
+    notHelpful: "Not helpful",
+    thanks: /Thanks/,
+    useLocation: "Use my location",
+    notNow: "Not now",
+    allow: "Use location",
+    city: "City",
+  },
+} as const;
+
+let users = 0;
+
+async function signInInvited(page: Page, baseURL: string) {
+  users += 1;
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({
+    "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}`,
+  });
+  await page.context().addCookies([
+    {
+      name: "ts_test_user",
+      value: `e2e_check_${process.pid}_${Date.now()}_${users}`,
+      url: baseURL,
+    },
+  ]);
+  const created = await page.request.post("/api/test/invites");
+  const { code } = (await created.json()) as { code: string };
+  // A signed-in user opening the link goes to the app, whose layout redeems the code.
+  await page.goto(`/en/invite/${code}`);
+  await expect(page).toHaveURL(/\/en\/app$/);
+}
+
+/** Every /api/check call carries the script the test currently wants. */
+async function scriptAi(page: Page) {
+  const state = { script: "menu_ok" };
+  await page.route("**/api/check", (route) =>
+    route.continue({
+      headers: {
+        ...route.request().headers(),
+        "x-test-ai-script": state.script,
+      },
+    }),
+  );
+  return state;
+}
+
+async function openCheck(page: Page, locale: "en" | "it") {
+  await page.goto(`/${locale}/app/check`);
+  await expect(page.locator("a[data-ready]").first()).toBeAttached();
+}
+
+async function submitPhoto(page: Page, locale: "en" | "it", file = MENU) {
+  await page.getByLabel(COPY[locale].photo).setInputFiles(file);
+  await page.getByRole("button", { name: COPY[locale].submit }).click();
+}
+
+test.describe("Check (stub, scripted AI)", () => {
+  // Each test signs up, resizes a photo in the browser and calls the app a few times.
+  test.describe.configure({ timeout: 90_000 });
+
+  test("a menu photo gives the verdict card with the estimate line and the thumbs save feedback (it)", async ({
+    page,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    await scriptAi(page);
+    await openCheck(page, "it");
+    await submitPhoto(page, "it");
+
+    const verdict = page.getByRole("heading", {
+      level: 2,
+      name: COPY.it.verdict,
+    });
+    await expect(verdict).toBeVisible();
+    // Focus moves to the verdict so a keyboard or screen-reader user lands on it.
+    await expect(verdict).toBeFocused();
+    await expect(page.getByText(COPY.it.estimate)).toBeVisible();
+    await expect(page.getByText(COPY.it.saved)).toBeVisible();
+    await expect(page.getByText("Espresso")).toBeVisible();
+
+    const feedback = page.waitForResponse(
+      (response) =>
+        /\/api\/requests\/[0-9a-f-]+\/feedback$/.test(response.url()) &&
+        response.request().method() === "POST",
+    );
+    const down = page.getByRole("button", { name: COPY.it.notHelpful });
+    await down.click();
+    const response = await feedback;
+    expect(response.status()).toBe(200);
+    expect(response.request().postDataJSON()).toEqual({ feedback: "down" });
+    await expect(down).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByText(COPY.it.thanks)).toBeVisible();
+  });
+
+  test("the verdict card reads in English too", async ({ page, baseURL }) => {
+    await signInInvited(page, baseURL!);
+    await scriptAi(page);
+    await openCheck(page, "en");
+    await submitPhoto(page, "en");
+    await expect(
+      page.getByRole("heading", { level: 2, name: COPY.en.verdict }),
+    ).toBeVisible();
+    await expect(page.getByText(COPY.en.estimate)).toBeVisible();
+    await expect(page.getByText(COPY.en.saved)).toBeVisible();
+  });
+
+  test("an unsupported photo is explained and costs no credit; the 4th real Check meets the paywall", async ({
+    page,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    const ai = await scriptAi(page);
+    await openCheck(page, "it");
+
+    ai.script = "unsupported";
+    await submitPhoto(page, "it", UNSUPPORTED);
+    await expect(
+      page.getByRole("alert").filter({ hasText: COPY.it.unsupported }),
+    ).toBeVisible();
+
+    // The refused photo was refunded: all 3 free credits are still there.
+    ai.script = "menu_ok";
+    for (let i = 0; i < 3; i += 1) {
+      await submitPhoto(page, "it");
+      await expect(
+        page.getByRole("heading", { level: 2, name: COPY.it.verdict }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: COPY.it.again }).click();
+    }
+
+    await submitPhoto(page, "it");
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Check gratuiti/ }),
+    ).toBeVisible();
+    await expect(page.getByText(COPY.it.noCharge).first()).toBeVisible();
+    await expect(page.getByText(/4,99.€/)).toBeVisible();
+    await expect(page.getByText(/2,99.€/)).toBeVisible();
+    await expect(page.getByText(/39.€ all'anno/)).toBeVisible();
+    // Checkout opens in Task 17: the buttons exist but are disabled.
+    for (const button of await page
+      .getByRole("button", { name: "Acquista" })
+      .all()) {
+      await expect(button).toBeDisabled();
+    }
+  });
+
+  test("keyboard only: picker, city, note and submit are reachable in order and the result takes focus", async ({
+    page,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    await scriptAi(page);
+    await openCheck(page, "en");
+
+    const photo = page.getByLabel(COPY.en.photo);
+    await photo.focus();
+    await photo.setInputFiles(MENU);
+    const submit = page.getByRole("button", { name: COPY.en.submit });
+    const visited: string[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      await page.keyboard.press("Tab");
+      visited.push(
+        await page.evaluate(
+          () =>
+            document.activeElement?.getAttribute("name") ??
+            document.activeElement?.tagName ??
+            "",
+        ),
+      );
+      if (await submit.evaluate((el) => el === document.activeElement)) break;
+    }
+    await expect(submit).toBeFocused();
+    expect(visited).toContain("city");
+    expect(visited).toContain("context");
+
+    await page.keyboard.press("Enter");
+    await expect(
+      page.getByRole("heading", { level: 2, name: COPY.en.verdict }),
+    ).toBeFocused();
+
+    // Tab reaches the thumbs; Space presses one.
+    const up = page.getByRole("button", { name: "Helpful", exact: true });
+    for (let i = 0; i < 12; i += 1) {
+      if (await up.evaluate((el) => el === document.activeElement)) break;
+      await page.keyboard.press("Tab");
+    }
+    await expect(up).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(up).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("location fills the city only after the explainer and consent", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 48.8566, longitude: 2.3522 });
+    await scriptAi(page);
+    await openCheck(page, "it");
+
+    const city = page.getByLabel(COPY.it.city, { exact: true });
+    await expect(city).toHaveValue("rome");
+
+    // Declining keeps the picker as it was and never asks the browser.
+    await page.getByRole("button", { name: COPY.it.useLocation }).click();
+    await expect(
+      page.getByRole("heading", { name: /posizione/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/non la salviamo/i)).toBeVisible();
+    await page.getByRole("button", { name: COPY.it.notNow }).click();
+    await expect(city).toHaveValue("rome");
+
+    await page.getByRole("button", { name: COPY.it.useLocation }).click();
+    await page.getByRole("button", { name: COPY.it.allow }).click();
+    await expect(city).toHaveValue("paris");
+  });
+
+  test("axe passes on the form, the verdict and the paywall; no horizontal scroll at 360 px", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await signInInvited(page, baseURL!);
+    const ai = await scriptAi(page);
+    await openCheck(page, "it");
+
+    const audit = async () => {
+      expect(
+        (await new AxeBuilder({ page }).withTags(TAGS).analyze()).violations,
+      ).toEqual([]);
+      const overflow = await page.evaluate(
+        () =>
+          document.documentElement.scrollWidth -
+          document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    };
+
+    await audit();
+    await submitPhoto(page, "it");
+    await expect(
+      page.getByRole("heading", { level: 2, name: COPY.it.verdict }),
+    ).toBeVisible();
+    await audit();
+
+    // Spend the other 2 credits, then the paywall.
+    for (let i = 0; i < 2; i += 1) {
+      await page.getByRole("button", { name: COPY.it.again }).click();
+      await submitPhoto(page, "it");
+      await expect(
+        page.getByRole("heading", { level: 2, name: COPY.it.verdict }),
+      ).toBeVisible();
+    }
+    await page.getByRole("button", { name: COPY.it.again }).click();
+    ai.script = "menu_ok";
+    await submitPhoto(page, "it");
+    await expect(page.getByText(COPY.it.noCharge).first()).toBeVisible();
+    await audit();
+  });
+});

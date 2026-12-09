@@ -68,3 +68,25 @@ export async function resolveTrip(
   if (!row) throw new Error("resolveTrip: no trip row");
   return row.id;
 }
+
+/**
+ * The city of the owner's current trip (latest trip, last request under 72 h ago), or
+ * null. Used to pre-select the city in Check.
+ */
+export async function activeTripCity(
+  owner: TripOwner,
+  now: Date,
+  db: Db,
+): Promise<CityCode | null> {
+  const column = sql.raw("userId" in owner ? "user_id" : "anon_id");
+  const ownerId = "userId" in owner ? owner.userId : owner.anonId;
+  const result = (await db.execute(sql`
+    select city_code from trips
+    where ${column} = ${ownerId}::uuid
+      and coalesce(last_request_at, started_at)
+        > ${now.toISOString()}::timestamptz - make_interval(hours => ${TRIP_IDLE_HOURS}::int)
+    order by coalesce(last_request_at, started_at) desc, started_at desc
+    limit 1
+  `)) as unknown as Rows<{ city_code: CityCode }>;
+  return result.rows[0]?.city_code ?? null;
+}
