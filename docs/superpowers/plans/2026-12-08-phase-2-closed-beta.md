@@ -553,6 +553,40 @@
 - [ ] **Step 4:** PASS.
 - [ ] **Step 5: Commit** — `feat: add OpenStreetMap places, weather and walking-time providers`
 
+### Task 12b: Local copy of the OpenStreetMap places for the launch cities (D42)
+
+> **Why (D42, 2026-12-09):** the public Overpass servers answered in 42 s, then with 502 errors for several minutes, during Claude's live check. Now cannot wait on them per request. The five launch cities therefore read places from a **local copy in Neon**, refreshed by the daily cron (one city per day, in rotation); a failed refresh keeps the old rows and is retried the next day. City `other` still asks Overpass live, with a short timeout and the friendly `places_failed` error.
+
+**Files:**
+- Create: `src/server/places/{store.ts,refresh.ts,local.ts,composite.ts}`, `src/app/api/cron/places-refresh/route.ts`, `scripts/admin/places.ts`, migration `drizzle/0004_*.sql` (generated with `pnpm db:generate`)
+- Modify: `src/server/db/schema.ts` (`osm_places`), `src/server/places/provider.ts` (the `osm` provider becomes the composite), `src/server/places/overpass.ts` (several endpoints, tried in order), `vercel.json` (second daily cron), `package.json` (`admin:places`), `README.md` (admin script + migration note)
+- Test: `tests/unit/places-store.test.ts`, `tests/unit/places-refresh.test.ts`, `tests/unit/places-composite.test.ts`
+
+**Interfaces:**
+- Table `osm_places`: `id text primary key` (`osm:node:123`), `city text not null` (launch city codes only, check constraint), `lat double precision not null`, `lng double precision not null`, `name text not null`, `tags jsonb not null` (only the keys the app reads: amenity, tourism, historic, leisure, cuisine, opening_hours), `refreshed_at timestamptz not null`; index on `(city, lat)`.
+- `refreshCity(city, deps): Promise<{ upserted: number; deleted: number }>`:
+  - one Overpass query for the city: radius 6 km around `LAUNCH_CITIES[city]`, all intents' tags, `name` required, `[timeout:180]`;
+  - upsert every element (one `insert … on conflict (id) do update` per batch of ≤ 500), then delete that city's rows with `refreshed_at` older than this run (the place left OSM);
+  - zero elements, a non-200 or a timeout → throws and changes nothing (never wipe a city because the server failed).
+- Overpass endpoints, tried in order until one answers 200: `OVERPASS_URL` if set, then `https://overpass-api.de/api/interpreter`, `https://overpass.private.coffee/api/interpreter`, `https://overpass.kumi.systems/api/interpreter`. A 200 whose body is not JSON (the HTML error page) counts as a failure.
+- Cron `GET /api/cron/places-refresh` (same `CRON_SECRET` check as `waitlist-purge`), schedule `30 3 * * *`: refreshes the launch city whose newest `refreshed_at` is oldest (never-refreshed first); `maxDuration` within the Hobby limit; logs through `log.ts`.
+- `pnpm admin:places refresh [--city rome]` (all five without `--city`), `pnpm admin:places stats` (rows and last refresh per city).
+- `LocalPlacesProvider` implements `PlacesProvider`: reads the city's rows inside the bounding box of the radius, keeps those within the radius (haversine), maps them with the same intent filter and hours rules as the Overpass adapter (share the mapping code, do not copy it).
+- `CompositePlacesProvider`: `nearestLaunchCity(lat, lng)` is a launch city → local; `other` → live Overpass (8 s timeout). A launch city with no rows yet → live Overpass as a fallback.
+- OSM data may be stored (ODbL); the attribution stays in the UI (Task 14).
+
+- [ ] **Step 1: Failing tests** (PGlite, fetch mocked):
+  - refresh upserts a fixture, a second run with one place missing deletes it, and a failed fetch (502, HTML body, zero elements) leaves the rows untouched;
+  - endpoint fallback: the first endpoint 502 → the second is used;
+  - the cron picks the never-refreshed city first, then the stalest;
+  - the local provider returns only places inside the radius and drops unparsable hours, like the Overpass adapter;
+  - the composite sends a Lisbon point to the local store and a point in Bologna to Overpass.
+- [ ] **Step 2:** FAIL.
+- [ ] **Step 3:** Implement; `pnpm db:generate` for the migration.
+- [ ] **Step 4:** PASS.
+- [ ] **Step 5: Commit** — `feat: keep a local copy of OpenStreetMap places for the launch cities`
+- Founder steps (in the Block C PR): apply migration 0004 on the preview branch first, then production, each on the founder's OK; then run the first refresh.
+
 ### Task 13: Now service and API
 
 **Files:**
