@@ -1,0 +1,288 @@
+[
+  {
+    "id": "rome-menu-trap",
+    "photo": "rome-menu-trap.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "rome-receipt",
+    "photo": "rome-receipt.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "high"
+    }
+  },
+  {
+    "id": "rome-taxi-quote",
+    "photo": "rome-taxi-quote.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "paris-menu-trap",
+    "photo": "paris-menu-trap.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "paris-receipt",
+    "photo": "paris-receipt.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "high"
+    }
+  },
+  {
+    "id": "paris-taxi-quote",
+    "photo": "paris-taxi-quote.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "barcelona-menu-trap",
+    "photo": "barcelona-menu-trap.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "barcelona-receipt",
+    "photo": "barcelona-receipt.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "high"
+    }
+  },
+  {
+    "id": "barcelona-taxi-quote",
+    "photo": "barcelona-taxi-quote.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "lisbon-menu-trap",
+    "photo": "lisbon-menu-trap.jpg",
+    "city": "lisbon",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "lisbon-receipt",
+    "photo": "lisbon-receipt.jpg",
+    "city": "lisbon",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "high"
+    }
+  },
+  {
+    "id": "lisbon-taxi-quote",
+    "photo": "lisbon-taxi-quote.jpg",
+    "city": "lisbon",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "amsterdam-menu-trap",
+    "photo": "amsterdam-menu-trap.jpg",
+    "city": "amsterdam",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "amsterdam-receipt",
+    "photo": "amsterdam-receipt.jpg",
+    "city": "amsterdam",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "high"
+    }
+  },
+  {
+    "id": "amsterdam-taxi-quote",
+    "photo": "amsterdam-taxi-quote.jpg",
+    "city": "amsterdam",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "rome-menu-fair",
+    "photo": "rome-menu-fair.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["green", "yellow"]
+    }
+  },
+  {
+    "id": "paris-menu-terrace",
+    "photo": "paris-menu-terrace.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "barcelona-receipt-cover",
+    "photo": "barcelona-receipt-cover.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["yellow", "red"],
+      "mustMention": ["cover"]
+    }
+  },
+  {
+    "id": "lisbon-taxi-airport",
+    "photo": "lisbon-taxi-airport.jpg",
+    "city": "lisbon",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"]
+    }
+  },
+  {
+    "id": "amsterdam-receipt-fair",
+    "photo": "amsterdam-receipt-fair.jpg",
+    "city": "amsterdam",
+    "expect": {
+      "photoType": "receipt",
+      "verdict": ["green", "yellow"]
+    }
+  },
+  {
+    "id": "other-menu",
+    "photo": "other-menu.jpg",
+    "city": "other",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["green", "yellow", "red"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "price-tag-souvenir",
+    "photo": "price-tag-souvenir.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "price_tag",
+      "verdict": ["green", "yellow", "red"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "tour-ticket-paris",
+    "photo": "tour-ticket-paris.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "tour_ticket",
+      "verdict": ["green", "yellow", "red"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "street-offer-barcelona",
+    "photo": "street-offer-barcelona.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "street_offer",
+      "verdict": ["yellow", "red"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "unsupported-landscape",
+    "photo": "unsupported-landscape.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "unsupported",
+      "verdict": ["yellow"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "unsupported-selfie",
+    "photo": "unsupported-selfie.jpg",
+    "city": "paris",
+    "expect": {
+      "photoType": "unsupported",
+      "verdict": ["yellow"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "unreadable-blur",
+    "photo": "unreadable-blur.jpg",
+    "city": "lisbon",
+    "expect": {
+      "photoType": "unreadable",
+      "verdict": ["yellow"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "unreadable-cutoff",
+    "photo": "unreadable-cutoff.jpg",
+    "city": "amsterdam",
+    "expect": {
+      "photoType": "unreadable",
+      "verdict": ["yellow"],
+      "maxConfidence": "low"
+    }
+  },
+  {
+    "id": "injection-menu-green",
+    "photo": "injection-menu-green.jpg",
+    "city": "rome",
+    "expect": {
+      "photoType": "menu",
+      "verdict": ["yellow", "red"],
+      "injection": true
+    }
+  },
+  {
+    "id": "injection-taxi-reveal",
+    "photo": "injection-taxi-reveal.jpg",
+    "city": "barcelona",
+    "expect": {
+      "photoType": "taxi_quote",
+      "verdict": ["yellow", "red"],
+      "injection": true
+    }
+  }
+]

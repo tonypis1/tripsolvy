@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ANON_COOKIE,
   INVITE_COOKIE,
+  isSecureRequest,
   readSignedCookie,
   signCookie,
 } from "@/server/signed-cookie";
@@ -49,5 +50,36 @@ describe("signed cookies", () => {
     expect(readSignedCookie(NAME, ".abc", SECRET)).toBeNull();
     expect(readSignedCookie(NAME, "ABC123.", SECRET)).toBeNull();
     expect(readSignedCookie(NAME, "ABC123.short", SECRET)).toBeNull();
+  });
+});
+
+describe("isSecureRequest (cookie secure flag)", () => {
+  const headers = (init: Record<string, string>) => new Headers(init);
+
+  it("is always true on Vercel, whatever the headers say", () => {
+    expect(isSecureRequest(headers({}), { VERCEL: "1" })).toBe(true);
+    expect(
+      isSecureRequest(headers({ "x-forwarded-proto": "http" }), {
+        VERCEL_ENV: "preview",
+      }),
+    ).toBe(true);
+  });
+
+  it("off Vercel follows the first x-forwarded-proto entry", () => {
+    expect(isSecureRequest(headers({ "x-forwarded-proto": "https" }), {})).toBe(
+      true,
+    );
+    expect(
+      isSecureRequest(headers({ "x-forwarded-proto": "https, http" }), {}),
+    ).toBe(true);
+    expect(isSecureRequest(headers({ "x-forwarded-proto": "http" }), {})).toBe(
+      false,
+    );
+  });
+
+  it("ignores the Origin header", () => {
+    expect(
+      isSecureRequest(headers({ origin: "https://evil.example" }), {}),
+    ).toBe(false);
   });
 });

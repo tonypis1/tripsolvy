@@ -1,0 +1,401 @@
+{
+  "city": "barcelona",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 2.8,
+    "perKmEur": 1.35,
+    "nightSurchargeEur": null,
+    "airportFlatEur": {
+      "airport_origin_minimum": 21,
+      "airport_to_cruise_port": 46
+    },
+    "source": "https://taxi.amb.cat/en/usuaris/tarifes-del-taxi",
+    "checkedAt": "2026-12-08"
+  },
+  "items": [
+    {
+      "key": "espresso_bar",
+      "label": {
+        "en": "Espresso or tallat (coffee with a dash of milk) at a bar",
+        "it": "Caffè o tallat (caffè con goccia di latte) al bar"
+      },
+      "unit": "cup",
+      "minEur": 1.5,
+      "maxEur": 2.2,
+      "source": "https://en.ara.cat/society/the-map-of-the-coffee-with-milk-in-barcelona-where-is-it-more-expensive_1_5877842.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 1.75,
+      "maxEur": 4,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 1.3,
+      "maxEur": 2,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.27,
+      "maxEur": 1.95,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soft_drink_restaurant",
+      "label": {
+        "en": "Soft drink 0.33 l at a restaurant",
+        "it": "Bibita analcolica 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2,
+      "maxEur": 3,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l",
+        "it": "Birra alla spina 0,5 l"
+      },
+      "unit": "glass",
+      "minEur": 2.5,
+      "maxEur": 5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra importata 0,33 l in bottiglia al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 3,
+      "maxEur": 6,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Mid-range bottle of wine at a supermarket",
+        "it": "Bottiglia di vino di fascia media al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 4,
+      "maxEur": 12,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "person",
+      "minEur": 12,
+      "maxEur": 25,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant, no drinks",
+        "it": "Pasto di tre portate per due in un ristorante di fascia media, bevande escluse"
+      },
+      "unit": "two people",
+      "minEur": 45,
+      "maxEur": 80,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menu fast food"
+      },
+      "unit": "meal",
+      "minEur": 10,
+      "maxEur": 15,
+      "source": "https://www.numbeo.com/cost-of-living/in/Barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "menu_del_dia",
+      "label": {
+        "en": "Menú del día (set lunch)",
+        "it": "Menú del día (pranzo a prezzo fisso)"
+      },
+      "unit": "person",
+      "minEur": 11.25,
+      "maxEur": 15.7,
+      "source": "https://en.ara.cat/economy/catalonia-among-the-communities-where-the-restaurant-menu-of-the-day-is-most-expensive_1_5887326.html",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sangria_litre",
+      "label": {
+        "en": "Sangria, 1 litre jug",
+        "it": "Sangria, caraffa da 1 litro"
+      },
+      "unit": "jug",
+      "minEur": 11,
+      "maxEur": 12,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "paella_restaurant",
+      "label": {
+        "en": "Paella at a restaurant",
+        "it": "Paella al ristorante"
+      },
+      "unit": "dish",
+      "minEur": 17,
+      "maxEur": 22,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cheese_plate",
+      "label": {
+        "en": "Cheese plate",
+        "it": "Tagliere di formaggi"
+      },
+      "unit": "plate",
+      "minEur": 13,
+      "maxEur": 14,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_glass_restaurant",
+      "label": {
+        "en": "Glass of wine at a restaurant",
+        "it": "Calice di vino al ristorante"
+      },
+      "unit": "glass",
+      "minEur": 3,
+      "maxEur": 5,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "shawarma",
+      "label": {
+        "en": "Shawarma",
+        "it": "Shawarma"
+      },
+      "unit": "piece",
+      "minEur": 3.5,
+      "maxEur": 5,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "kebab_lunch_set",
+      "label": {
+        "en": "Lunch set at a kebab house",
+        "it": "Menu pranzo in un kebab"
+      },
+      "unit": "meal",
+      "minEur": 8,
+      "maxEur": 10,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pizza_slice",
+      "label": {
+        "en": "Pizza slice",
+        "it": "Trancio di pizza"
+      },
+      "unit": "piece",
+      "minEur": 2,
+      "maxEur": 3,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pizza_whole_takeaway",
+      "label": {
+        "en": "Whole pizza",
+        "it": "Pizza intera"
+      },
+      "unit": "piece",
+      "minEur": 10,
+      "maxEur": 11,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "gazpacho",
+      "label": {
+        "en": "Gazpacho",
+        "it": "Gazpacho"
+      },
+      "unit": "portion",
+      "minEur": 2,
+      "maxEur": 4,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pasta_cafe",
+      "label": {
+        "en": "Pasta dish at a café-restaurant",
+        "it": "Piatto di pasta in un caffè-ristorante"
+      },
+      "unit": "dish",
+      "minEur": 10,
+      "maxEur": 12,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sandwich_ciabatta",
+      "label": {
+        "en": "Ciabatta sandwich",
+        "it": "Panino ciabatta"
+      },
+      "unit": "piece",
+      "minEur": 2.5,
+      "maxEur": 4.5,
+      "source": "https://kidvoyage.com/articles/food-prices-in-barcelona",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_single",
+      "label": {
+        "en": "Metro/bus single ticket",
+        "it": "Biglietto singolo metro/bus"
+      },
+      "unit": "ticket",
+      "minEur": 2.9,
+      "maxEur": 2.9,
+      "source": "https://www.tmb.cat/en/tarifas",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_t_casual_10",
+      "label": {
+        "en": "T-casual, 10 trips (zone 1)",
+        "it": "T-casual, 10 viaggi (zona 1)"
+      },
+      "unit": "card",
+      "minEur": 13,
+      "maxEur": 13,
+      "source": "https://www.tmb.cat/en/tarifas",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_t_dia",
+      "label": {
+        "en": "T-dia, unlimited 24 hours (zone 1)",
+        "it": "T-dia, 24 ore illimitate (zona 1)"
+      },
+      "unit": "pass",
+      "minEur": 12,
+      "maxEur": 12,
+      "source": "https://www.tmb.cat/en/tarifas",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_airport_ticket",
+      "label": {
+        "en": "Metro airport ticket (T1/T2)",
+        "it": "Biglietto metro aeroporto (T1/T2)"
+      },
+      "unit": "ticket",
+      "minEur": 5.9,
+      "maxEur": 5.9,
+      "source": "https://www.tmb.cat/en/tarifas",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sagrada_familia_basic",
+      "label": {
+        "en": "Sagrada Família basic ticket",
+        "it": "Sagrada Família, biglietto base"
+      },
+      "unit": "ticket",
+      "minEur": 26,
+      "maxEur": 26,
+      "source": "https://sagradafamilia.org/en/prices",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sagrada_familia_with_tower",
+      "label": {
+        "en": "Sagrada Família ticket with tower",
+        "it": "Sagrada Família, biglietto con torre"
+      },
+      "unit": "ticket",
+      "minEur": 36,
+      "maxEur": 36,
+      "source": "https://sagradafamilia.org/en/prices",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "park_guell_ticket",
+      "label": {
+        "en": "Park Güell monumental zone ticket",
+        "it": "Park Güell, zona monumentale"
+      },
+      "unit": "ticket",
+      "minEur": 18,
+      "maxEur": 18,
+      "source": "https://barcelonaurbana.com/en/blog/barcelona-attractions-worth-it-guide",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "casa_batllo_ticket",
+      "label": {
+        "en": "Casa Batlló ticket (online, standard tier)",
+        "it": "Casa Batlló, biglietto online (fascia standard)"
+      },
+      "unit": "ticket",
+      "minEur": 29,
+      "maxEur": 29,
+      "source": "https://barcelonaurbana.com/en/blog/barcelona-attractions-worth-it-guide",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "casa_mila_ticket",
+      "label": {
+        "en": "La Pedrera (Casa Milà) ticket",
+        "it": "La Pedrera (Casa Milà), biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 25,
+      "maxEur": 25,
+      "source": "https://barcelonaurbana.com/en/blog/barcelona-attractions-worth-it-guide",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}

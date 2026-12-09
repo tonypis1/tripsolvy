@@ -20,13 +20,16 @@
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts",
-    "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts"
+    "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts",
+    "eval:check": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.18.0",
     "@clerk/nextjs": "7.12.2",
     "@neondatabase/serverless": "1.2.2",
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
+    "@vercel/blob": "2.9.0",
     "drizzle-orm": "0.45.4",
     "lucide-react": "1.86.0",
     "marked": "18.4.0",

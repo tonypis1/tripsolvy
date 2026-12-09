@@ -469,5 +469,132 @@
       "cta": "Inizia",
       "note": "Se questo invito è già stato aperto su un altro dispositivo, ti chiederemo invece di creare un account."
     }
+  },
+  "Check": {
+    "metaTitle": "Check — beta di {brand}",
+    "title": "Controlla un prezzo",
+    "lead": "Fotografa un menù, uno scontrino, un preventivo di taxi o un cartellino prezzo e ricevi un verdetto chiaro prima di pagare.",
+    "photo": {
+      "label": "Scatta o scegli una foto",
+      "hint": "La foto viene ridotta sul tuo telefono prima di essere inviata.",
+      "chosen": "Foto pronta: {name}"
+    },
+    "city": {
+      "label": "Città",
+      "choose": "Scegli la città"
+    },
+    "cities": {
+      "rome": "Roma",
+      "paris": "Parigi",
+      "barcelona": "Barcellona",
+      "lisbon": "Lisbona",
+      "amsterdam": "Amsterdam",
+      "other": "Altrove"
+    },
+    "context": {
+      "label": "Nota (facoltativa)",
+      "hint": "Qualsiasi cosa aiuti, come \"taxi dall'aeroporto\". Al massimo {max} caratteri."
+    },
+    "optIn": "Facoltativo: lascia che {brand} tenga questa foto per migliorare Check. Senza questa spunta, la foto non viene conservata.",
+    "submit": "Controlla questa foto",
+    "pending": "Controllo in corso…",
+    "again": "Controlla un'altra foto",
+    "result": {
+      "region": "Risultato di Check",
+      "verdict": {
+        "green": "Verde: prezzo giusto",
+        "yellow": "Giallo: un po' alto",
+        "red": "Rosso: probabilmente troppo caro"
+      },
+      "betaLabel": "Beta",
+      "betaNote": "Questo tipo di foto non è ancora supportato del tutto: prendi la risposta con più cautela.",
+      "itemsTitle": "Cosa abbiamo letto",
+      "asked": "Richiesto: {amount}",
+      "typical": "Tipico a {city}: da {min} a {max}",
+      "typicalOther": "Tipico: da {min} a {max}",
+      "aiEstimate": "nostra stima, non dal nostro listino",
+      "noItems": "Non siamo riusciti a elencare i prezzi di questa foto.",
+      "hiddenTitle": "Costi nascosti",
+      "insteadTitle": "Meglio così",
+      "scamsTitle": "Attenzione a",
+      "confidence": "Quanto siamo sicuri: {level}",
+      "confidenceLevel": {
+        "high": "alta",
+        "medium": "media",
+        "low": "bassa"
+      },
+      "estimate": "È una stima basata sui dati disponibili, non una certezza.",
+      "saved": "{amount} potenzialmente risparmiati — stima",
+      "fxConverted": "I prezzi erano in {currency} e sono convertiti in euro al cambio BCE del {date}.",
+      "fxUnknown": "Non abbiamo il cambio per {currency}, quindi non elenchiamo prezzi e non contiamo risparmi. Il verdetto e i consigli restano validi."
+    },
+    "feedback": {
+      "question": "Ti è stato utile?",
+      "up": "Utile",
+      "down": "Non utile",
+      "thanks": "Grazie per il feedback.",
+      "error": "Non siamo riusciti a salvarlo. Riprova."
+    },
+    "errors": {
+      "noPhoto": "Scegli prima una foto.",
+      "noCity": "Scegli prima la città.",
+      "unsupported": "Non posso valutare questa foto: non sembra un menù, uno scontrino, un preventivo di taxi o un cartellino prezzo. Nessun credito è stato usato.",
+      "unreadable": "Non riesco a leggere questa foto. Riprova con più luce e i prezzi a fuoco. Nessun credito è stato usato.",
+      "bad_image": "Questo file non è una foto che possiamo usare. Scegli un'immagine JPEG, PNG o WebP.",
+      "too_large": "Questa foto è troppo grande. Prova con una più piccola.",
+      "bad_request": "Nella richiesta manca qualcosa. Controlla la foto e la città, poi riprova.",
+      "ai_failed": "Questa volta non siamo riusciti a darti una risposta. Nessun credito è stato usato. Riprova tra un momento.",
+      "rate_limited": "Troppe richieste in poco tempo. Aspetta qualche minuto e riprova.",
+      "fair_use": "Per ora hai raggiunto il limite di uso ragionevole del tuo pass.",
+      "budget_free_paused": "I check gratuiti sono in pausa per ora. Torna presto.",
+      "budget_all_paused": "Check è in pausa per ora. Torna presto.",
+      "unauthenticated": "La sessione è scaduta. Accedi di nuovo per continuare.",
+      "closed": "La beta è solo su invito e il tuo accesso non è attivo. Apri di nuovo il link dell'invito, oppure iscriviti alla lista d'attesa.",
+      "server_error": "Qualcosa non ha funzionato da parte nostra. Riprova tra un momento.",
+      "network": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
+      "prepare": "Non siamo riusciti a preparare questa foto. Provane un'altra."
+    }
+  },
+  "Paywall": {
+    "noCredit": {
+      "title": "Hai finito i Check gratuiti",
+      "lead": "Scegli come continuare."
+    },
+    "otherCity": {
+      "title": "Il tuo Trip Pass vale per {city}",
+      "lead": "Funziona solo a {city}. Per un Check qui, il Check Pack o l'Annuale valgono in ogni città."
+    },
+    "signUp": {
+      "title": "Crea un account per continuare",
+      "lead": "{count, plural, one {Hai ancora # Check gratuito: crea un account gratuito per usarlo.} other {Hai ancora # Check gratuiti: crea un account gratuito per usarli.}}",
+      "cta": "Crea un account"
+    },
+    "betaNoCharge": "beta — nessun addebito reale",
+    "tripPass": {
+      "name": "Trip Pass",
+      "detail": "{hours} ore dal primo uso, nella città in cui lo usi la prima volta, fino a {requests} richieste."
+    },
+    "checkPack": {
+      "name": "Check Pack",
+      "detail": "{scans} scansioni Check, nessuna scadenza."
+    },
+    "annual": {
+      "name": "Annuale",
+      "price": "{price} all'anno",
+      "detail": "Fino a {requests} richieste al mese di calendario durante la beta."
+    },
+    "buy": "Acquista",
+    "checkoutSoon": "Il pagamento apre a breve."
+  },
+  "Location": {
+    "use": "Usa la mia posizione",
+    "title": "Usare la tua posizione?",
+    "why": "La usiamo una sola volta, per scegliere la città in cui ti trovi.",
+    "notStored": "Non la salviamo e non la inviamo ai nostri server: usiamo solo la città.",
+    "alternative": "Oppure salta e scegli tu la città dalla lista.",
+    "allow": "Usa la posizione",
+    "decline": "Non ora",
+    "failed": "Non siamo riusciti a ottenere la tua posizione. Scegli la città dalla lista.",
+    "found": "Città scelta dalla tua posizione."
   }
 }

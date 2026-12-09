@@ -331,6 +331,61 @@ describe("invites service (PGlite)", () => {
     expect(grant).toMatchObject({ creditsNow: 3, creditsCheck: 3 });
   });
 
+  it("credits come with the redemption: none before, the free tier after", async () => {
+    const code = await oneInvite();
+    const { userId } = await ensureUser("user_g", "en", db);
+    expect(
+      await db
+        .select()
+        .from(entitlements)
+        .where(eq(entitlements.userId, userId)),
+    ).toHaveLength(0);
+    // Without a grant the quota refuses: nothing to spend before the invite.
+    const quotaDeps = {
+      db,
+      now: () => new Date(),
+      budgetLevel: async () => "ok" as const,
+    };
+    const refused = await reserve(
+      { kind: "user", userId, locale: "en", inviteRedeemed: false },
+      "check",
+      "rome",
+      quotaDeps,
+    );
+    expect(refused).toMatchObject({ ok: false, reason: "no_credit" });
+
+    expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
+    const grants = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.userId, userId));
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({
+      kind: "free",
+      creditsNow: 3,
+      creditsCheck: 3,
+    });
+  });
+
+  it("a user who already holds a free grant is not granted twice on redemption", async () => {
+    const code = await oneInvite();
+    const { userId } = await ensureUser("user_legacy", "en", db);
+    await db.insert(entitlements).values({
+      userId,
+      kind: "free",
+      creditsNow: 1,
+      creditsCheck: 1,
+      startsAt: new Date(),
+    });
+    expect(await redeemInvite(userId, code, deps)).toBe("redeemed");
+    const grants = await db
+      .select()
+      .from(entitlements)
+      .where(eq(entitlements.userId, userId));
+    expect(grants).toHaveLength(1);
+    expect(grants[0]).toMatchObject({ creditsNow: 1, creditsCheck: 1 });
+  });
+
   it("resolveActor: a valid, unmerged anonymous session is the anon actor", async () => {
     const code = await oneInvite();
     const opened = await startInvite(code, deps);

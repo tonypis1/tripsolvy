@@ -286,6 +286,21 @@ export const requests = pgTable(
   ],
 );
 
+// Check photos kept only when the user ticked the per-photo opt-in. Holds the storage
+// key only, never the image. Deleted with its request.
+export const photos = pgTable(
+  "photos",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    storageKey: text("storage_key").notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("photos_request_id_idx").on(table.requestId)],
+);
+
 // Monthly AI/Places spend against the ceiling, one row per 'YYYY-MM'.
 export const budgetState = pgTable(
   "budget_state",
@@ -320,4 +335,5 @@ export type AnonSessionRow = typeof anonSessions.$inferSelect;
 export type TripRow = typeof trips.$inferSelect;
 export type RequestRow = typeof requests.$inferSelect;
 export type EntitlementRow = typeof entitlements.$inferSelect;
+export type PhotoRow = typeof photos.$inferSelect;
 export type BudgetStateRow = typeof budgetState.$inferSelect;

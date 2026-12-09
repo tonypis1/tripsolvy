@@ -1,4 +1,5 @@
 import { and, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
+import { FREE_TIER } from "@/config/pricing";
 import { anonSessions, invites, waitlist } from "@/server/db/schema";
 import type { WaitlistLocale } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
@@ -115,8 +116,12 @@ export function createInviteRepository(db: Db): InviteRepository {
       // - claimed: takes the open, unrevoked invite unless the user already has one;
       // - anon: marks the code's anonymous session as merged into the user;
       // - its trips and requests move to the user;
-      // - used: anonymous requests that consumed the anonymous credit; the matching
-      //   free credit (Now or Check) is decremented.
+      // - used: anonymous requests that consumed the anonymous credit;
+      // - grant_free: the redemption admits the user, so it grants the free tier
+      //   (FREE_TIER) minus what the anonymous session used, once: only when the invite
+      //   was claimed now and the user holds no free entitlement yet;
+      // - debit: a user who already held a free entitlement (granted at sign-up before
+      //   grants moved here) has the used credits decremented from it instead.
       try {
         const result = (await db.execute(sql`
           with claimed as (
@@ -146,6 +151,27 @@ export function createInviteRepository(db: Db): InviteRepository {
             where anon_id in (select id from anon)
               and grant_source = 'anon'
               and status in ('reserved', 'completed')
+          ), grant_free as (
+            insert into entitlements
+              (user_id, kind, credits_now, credits_check, starts_at)
+            select
+              ${userId},
+              'free',
+              greatest(
+                ${FREE_TIER.now} - (select count(*) from used where kind = 'now'),
+                0
+              ),
+              greatest(
+                ${FREE_TIER.check}
+                  - (select count(*) from used where kind = 'check'),
+                0
+              ),
+              now()
+            from claimed
+            where not exists (
+              select 1 from entitlements
+              where user_id = ${userId} and kind = 'free'
+            )
           ), debit as (
             update entitlements
             set

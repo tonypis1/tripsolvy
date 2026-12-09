@@ -1,7 +1,9 @@
 import { fileURLToPath } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
+import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
+import { FREE_TIER } from "@/config/pricing";
 import * as schema from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 
@@ -25,4 +27,18 @@ export async function createTestDb(): Promise<Db> {
 /** Frees the PGlite instance behind a `createTestDb()` handle. */
 export async function closeTestDb(db: Db): Promise<void> {
   await (db as unknown as { $client: PGlite }).$client.close();
+}
+
+/**
+ * Grants the free tier to a user, as an invite redemption does (ensureUser alone grants
+ * nothing): for tests that need a signed-in, admitted user with credits.
+ */
+export async function grantFreeTier(db: Db, userId: string): Promise<void> {
+  await db.insert(schema.entitlements).values({
+    userId,
+    kind: "free",
+    creditsNow: FREE_TIER.now,
+    creditsCheck: FREE_TIER.check,
+    startsAt: sql`now()`,
+  });
 }

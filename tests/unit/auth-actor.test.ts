@@ -27,7 +27,7 @@ describe("auth actor", () => {
     await db.delete(users);
   });
 
-  it("ensureUser twice creates one user and one free entitlement (3 + 3)", async () => {
+  it("ensureUser twice creates one user and grants nothing (the grant comes with the invite)", async () => {
     const first = await ensureUser("user_a", "it", db);
     const second = await ensureUser("user_a", "en", db);
 
@@ -40,15 +40,25 @@ describe("auth actor", () => {
     // The first locale wins: a later call never rewrites the stored one.
     expect(rows[0]?.locale).toBe("it");
 
-    const grants = await db.select().from(entitlements);
-    expect(grants).toHaveLength(1);
-    expect(grants[0]).toMatchObject({
-      userId: first.userId,
-      kind: "free",
-      creditsNow: 3,
-      creditsCheck: 3,
-      livemode: null,
+    // A Clerk account alone is not admitted to the beta: no free credits until an
+    // invite is redeemed (src/server/invites/repository.ts).
+    expect(await db.select().from(entitlements)).toHaveLength(0);
+  });
+
+  it("ensureUser reads first: an existing user causes no write statement", async () => {
+    const first = await ensureUser("user_read", "en", db);
+    // A handle whose raw statements (the upsert path) fail: only reads may run.
+    const readOnly = new Proxy(db, {
+      get(target, prop, receiver) {
+        if (prop === "execute") {
+          return () => Promise.reject(new Error("write attempted"));
+        }
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
     });
+    const again = await ensureUser("user_read", "it", readOnly);
+    expect(again).toEqual({ userId: first.userId, created: false });
+    expect(await db.select().from(users)).toHaveLength(1);
   });
 
   it("resolveActor returns null without a session", async () => {
@@ -73,6 +83,8 @@ describe("auth actor", () => {
       locale: "it",
       inviteRedeemed: false,
     });
+    // Signing in without an invite grants no credit.
+    expect(await db.select().from(entitlements)).toHaveLength(0);
 
     const [row] = await db
       .select()

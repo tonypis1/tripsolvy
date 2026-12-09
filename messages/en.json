@@ -469,5 +469,132 @@
       "cta": "Start",
       "note": "If this invite was already opened on another device, we'll ask you to create an account instead."
     }
+  },
+  "Check": {
+    "metaTitle": "Check — {brand} beta",
+    "title": "Check a price",
+    "lead": "Photograph a menu, a receipt, a taxi quote or a price tag and get a clear verdict before you pay.",
+    "photo": {
+      "label": "Take or choose a photo",
+      "hint": "The photo is shrunk on your phone before it is sent.",
+      "chosen": "Photo ready: {name}"
+    },
+    "city": {
+      "label": "City",
+      "choose": "Choose the city"
+    },
+    "cities": {
+      "rome": "Rome",
+      "paris": "Paris",
+      "barcelona": "Barcelona",
+      "lisbon": "Lisbon",
+      "amsterdam": "Amsterdam",
+      "other": "Somewhere else"
+    },
+    "context": {
+      "label": "Note (optional)",
+      "hint": "Anything that helps, like \"taxi from the airport\". Up to {max} characters."
+    },
+    "optIn": "Optional: let {brand} keep this photo to improve Check. Without this tick, we do not keep the photo.",
+    "submit": "Check this photo",
+    "pending": "Checking…",
+    "again": "Check another photo",
+    "result": {
+      "region": "Check result",
+      "verdict": {
+        "green": "Green: fair price",
+        "yellow": "Yellow: a bit high",
+        "red": "Red: probably overpriced"
+      },
+      "betaLabel": "Beta",
+      "betaNote": "This type of photo is not fully supported yet, so treat the answer with extra care.",
+      "itemsTitle": "What we read",
+      "asked": "Asked: {amount}",
+      "typical": "Typical in {city}: {min} to {max}",
+      "typicalOther": "Typical: {min} to {max}",
+      "aiEstimate": "our estimate, not from our price list",
+      "noItems": "We could not list prices from this photo.",
+      "hiddenTitle": "Hidden costs",
+      "insteadTitle": "Instead",
+      "scamsTitle": "Watch out for",
+      "confidence": "How sure we are: {level}",
+      "confidenceLevel": {
+        "high": "high",
+        "medium": "medium",
+        "low": "low"
+      },
+      "estimate": "This is an estimate based on available data, not a certainty.",
+      "saved": "{amount} potentially saved — estimated",
+      "fxConverted": "Prices were in {currency} and are converted to euros at the ECB rate of {date}.",
+      "fxUnknown": "We have no exchange rate for {currency}, so we list no prices and count no savings. The verdict and the tips still apply."
+    },
+    "feedback": {
+      "question": "Was this useful?",
+      "up": "Helpful",
+      "down": "Not helpful",
+      "thanks": "Thanks for the feedback.",
+      "error": "We could not save that. Try again."
+    },
+    "errors": {
+      "noPhoto": "Choose a photo first.",
+      "noCity": "Choose the city first.",
+      "unsupported": "We can't judge this photo: it does not look like a menu, receipt, taxi quote or price tag. No credit was used.",
+      "unreadable": "We can't read this photo. Try again with more light and the prices in focus. No credit was used.",
+      "bad_image": "This file is not a photo we can use. Pick a JPEG, PNG or WebP image.",
+      "too_large": "This photo is too large. Try a smaller one.",
+      "bad_request": "Something is missing in your request. Check the photo and the city, then try again.",
+      "ai_failed": "We could not get an answer this time. No credit was used. Try again in a moment.",
+      "rate_limited": "Too many requests in a short time. Wait a few minutes and try again.",
+      "fair_use": "You have reached the fair-use limit of your pass for now.",
+      "budget_free_paused": "Free checks are paused for now. Come back soon.",
+      "budget_all_paused": "Check is paused for now. Come back soon.",
+      "unauthenticated": "Your session ended. Sign in again to keep checking.",
+      "closed": "The beta is invite-only and your access is not active. Open your invite link again, or join the waitlist.",
+      "server_error": "Something went wrong on our side. Try again in a moment.",
+      "network": "We could not reach the server. Check your connection and try again.",
+      "prepare": "We could not prepare this photo. Try another one."
+    }
+  },
+  "Paywall": {
+    "noCredit": {
+      "title": "You have used your free Checks",
+      "lead": "Pick how to keep going."
+    },
+    "otherCity": {
+      "title": "Your Trip Pass is for {city}",
+      "lead": "It only works in {city}. For a Check here, a Check Pack or the Annual plan works in every city."
+    },
+    "signUp": {
+      "title": "Create an account to keep checking",
+      "lead": "{count, plural, one {You still have # free Check: create a free account to use it.} other {You still have # free Checks: create a free account to use them.}}",
+      "cta": "Create an account"
+    },
+    "betaNoCharge": "beta — no real charge",
+    "tripPass": {
+      "name": "Trip Pass",
+      "detail": "{hours} hours from first use, in the city where you first use it, up to {requests} requests."
+    },
+    "checkPack": {
+      "name": "Check Pack",
+      "detail": "{scans} Check scans, no expiry."
+    },
+    "annual": {
+      "name": "Annual",
+      "price": "{price} a year",
+      "detail": "Up to {requests} requests per calendar month during the beta."
+    },
+    "buy": "Buy",
+    "checkoutSoon": "Checkout opens soon."
+  },
+  "Location": {
+    "use": "Use my location",
+    "title": "Use your location?",
+    "why": "We use it once, to pick the city you are in.",
+    "notStored": "We don't store it and we don't send it to our servers: only the city is used.",
+    "alternative": "Or skip this and pick the city yourself in the list.",
+    "allow": "Use location",
+    "decline": "Not now",
+    "failed": "We could not get your location. Pick the city in the list.",
+    "found": "City set from your location."
   }
 }

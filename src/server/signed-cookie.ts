@@ -20,6 +20,20 @@ export function appCookieOptions(secure: boolean) {
   };
 }
 
+/**
+ * Whether app cookies get the `secure` flag. On Vercel every request is HTTPS (always
+ * secure); elsewhere (local dev, e2e behind a proxy) the first `x-forwarded-proto` entry
+ * decides. The Origin header is never used: it is client-controlled and not about this hop.
+ */
+export function isSecureRequest(
+  headers: Headers,
+  env: { VERCEL?: string; VERCEL_ENV?: string },
+): boolean {
+  if (env.VERCEL || env.VERCEL_ENV) return true;
+  const proto = headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  return proto?.toLowerCase() === "https";
+}
+
 // The cookie name is part of the signed message, so a value signed for one cookie
 // never verifies as another (both share COOKIE_SECRET).
 function signatureOf(name: string, value: string, secret: string): string {

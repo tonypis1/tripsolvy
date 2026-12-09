@@ -1,0 +1,487 @@
+{
+  "city": "lisbon",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 2,
+    "perKmEur": 0.58,
+    "nightSurchargeEur": null,
+    "airportFlatEur": {
+      "zone1_weekday_day": 16,
+      "zone2_weekday_day": 19,
+      "zone1_night_weekend": 20,
+      "zone2_night_weekend": 23
+    },
+    "source": "https://amt-autoridade.pt/media/5896/guia_pratico_novo_tarifario.pdf",
+    "checkedAt": "2026-12-08"
+  },
+  "items": [
+    {
+      "key": "espresso_bar",
+      "label": {
+        "en": "Espresso (bica) at the counter",
+        "it": "Caffè (bica) al banco"
+      },
+      "unit": "cup",
+      "minEur": 0.8,
+      "maxEur": 1.5,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 1.2,
+      "maxEur": 4,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 1,
+      "maxEur": 2,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.3,
+      "maxEur": 2,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soft_drink_restaurant",
+      "label": {
+        "en": "Soft drink 0.33 l at a restaurant",
+        "it": "Bibita analcolica 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 1.8,
+      "maxEur": 2.64,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l",
+        "it": "Birra alla spina 0,5 l"
+      },
+      "unit": "glass",
+      "minEur": 1.5,
+      "maxEur": 5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra importata 0,33 l in bottiglia al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2.5,
+      "maxEur": 5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Mid-range bottle of wine at a supermarket",
+        "it": "Bottiglia di vino di fascia media al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 3.5,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "person",
+      "minEur": 12,
+      "maxEur": 20,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant, no drinks",
+        "it": "Pasto di tre portate per due in un ristorante di fascia media, bevande escluse"
+      },
+      "unit": "two people",
+      "minEur": 40,
+      "maxEur": 75,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menu fast food"
+      },
+      "unit": "meal",
+      "minEur": 8.9,
+      "maxEur": 12,
+      "source": "https://www.numbeo.com/cost-of-living/in/Lisbon",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "imperial_small_draught_beer",
+      "label": {
+        "en": "Imperial (small draught beer)",
+        "it": "Imperial (birra piccola alla spina)"
+      },
+      "unit": "glass",
+      "minEur": 2,
+      "maxEur": 3,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_kiosk",
+      "label": {
+        "en": "Beer at a kiosk (quiosque)",
+        "it": "Birra al chiosco (quiosque)"
+      },
+      "unit": "glass",
+      "minEur": 2,
+      "maxEur": 3,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "beer_restaurant",
+      "label": {
+        "en": "Beer at a restaurant",
+        "it": "Birra al ristorante"
+      },
+      "unit": "glass",
+      "minEur": 2.5,
+      "maxEur": 5,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_glass_restaurant",
+      "label": {
+        "en": "House wine by the glass",
+        "it": "Vino della casa al calice"
+      },
+      "unit": "glass",
+      "minEur": 2,
+      "maxEur": 4,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_carafe_house",
+      "label": {
+        "en": "Small carafe of house wine",
+        "it": "Piccola caraffa di vino della casa"
+      },
+      "unit": "carafe",
+      "minEur": 5,
+      "maxEur": 8,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "wine_bottle_restaurant",
+      "label": {
+        "en": "Decent bottle of wine at a mid-range restaurant",
+        "it": "Buona bottiglia di vino in un ristorante di fascia media"
+      },
+      "unit": "bottle",
+      "minEur": 15,
+      "maxEur": 30,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "ginjinha_shot",
+      "label": {
+        "en": "Ginjinha (cherry liqueur) shot",
+        "it": "Ginjinha (liquore di ciliegia), bicchierino"
+      },
+      "unit": "shot",
+      "minEur": 1.2,
+      "maxEur": 1.5,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "pastel_de_nata",
+      "label": {
+        "en": "Pastel de nata",
+        "it": "Pastel de nata"
+      },
+      "unit": "piece",
+      "minEur": 1.3,
+      "maxEur": 1.5,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "bifana",
+      "label": {
+        "en": "Bifana (pork sandwich)",
+        "it": "Bifana (panino con maiale)"
+      },
+      "unit": "piece",
+      "minEur": 2.5,
+      "maxEur": 4,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "prato_do_dia_tasca",
+      "label": {
+        "en": "Prato do dia at a tasca, with a drink",
+        "it": "Piatto del giorno in una tasca, con bevanda"
+      },
+      "unit": "meal",
+      "minEur": 6,
+      "maxEur": 10,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "tasca_lunch_per_person",
+      "label": {
+        "en": "Lunch at a tasca",
+        "it": "Pranzo in una tasca"
+      },
+      "unit": "person",
+      "minEur": 8,
+      "maxEur": 12,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sardines_or_mackerel_grilled",
+      "label": {
+        "en": "Grilled sardines or mackerel with salad",
+        "it": "Sardine o sgombro alla griglia con insalata"
+      },
+      "unit": "dish",
+      "minEur": 8,
+      "maxEur": 11,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "bacalhau_a_bras",
+      "label": {
+        "en": "Bacalhau à brás",
+        "it": "Bacalhau à brás"
+      },
+      "unit": "dish",
+      "minEur": 9,
+      "maxEur": 12,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "bitoque",
+      "label": {
+        "en": "Bitoque (small steak with egg, rice and chips)",
+        "it": "Bitoque (bistecchina con uovo, riso e patatine)"
+      },
+      "unit": "dish",
+      "minEur": 8,
+      "maxEur": 11,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "soup",
+      "label": {
+        "en": "Soup (caldo verde, sopa de legumes)",
+        "it": "Zuppa (caldo verde, sopa de legumes)"
+      },
+      "unit": "bowl",
+      "minEur": 2,
+      "maxEur": 3.5,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "couvert",
+      "label": {
+        "en": "Couvert (bread, olives, cheese)",
+        "it": "Couvert (pane, olive, formaggio)"
+      },
+      "unit": "table",
+      "minEur": 1,
+      "maxEur": 3,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "food_hall_dish",
+      "label": {
+        "en": "Dish at a food hall",
+        "it": "Piatto in una food hall"
+      },
+      "unit": "dish",
+      "minEur": 8,
+      "maxEur": 15,
+      "source": "https://thebettervacation.com/lisbon/cheap-eats-in-lisbon/amp/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_single",
+      "label": {
+        "en": "Metro/bus/tram single ride with a Navegante card",
+        "it": "Corsa singola metro/bus/tram con carta Navegante"
+      },
+      "unit": "ticket",
+      "minEur": 1.9,
+      "maxEur": 1.9,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_single_on_board",
+      "label": {
+        "en": "Single paper ticket bought on board",
+        "it": "Biglietto singolo di carta acquistato a bordo"
+      },
+      "unit": "ticket",
+      "minEur": 3,
+      "maxEur": 3,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "transit_24h",
+      "label": {
+        "en": "24-hour transit pass",
+        "it": "Biglietto trasporti 24 ore"
+      },
+      "unit": "pass",
+      "minEur": 7.25,
+      "maxEur": 7.25,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "lisboa_card_24h",
+      "label": {
+        "en": "Lisboa Card, 24 hours",
+        "it": "Lisboa Card, 24 ore"
+      },
+      "unit": "card",
+      "minEur": 31,
+      "maxEur": 31,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "lisboa_card_48h",
+      "label": {
+        "en": "Lisboa Card, 48 hours",
+        "it": "Lisboa Card, 48 ore"
+      },
+      "unit": "card",
+      "minEur": 51,
+      "maxEur": 51,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "belem_tower_ticket",
+      "label": {
+        "en": "Belém Tower ticket",
+        "it": "Torre di Belém, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 15,
+      "maxEur": 15,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "jeronimos_monastery_ticket",
+      "label": {
+        "en": "Jerónimos Monastery ticket",
+        "it": "Monastero dos Jerónimos, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 18,
+      "maxEur": 18,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "sao_jorge_castle_ticket",
+      "label": {
+        "en": "São Jorge Castle ticket",
+        "it": "Castello di São Jorge, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 17,
+      "maxEur": 17,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "maat_ticket",
+      "label": {
+        "en": "MAAT museum ticket",
+        "it": "Museo MAAT, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 11,
+      "maxEur": 11,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "gulbenkian_ticket",
+      "label": {
+        "en": "Calouste Gulbenkian Museum ticket",
+        "it": "Museo Calouste Gulbenkian, biglietto"
+      },
+      "unit": "ticket",
+      "minEur": 16,
+      "maxEur": 16,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    },
+    {
+      "key": "oceanarium_ticket",
+      "label": {
+        "en": "Lisbon Oceanarium ticket (ages 13-64)",
+        "it": "Oceanário di Lisbona, biglietto (13-64 anni)"
+      },
+      "unit": "ticket",
+      "minEur": 25.5,
+      "maxEur": 29.9,
+      "source": "https://www.lisbontourism.org/lisbon-trip-cost/",
+      "checkedAt": "2026-12-08"
+    }
+  ]
+}

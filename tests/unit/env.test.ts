@@ -303,6 +303,7 @@ describe("parseServerEnv beta app switches", () => {
         ...prod,
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
+        ANTHROPIC_API_KEY: "sk-ant-test",
         CLERK_SECRET_KEY: "sk_test_x",
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
       }),
@@ -317,6 +318,7 @@ describe("parseServerEnv beta app switches", () => {
       ...productionSecrets,
       BETA_APP_ENABLED: "true",
       COOKIE_SECRET: "cookie",
+      ANTHROPIC_API_KEY: "sk-ant-test",
       CLERK_SECRET_KEY: "sk_test_x",
       NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
     });
@@ -330,12 +332,98 @@ describe("parseServerEnv beta app switches", () => {
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
         COOKIE_SECRET: "cookie",
+        ANTHROPIC_API_KEY: "sk-ant-test",
       }),
     );
     expect((error as EnvError).variables).toEqual([
       "CLERK_SECRET_KEY",
       "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
     ]);
+  });
+
+  it("requires ANTHROPIC_API_KEY in production with the beta app enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        ...prod,
+        ...productionSecrets,
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual(["ANTHROPIC_API_KEY"]);
+  });
+
+  it("does not require ANTHROPIC_API_KEY on a preview with the beta app enabled", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "production",
+      VERCEL_ENV: "preview",
+      BETA_APP_ENABLED: "true",
+      COOKIE_SECRET: "cookie",
+      CLERK_SECRET_KEY: "sk_test_x",
+      NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+    });
+    expect(result.ANTHROPIC_API_KEY).toBeUndefined();
+    expect(result.AI_PROVIDER).toBe("anthropic");
+  });
+
+  it("defaults AI_PROVIDER to fake locally and anthropic on Vercel", () => {
+    expect(parseServerEnv({ NODE_ENV: "development" }).AI_PROVIDER).toBe(
+      "fake",
+    );
+    expect(
+      parseServerEnv({ NODE_ENV: "production", VERCEL: "1" }).AI_PROVIDER,
+    ).toBe("anthropic");
+    expect(
+      parseServerEnv({ NODE_ENV: "production", VERCEL_ENV: "preview" })
+        .AI_PROVIDER,
+    ).toBe("anthropic");
+  });
+
+  it("accepts AI_PROVIDER=anthropic locally and rejects unknown values", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development", AI_PROVIDER: "anthropic" })
+        .AI_PROVIDER,
+    ).toBe("anthropic");
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", AI_PROVIDER: "openai" }),
+    );
+    expect((error as EnvError).variables).toEqual(["AI_PROVIDER"]);
+  });
+
+  it("refuses AI_PROVIDER=fake on Vercel", () => {
+    for (const vercel of [
+      { VERCEL: "1" },
+      { VERCEL_ENV: "preview" },
+    ] as const) {
+      const error = catchError(() =>
+        parseServerEnv({
+          NODE_ENV: "production",
+          ...vercel,
+          AI_PROVIDER: "fake",
+        }),
+      );
+      expect(error).toBeInstanceOf(EnvError);
+      expect((error as EnvError).variables).toEqual(["AI_PROVIDER"]);
+    }
+  });
+
+  it("PHOTO_OPT_IN_ENABLED defaults to false and needs a Blob store when true", () => {
+    expect(
+      parseServerEnv({ NODE_ENV: "development" }).PHOTO_OPT_IN_ENABLED,
+    ).toBe("false");
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", PHOTO_OPT_IN_ENABLED: "true" }),
+    );
+    expect((error as EnvError).variables).toEqual(["PHOTO_OPT_IN_ENABLED"]);
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        PHOTO_OPT_IN_ENABLED: "true",
+        BLOB_STORE_ID: "store_123",
+      }).PHOTO_OPT_IN_ENABLED,
+    ).toBe("true");
   });
 
   it("succeeds in production with the beta app switch unset", () => {

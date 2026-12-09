@@ -39,6 +39,7 @@ const APP_PRODUCTION_REQUIRED: readonly Requirement[] = [
   "COOKIE_SECRET",
   "CLERK_SECRET_KEY",
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
+  "ANTHROPIC_API_KEY",
 ];
 
 const serverSchema = z
@@ -73,6 +74,17 @@ const serverSchema = z
     NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: z.string().min(1).optional(),
     // Default: "clerk" with a Clerk key or on Vercel, otherwise "stub" (local dev, tests).
     AUTH_MODE: z.enum(["clerk", "stub"]).optional(),
+    ANTHROPIC_API_KEY: z.string().min(1).optional(),
+    // "anthropic" calls the real API; "fake" is the scripted test double. Default:
+    // "anthropic" on Vercel, "fake" elsewhere. Never "fake" on Vercel (refused below).
+    // A missing key does not fail the build: the adapter throws at call time instead.
+    AI_PROVIDER: z.enum(["anthropic", "fake"]).optional(),
+    // Check photo opt-in. Default false: the photo is never stored anywhere. When true,
+    // ticked photos go to a private Vercel Blob store (EU region, set up by the founder).
+    PHOTO_OPT_IN_ENABLED: z.enum(["true", "false"]).default("false"),
+    // Set by Vercel when a Blob store is connected (OIDC auth); the token is the fallback.
+    BLOB_STORE_ID: z.string().min(1).optional(),
+    BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
     // Where the monthly budget alerts go (the founder). Empty = unset = support address.
     FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
@@ -83,6 +95,13 @@ const serverSchema = z
         code: "custom",
         path: ["AUTH_MODE"],
         message: "stub is not allowed on Vercel",
+      });
+    }
+    if (value.AI_PROVIDER === "fake" && onVercel) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["AI_PROVIDER"],
+        message: "fake is not allowed on Vercel",
       });
     }
     if (value.BETA_APP_ENABLED === "true" && onVercel && !value.COOKIE_SECRET) {
@@ -108,6 +127,18 @@ const serverSchema = z
         }
       }
     }
+    if (
+      value.PHOTO_OPT_IN_ENABLED === "true" &&
+      !value.BLOB_STORE_ID &&
+      !value.BLOB_READ_WRITE_TOKEN
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["PHOTO_OPT_IN_ENABLED"],
+        message:
+          "Needs a connected Blob store (BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN)",
+      });
+    }
     if (value.EMAIL_TRANSPORT === "resend" && !value.RESEND_API_KEY) {
       ctx.addIssue({
         code: "custom",
@@ -127,6 +158,9 @@ const serverSchema = z
       value.RESEND_API_KEY
         ? "resend"
         : "log"),
+    AI_PROVIDER:
+      value.AI_PROVIDER ??
+      (value.VERCEL || value.VERCEL_ENV ? "anthropic" : "fake"),
     AUTH_MODE:
       value.AUTH_MODE ??
       (value.CLERK_SECRET_KEY || value.VERCEL || value.VERCEL_ENV
