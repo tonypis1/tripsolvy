@@ -409,6 +409,78 @@ describe("parseServerEnv beta app switches", () => {
     }
   });
 
+  it("defaults PLACES_PROVIDER and WEATHER_PROVIDER to fake locally and the real ones on Vercel", () => {
+    const local = parseServerEnv({ NODE_ENV: "development" });
+    expect(local.PLACES_PROVIDER).toBe("fake");
+    expect(local.WEATHER_PROVIDER).toBe("fake");
+    for (const vercel of [
+      { VERCEL: "1" },
+      { VERCEL_ENV: "preview" },
+    ] as const) {
+      const result = parseServerEnv({ NODE_ENV: "production", ...vercel });
+      expect(result.PLACES_PROVIDER).toBe("osm");
+      expect(result.WEATHER_PROVIDER).toBe("metno");
+    }
+  });
+
+  it("accepts the real places and weather providers locally and rejects unknown values", () => {
+    const result = parseServerEnv({
+      NODE_ENV: "development",
+      PLACES_PROVIDER: "osm",
+      WEATHER_PROVIDER: "metno",
+    });
+    expect(result.PLACES_PROVIDER).toBe("osm");
+    expect(result.WEATHER_PROVIDER).toBe("metno");
+    const error = catchError(() =>
+      parseServerEnv({
+        NODE_ENV: "development",
+        PLACES_PROVIDER: "google",
+        WEATHER_PROVIDER: "owm",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual([
+      "PLACES_PROVIDER",
+      "WEATHER_PROVIDER",
+    ]);
+  });
+
+  it("refuses the fake places and weather providers on Vercel", () => {
+    for (const vercel of [
+      { VERCEL: "1" },
+      { VERCEL_ENV: "preview" },
+    ] as const) {
+      const error = catchError(() =>
+        parseServerEnv({
+          NODE_ENV: "production",
+          ...vercel,
+          PLACES_PROVIDER: "fake",
+          WEATHER_PROVIDER: "fake",
+        }),
+      );
+      expect(error).toBeInstanceOf(EnvError);
+      expect((error as EnvError).variables).toEqual([
+        "PLACES_PROVIDER",
+        "WEATHER_PROVIDER",
+      ]);
+    }
+  });
+
+  it("defaults OVERPASS_URL to the public instance and validates overrides", () => {
+    expect(parseServerEnv({ NODE_ENV: "development" }).OVERPASS_URL).toBe(
+      "https://overpass-api.de/api/interpreter",
+    );
+    expect(
+      parseServerEnv({
+        NODE_ENV: "development",
+        OVERPASS_URL: "https://overpass.example/api/interpreter",
+      }).OVERPASS_URL,
+    ).toBe("https://overpass.example/api/interpreter");
+    const error = catchError(() =>
+      parseServerEnv({ NODE_ENV: "development", OVERPASS_URL: "not a url" }),
+    );
+    expect((error as EnvError).variables).toEqual(["OVERPASS_URL"]);
+  });
+
   it("PHOTO_OPT_IN_ENABLED defaults to false and needs a Blob store when true", () => {
     expect(
       parseServerEnv({ NODE_ENV: "development" }).PHOTO_OPT_IN_ENABLED,

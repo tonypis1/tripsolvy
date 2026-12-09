@@ -25,9 +25,12 @@ export const LAUNCH_CITIES: Record<
 /** A point farther than this from every launch city belongs to "other". */
 export const LAUNCH_CITY_RADIUS_KM = 50;
 
+export type LatLng = { lat: number; lng: number };
+
 const EARTH_RADIUS_KM = 6371;
 
-function haversineKm(
+/** Great-circle distance between two points, in kilometres. */
+export function haversineKm(
   lat1: number,
   lng1: number,
   lat2: number,
