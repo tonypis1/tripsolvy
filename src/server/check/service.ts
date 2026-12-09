@@ -121,16 +121,28 @@ export function buildContent(
   return content;
 }
 
+/**
+ * Share of the model's items whose `refKey` is a key of the city dataset (1 when there
+ * are no items). Feeds `applyCaps`; the eval grader uses it too, to score what users see.
+ */
+export function matchedRatioFor(
+  out: CheckAiOutput,
+  ref: CityRef | null,
+): number {
+  const keys = new Set((ref?.items ?? []).map((item) => item.key));
+  const matched = out.items.filter(
+    (item) => item.refKey !== null && keys.has(item.refKey),
+  ).length;
+  return out.items.length === 0 ? 1 : matched / out.items.length;
+}
+
 /** Items with a usable typical range, the fx note and the matched ratio for the caps. */
 function mapItems(
   out: CheckAiOutput,
   ref: CityRef | null,
 ): { items: CheckResultItem[]; matchedRatio: number; fxNote?: string } {
   const byKey = new Map((ref?.items ?? []).map((item) => [item.key, item]));
-  const matched = out.items.filter(
-    (item) => item.refKey !== null && byKey.has(item.refKey),
-  ).length;
-  const matchedRatio = out.items.length === 0 ? 1 : matched / out.items.length;
+  const matchedRatio = matchedRatioFor(out, ref);
 
   const currency = out.currency.trim().toUpperCase();
   const probe = toEur(1, currency);

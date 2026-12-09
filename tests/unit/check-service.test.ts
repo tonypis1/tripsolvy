@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { AI_CONFIG } from "@/config/ai";
 import { eq, sql } from "drizzle-orm";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { AiRefusalError, AiUnavailableError } from "@/server/ai/errors";
@@ -35,7 +36,7 @@ import {
 } from "../helpers/test-db";
 
 const T0 = new Date("2026-12-10T08:00:00Z");
-const MODEL = "claude-opus-5-5";
+const MODEL = AI_CONFIG.checkModel;
 const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46]);
 const PDF = new TextEncoder().encode("%PDF-1.7\n1 0 obj\n<<>>\nendobj\n");
 
