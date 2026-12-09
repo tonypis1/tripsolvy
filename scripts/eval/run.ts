@@ -30,6 +30,7 @@ import {
   PROMPT_VERSION,
   buildContent,
   datasetFor,
+  matchedRatioFor,
 } from "@/server/check/service";
 import { gradeCheck, type CheckCase } from "./grade";
 import { renderReport, type CaseResult } from "./report";
@@ -200,7 +201,11 @@ async function main(): Promise<void> {
         results.push({
           caseId: c.id,
           model,
-          grade: gradeCheck(c, output),
+          grade: gradeCheck(
+            c,
+            output,
+            matchedRatioFor(output, datasetFor(c.city)),
+          ),
           latencyMs: Date.now() - started,
           costEur: cost,
         });
