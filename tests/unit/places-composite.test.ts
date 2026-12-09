@@ -201,6 +201,16 @@ describe("local and composite places providers", () => {
     expect(result.candidates.length).toBeGreaterThan(0);
   });
 
+  it("asks Overpass when the search circle leaves the stored area of a launch city", async () => {
+    await upsertPlaces(db, [stored(1, 100, 0, { tourism: "viewpoint" })], T1);
+    const live = new FakePlacesProvider();
+    const composite = new CompositePlacesProvider({ local: local(), live });
+    // About 8 km north of the Lisbon centre: inside the 50 km city zone, outside the 6 km copy.
+    const outskirts = args({ lat: 38.7973, lng: -9.1393 });
+    await composite.searchNearby(outskirts);
+    expect(live.calls).toEqual([outskirts]);
+  });
+
   it("falls back to Overpass for a launch city with no rows yet", async () => {
     const live = new FakePlacesProvider();
     const composite = new CompositePlacesProvider({ local: local(), live });

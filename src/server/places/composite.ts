@@ -1,13 +1,20 @@
 // The "osm" places provider (D42): the local copy for the launch cities, live
 // Overpass elsewhere.
-import { nearestLaunchCity, type LaunchCityCode } from "@/config/cities";
+import {
+  haversineKm,
+  LAUNCH_CITIES,
+  nearestLaunchCity,
+  type LaunchCityCode,
+} from "@/config/cities";
 import type { LocalPlacesProvider } from "./local";
+import { CITY_RADIUS_M } from "./refresh";
 import type { PlaceCandidate, PlacesProvider, SearchNearbyArgs } from "./types";
 
 /**
  * A point in a launch city reads the local copy; a point in `other` asks the live
  * provider (Overpass, short timeout). A launch city with no rows yet (before its
- * first refresh) also falls back to the live provider.
+ * first refresh) also falls back to the live provider, and so does a search
+ * circle that reaches past the stored area (the outskirts of a launch city).
  */
 export class CompositePlacesProvider implements PlacesProvider {
   private readonly local: Pick<LocalPlacesProvider, "hasCity" | "searchNearby">;
@@ -27,7 +34,11 @@ export class CompositePlacesProvider implements PlacesProvider {
     args: SearchNearbyArgs,
   ): Promise<{ candidates: PlaceCandidate[] }> {
     const city = nearestLaunchCity(args.lat, args.lng);
-    if (city !== "other" && (await this.hasRows(city))) {
+    if (
+      city !== "other" &&
+      insideStoredArea(city, args) &&
+      (await this.hasRows(city))
+    ) {
       return this.local.searchNearby(args);
     }
     return this.live.searchNearby(args);
@@ -39,4 +50,15 @@ export class CompositePlacesProvider implements PlacesProvider {
     if (has) this.citiesWithRows.add(city);
     return has;
   }
+}
+
+/** True when the whole search circle lies inside the city's stored 6 km circle. */
+function insideStoredArea(
+  city: LaunchCityCode,
+  args: SearchNearbyArgs,
+): boolean {
+  const centre = LAUNCH_CITIES[city];
+  const fromCentreM =
+    haversineKm(args.lat, args.lng, centre.lat, centre.lng) * 1000;
+  return fromCentreM + args.radiusM <= CITY_RADIUS_M;
 }
