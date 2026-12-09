@@ -298,4 +298,61 @@ test.describe("Check (stub, scripted AI)", () => {
     await expect(page.getByText(COPY.it.noCharge).first()).toBeVisible();
     await audit();
   });
+
+  test("the photo opt-in is per photo: unticked after a new choice and after a new Check", async ({
+    page,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    // Answer the request here (no AI, no upload) and record what was sent.
+    const sent: boolean[] = [];
+    await page.route("**/api/check", async (route) => {
+      sent.push(/name="savePhoto"/.test(route.request().postData() ?? ""));
+      await route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({
+          result: {
+            requestId: "00000000-0000-4000-8000-000000000001",
+            verdict: "green",
+            confidence: "high",
+            beta: false,
+            items: [],
+            hiddenCosts: [],
+            instead: "",
+            scams: [],
+            savedEur: 0,
+            city: "rome",
+          },
+        }),
+      });
+    });
+    await openCheck(page, "en");
+
+    const photo = page.getByLabel(COPY.en.photo);
+    const optIn = page.getByRole("checkbox", { name: /keep this photo/i });
+    await expect(optIn).not.toBeChecked();
+
+    // Choosing another photo clears the tick.
+    await photo.setInputFiles(MENU);
+    await optIn.check();
+    await photo.setInputFiles(UNSUPPORTED);
+    await expect(optIn).not.toBeChecked();
+
+    // Ticked for this photo: it is sent with the opt-in.
+    await optIn.check();
+    await page.getByRole("button", { name: COPY.en.submit }).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Green/ }),
+    ).toBeVisible();
+    expect(sent).toEqual([true]);
+
+    // A new Check starts unticked and is sent without it.
+    await page.getByRole("button", { name: COPY.en.again }).click();
+    await expect(optIn).not.toBeChecked();
+    await submitPhoto(page, "en");
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Green/ }),
+    ).toBeVisible();
+    expect(sent).toEqual([true, false]);
+  });
 });

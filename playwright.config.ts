@@ -39,6 +39,11 @@ export default defineConfig({
       BETA_APP_ENABLED: "true",
       AUTH_MODE: "stub",
       CLERK_SECRET_KEY: "",
+      // The per-photo opt-in checkbox is offered. The dummy Blob token only satisfies the
+      // env check: no e2e test ticks the box against the real route (check.spec.ts
+      // intercepts that request), so nothing is ever uploaded.
+      PHOTO_OPT_IN_ENABLED: "true",
+      BLOB_READ_WRITE_TOKEN: "e2e_dummy_token",
     },
   },
   projects: [

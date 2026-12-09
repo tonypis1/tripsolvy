@@ -124,6 +124,7 @@ export function CheckFlow({
 
   function startOver() {
     setFile(null);
+    setOptIn(false);
     setNote("");
     setError(null);
     focusNext.current = "photo";
@@ -165,6 +166,8 @@ export function CheckFlow({
         file={file}
         onFile={(next) => {
           setFile(next);
+          // Consent is per photo: a new choice starts unticked.
+          setOptIn(false);
           if (error === "noPhoto") setError(null);
         }}
         showOptIn={photoOptInEnabled}
