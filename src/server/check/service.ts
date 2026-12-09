@@ -53,13 +53,13 @@ export type CheckOutcome =
   | { ok: true; result: CheckResult }
   | { ok: false; error: CheckError; passCity?: CityCode };
 
-const PROMPT_VERSION = 1;
+export const PROMPT_VERSION = 1;
 // Generous: the output is small, but adaptive thinking at medium effort shares the budget.
-const MAX_TOKENS = 16_000;
+export const MAX_TOKENS = 16_000;
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-function datasetFor(city: CityCode): CityRef | null {
+export function datasetFor(city: CityCode): CityRef | null {
   return city === "other" ? null : getCityRef(city);
 }
 
@@ -97,8 +97,8 @@ function trustedContext(
   return lines.join("\n");
 }
 
-function buildContent(
-  input: CheckInput,
+export function buildContent(
+  input: Pick<CheckInput, "city" | "locale" | "image" | "context">,
   mediaType: ImageMediaType,
   ref: CityRef | null,
 ): AiContent[] {

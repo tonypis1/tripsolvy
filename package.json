@@ -20,7 +20,8 @@
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts",
-    "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts"
+    "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts",
+    "eval:check": "tsx --conditions=react-server scripts/eval/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.18.0",
