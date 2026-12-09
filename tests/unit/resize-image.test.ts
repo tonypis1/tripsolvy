@@ -24,9 +24,10 @@ describe("resizeImage", () => {
       bitmapOptions?: unknown;
       canvas?: { width: number; height: number };
       draw?: unknown[];
+      ops: string[];
       mime?: string;
       quality?: number;
-    } = {};
+    } = { ops: [] };
     const bitmap = { ...source, close: vi.fn() };
     vi.stubGlobal(
       "createImageBitmap",
@@ -41,8 +42,15 @@ describe("resizeImage", () => {
           width: 0,
           height: 0,
           getContext: () => ({
+            set fillStyle(value: string) {
+              calls.ops.push(`fillStyle=${value}`);
+            },
+            fillRect: (...args: unknown[]) => {
+              calls.ops.push(`fillRect(${args.join(",")})`);
+            },
             drawImage: (...args: unknown[]) => {
               calls.draw = args;
+              calls.ops.push("drawImage");
             },
           }),
           toBlob: (
@@ -77,6 +85,16 @@ describe("resizeImage", () => {
     expect(bitmap.close).toHaveBeenCalled();
   });
 
+  it("paints the canvas white before drawing, so transparency does not turn black in the JPEG", async () => {
+    const { calls } = stubBrowser({ width: 800, height: 600 });
+    await resizeImage(new File(["x"], "logo.png"));
+    expect(calls.ops).toEqual([
+      "fillStyle=#ffffff",
+      "fillRect(0,0,800,600)",
+      "drawImage",
+    ]);
+  });
+
   it("honours a custom edge and quality", async () => {
     const { calls } = stubBrowser({ width: 1000, height: 2000 });
     await resizeImage(new File(["x"], "a.jpg"), 500, 0.5);
@@ -88,7 +106,7 @@ describe("resizeImage", () => {
     stubBrowser({ width: 10, height: 10 });
     vi.stubGlobal("document", {
       createElement: () => ({
-        getContext: () => ({ drawImage: () => {} }),
+        getContext: () => ({ fillRect: () => {}, drawImage: () => {} }),
         toBlob: (done: (blob: Blob | null) => void) => done(null),
       }),
     });

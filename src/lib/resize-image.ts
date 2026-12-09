@@ -32,6 +32,9 @@ export async function resizeImage(
     canvas.height = height;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("resizeImage: no 2d context");
+    // JPEG has no alpha: transparent pixels (PNG, WebP) would encode as black.
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, width, height);
     context.drawImage(bitmap, 0, 0, width, height);
     return await new Promise<Blob>((resolve, reject) => {
       canvas.toBlob(
