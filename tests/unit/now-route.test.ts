@@ -28,6 +28,9 @@ const markGo = vi.fn(async () => true);
 vi.mock("@/server/now/go", () => ({ markGo }));
 vi.mock("@/server/db/client", () => ({ getDb: async () => ({}) }));
 
+const saveNowDefaults = vi.fn(async () => true);
+vi.mock("@/server/trips/now-defaults", () => ({ saveNowDefaults }));
+
 const recordRefusal = vi.fn(async () => {});
 vi.mock("@/server/quota/reserve", () => ({ recordRefusal }));
 vi.mock("@/server/quota/runtime", () => ({ getQuotaDeps: async () => ({}) }));
@@ -79,6 +82,8 @@ describe("POST /api/now", () => {
     getNowDeps.mockClear();
     runNow.mockClear();
     recordRefusal.mockClear();
+    saveNowDefaults.mockClear();
+    saveNowDefaults.mockResolvedValue(true);
   });
 
   it("answers 401 to a signed-out caller and runs nothing", async () => {
@@ -158,6 +163,65 @@ describe("POST /api/now", () => {
     const body = (await response.json()) as Record<string, unknown>;
     expect(body.error).toBe(error);
     if (error === "pass_other_city") expect(body.passCity).toBe("rome");
+  });
+
+  it("remembers a user's choices and place on the request's trip (no coordinates)", async () => {
+    access = { kind: "open", actor: USER };
+    await post({
+      ...BODY,
+      hoursFree: 2,
+      place: "gps",
+      timeZone: "Europe/Lisbon",
+    });
+    expect(saveNowDefaults).toHaveBeenCalledWith(
+      USER.userId,
+      "r1",
+      {
+        budget: "2",
+        energy: "normal",
+        group: "solo",
+        stroller: false,
+        intent: "eat",
+        hoursFree: 2,
+        place: "gps",
+      },
+      {},
+    );
+  });
+
+  it("does not remember for an anonymous visitor, a too-few answer or a failure", async () => {
+    access = {
+      kind: "open",
+      actor: { kind: "anon", anonId: "00000000-0000-4000-8000-0000000000bb" },
+    } as AppAccess;
+    await post();
+    access = { kind: "open", actor: USER };
+    runNow.mockResolvedValueOnce({
+      ok: true,
+      result: { requestId: null, tooFew: true, suggestion: "widen" },
+    });
+    await post();
+    runNow.mockResolvedValueOnce({ ok: false, error: "ai_failed" });
+    await post();
+    expect(saveNowDefaults).not.toHaveBeenCalled();
+  });
+
+  it("still answers the proposal when remembering fails", async () => {
+    access = { kind: "open", actor: USER };
+    saveNowDefaults.mockRejectedValueOnce(new Error("db down"));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+    const response = await post({ ...BODY, place: "lisbon" });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ result: { requestId: "r1" } });
+    logged.mockRestore();
+  });
+
+  it("rejects coordinates or 'other' as the remembered place", async () => {
+    access = { kind: "open", actor: USER };
+    expect((await post({ ...BODY, place: "other" })).status).toBe(400);
+    expect((await post({ ...BODY, place: { lat: 1, lng: 2 } })).status).toBe(
+      400,
+    );
   });
 
   it("an unexpected throw → 500 server_error as JSON", async () => {

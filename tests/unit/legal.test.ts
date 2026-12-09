@@ -67,7 +67,13 @@ describe("legal documents", () => {
 
     it(`${locale}: the cookie policy lists every cookie and storage key`, async () => {
       const { html } = await getLegalDoc(locale, "cookies");
-      for (const key of ["NEXT_LOCALE", "ts_consent", "ts_theme", "ph_"]) {
+      for (const key of [
+        "NEXT_LOCALE",
+        "ts_consent",
+        "ts_theme",
+        "ts_now_defaults",
+        "ph_",
+      ]) {
         expect(html).toContain(key);
       }
     });

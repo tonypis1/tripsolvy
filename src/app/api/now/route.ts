@@ -2,9 +2,11 @@ import { hasLocale } from "next-intl";
 import { z } from "zod";
 import { nearestLaunchCity } from "@/config/cities";
 import { routing } from "@/i18n/routing";
+import { NowPlace } from "@/lib/now-defaults";
 import { assertAppEnabled } from "@/server/app-enabled";
 import { TEST_AI_SCRIPT_HEADER } from "@/server/check/ai-scripts";
 import { allowAiRequest } from "@/server/check/runtime";
+import { getDb } from "@/server/db/client";
 import { getAppAccess } from "@/server/invites/gate";
 import { clientIpFrom } from "@/server/ip-hash";
 import { logError } from "@/server/log";
@@ -13,6 +15,7 @@ import { NowInput, type NowError } from "@/server/now/schema";
 import { runNow } from "@/server/now/service";
 import { recordRefusal } from "@/server/quota/reserve";
 import { getQuotaDeps } from "@/server/quota/runtime";
+import { saveNowDefaults } from "@/server/trips/now-defaults";
 
 /**
  * Vercel Hobby allows at most 300 s per function (fluid compute, the default):
@@ -27,7 +30,14 @@ const AI_DEADLINE_MS = 270_000;
 /** The JSON body is a handful of small fields. */
 const MAX_BODY_BYTES = 16 * 1024;
 
-const Body = NowInput.extend({ locale: z.string().max(8).optional() });
+/**
+ * `place` says where the search started ("gps" or a launch city's centre, never
+ * coordinates): with the choices it is remembered on a user's trip for the next request.
+ */
+const Body = NowInput.extend({
+  locale: z.string().max(8).optional(),
+  place: NowPlace.optional(),
+});
 
 type RouteError =
   | NowError
@@ -87,7 +97,7 @@ async function parseBody(
 /**
  * POST /api/now (JSON: `lat`, `lng`, `budget` "1"|"2"|"3", `energy`, `group`,
  * `stroller`, `intent`, optional `hoursFree` 1–12, `timeZone` (IANA, used outside the
- * launch cities) and `locale`). Order: app switch → beta gate → input → rate limit →
+ * launch cities), `locale` and `place`). Order: app switch → beta gate → input → rate limit →
  * runNow (places + weather → filter → too few? → budget level + reserve → AI → ID
  * validation → settle). The coordinates are never logged or stored.
  * Answers `{ result: NowResult }` (a proposal, or `{ requestId: null, tooFew: true,
@@ -104,7 +114,7 @@ export async function POST(request: Request) {
 
     const body = await parseBody(request);
     if (typeof body === "string") return fail(body);
-    const { locale, ...input } = body;
+    const { locale, place, ...input } = body;
 
     if (!(await allowAiRequest(actor, clientIpFrom(request.headers)))) {
       try {
@@ -147,6 +157,32 @@ export async function POST(request: Request) {
         outcome.error,
         outcome.passCity ? { passCity: outcome.passCity } : {},
       );
+    }
+    if (actor.kind === "user" && outcome.result.requestId !== null) {
+      // The next request of this trip starts from these choices (one tap). Anonymous
+      // visitors keep them in their browser instead.
+      try {
+        await saveNowDefaults(
+          actor.userId,
+          outcome.result.requestId,
+          {
+            budget: input.budget,
+            energy: input.energy,
+            group: input.group,
+            stroller: input.stroller,
+            intent: input.intent,
+            hoursFree:
+              input.hoursFree === undefined
+                ? null
+                : Math.round(input.hoursFree),
+            place: place ?? null,
+          },
+          await getDb(),
+        );
+      } catch (error) {
+        // Remembering is a convenience: the proposal is still answered.
+        logError("now", "saving defaults failed", error);
+      }
     }
     return Response.json({ result: outcome.result }, { headers: NO_STORE });
   } catch (error) {

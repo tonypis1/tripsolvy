@@ -67,6 +67,12 @@ export function VerdictCard({
         </h2>
       </div>
 
+      {result.city === "other" ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm">
+          <BetaBadge label={t("betaOther")} />
+        </p>
+      ) : null}
+
       {result.beta ? (
         <p className="flex flex-wrap items-center gap-2 text-sm">
           <BetaBadge label={t("betaLabel")} />

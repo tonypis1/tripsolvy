@@ -9,37 +9,57 @@ export type PaywallReason = "no_credit" | "pass_other_city";
 
 type Product = "tripPass" | "checkPack" | "annual";
 
-const PRODUCTS: Record<PaywallReason, readonly Product[]> = {
-  no_credit: ["tripPass", "checkPack", "annual"],
-  // The pass is bound to another city: a Check Pack or Annual works here.
-  pass_other_city: ["checkPack", "annual"],
+export type PaywallService = "check" | "now";
+
+const PRODUCTS: Record<
+  PaywallService,
+  Record<PaywallReason, readonly Product[]>
+> = {
+  check: {
+    no_credit: ["tripPass", "checkPack", "annual"],
+    // The pass is bound to another city: a Check Pack or Annual works here.
+    pass_other_city: ["checkPack", "annual"],
+  },
+  // The Check Pack covers Check only. With a pass for another city, a pass for this
+  // city or the Annual plan works here.
+  now: {
+    no_credit: ["tripPass", "annual"],
+    pass_other_city: ["tripPass", "annual"],
+  },
 };
 
 /**
- * What to do when Check has no credit for you: the products, each marked as a beta with
- * no real charge. Checkout is wired in Task 17, so the buy buttons are disabled until
- * then. Prices and limits come from `src/config/pricing.ts`.
+ * What to do when Check or Now has no credit for you: the products that cover the
+ * service, each marked as a beta with no real charge. Checkout is wired in Task 17, so
+ * the buy buttons are disabled until then. Prices and limits come from
+ * `src/config/pricing.ts`.
  */
 export function PaywallPrompt({
   reason,
   passCity,
+  service = "check",
   headingRef,
 }: {
   reason: PaywallReason;
   passCity?: CityCode;
+  service?: PaywallService;
   /** Lets the parent move focus here when the paywall replaces the form. */
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
   const locale = useLocale() === "it" ? "it" : "en";
   const t = useTranslations("Paywall");
   const cities = useTranslations("Check.cities");
+  const prefix = service === "now" ? "now." : "";
   const copy =
     reason === "pass_other_city" && passCity
       ? {
-          title: t("otherCity.title", { city: cities(passCity) }),
-          lead: t("otherCity.lead", { city: cities(passCity) }),
+          title: t(`${prefix}otherCity.title`, { city: cities(passCity) }),
+          lead: t(`${prefix}otherCity.lead`, { city: cities(passCity) }),
         }
-      : { title: t("noCredit.title"), lead: t("noCredit.lead") };
+      : {
+          title: t(`${prefix}noCredit.title`),
+          lead: t(`${prefix}noCredit.lead`),
+        };
 
   const details: Record<
     Product,
@@ -83,7 +103,7 @@ export function PaywallPrompt({
         <p className="text-muted">{copy.lead}</p>
       </div>
       <ul className="flex flex-col gap-4">
-        {PRODUCTS[reason].map((product) => {
+        {PRODUCTS[service][reason].map((product) => {
           const item = details[product];
           return (
             <li

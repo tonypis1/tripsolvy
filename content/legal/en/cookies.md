@@ -20,9 +20,10 @@ Refusing is as easy as accepting, and you can change your mind at any time from 
 
 ## Preferences
 
-| Name       | Type          | What it does                                                                                                                             | Duration                                              |
-| ---------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| `ts_theme` | Local storage | Remembers whether you chose the light or dark theme. It is saved only if you pick a theme, stays in your browser and is never sent to us | Until you clear it or switch back to the system theme |
+| Name              | Type          | What it does                                                                                                                                                                                                                                                                        | Duration                                                     |
+| ----------------- | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `ts_theme`        | Local storage | Remembers whether you chose the light or dark theme. It is saved only if you pick a theme, stays in your browser and is never sent to us                                                                                                                                            | Until you clear it or switch back to the system theme        |
+| `ts_now_defaults` | Local storage | In the beta app, remembers your last Now choices (what you feel like, budget, energy, group, free time, and whether you search from your location or from a city centre) so the next search is one tap. Used only when you try Now without an account; it never holds your position | Until you clear it (ignored after 72 hours without a search) |
 
 ## Analytics, only with your consent
 

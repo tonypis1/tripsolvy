@@ -20,9 +20,10 @@ Rifiutare è facile quanto accettare, e puoi cambiare idea in qualsiasi momento 
 
 ## Preferenze
 
-| Nome       | Tipo          | A cosa serve                                                                                                                         | Durata                                            |
-| ---------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `ts_theme` | Local storage | Ricorda se hai scelto il tema chiaro o scuro. Viene salvato solo se scegli un tema, resta nel tuo browser e non ci viene mai inviato | Finché non lo cancelli o torni al tema di sistema |
+| Nome              | Tipo          | A cosa serve                                                                                                                                                                                                                                                                      | Durata                                                       |
+| ----------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `ts_theme`        | Local storage | Ricorda se hai scelto il tema chiaro o scuro. Viene salvato solo se scegli un tema, resta nel tuo browser e non ci viene mai inviato                                                                                                                                              | Finché non lo cancelli o torni al tema di sistema            |
+| `ts_now_defaults` | Local storage | Nell'app beta, ricorda le tue ultime scelte di Now (cosa ti va, budget, energia, compagnia, tempo libero e se cerchi dalla tua posizione o da un centro città), così la ricerca successiva è a un tocco. Usato solo se provi Now senza account; non contiene mai la tua posizione | Finché non lo cancelli (ignorato dopo 72 ore senza ricerche) |
 
 ## Statistiche, solo con il tuo consenso
 

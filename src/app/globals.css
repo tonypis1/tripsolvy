@@ -263,3 +263,19 @@ html:not(.js) [data-consent-open] {
     scale: 1.05;
   }
 }
+
+/* Now: each spun card slides in from the side (SpinDeck). Off under reduced motion,
+   where a spin simply swaps the card. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-now-live][data-spun] {
+    animation: now-spin-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes now-spin-in {
+  from {
+    opacity: 0;
+    translate: 2.5rem 0;
+    rotate: 2deg;
+  }
+}

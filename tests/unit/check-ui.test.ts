@@ -3,7 +3,7 @@ import { createElement, type ComponentProps, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import {
-  FREE_CHECKS_AFTER_SIGN_UP,
+  FREE_USES_AFTER_SIGN_UP,
   SignUpPrompt,
 } from "@/components/app/SignUpPrompt";
 import { CheckFlow } from "@/components/check/CheckFlow";
@@ -26,17 +26,20 @@ function render(element: ReactElement, locale: "en" | "it" = "en") {
 }
 
 describe("SignUpPrompt (anonymous visitor out of credit)", () => {
-  it("counts the free Checks left after signing up from the free-tier config", () => {
-    expect(FREE_CHECKS_AFTER_SIGN_UP).toBe(
-      FREE_TIER.check - FREE_TIER.anonymousFirst,
+  it("counts the free uses left after signing up, Now and Check together", () => {
+    // The anonymous first use may have been a Now or a Check (the redemption merge
+    // debits the matching free credit), so the prompt counts both products.
+    expect(FREE_USES_AFTER_SIGN_UP).toBe(
+      FREE_TIER.now + FREE_TIER.check - FREE_TIER.anonymousFirst,
     );
+    expect(FREE_USES_AFTER_SIGN_UP).toBe(5);
   });
 
   it("links to sign-up and shows no products (en)", () => {
     const html = render(createElement(SignUpPrompt));
-    expect(html).toContain("Create an account to keep checking");
+    expect(html).toContain("Create an account to keep going");
     expect(html).toContain(
-      `You still have ${FREE_CHECKS_AFTER_SIGN_UP} free Checks`,
+      `You still have ${FREE_USES_AFTER_SIGN_UP} free uses (Now and Check)`,
     );
     expect(html).toContain('href="/en/sign-up"');
     expect(html).not.toContain("Trip Pass");
@@ -46,7 +49,7 @@ describe("SignUpPrompt (anonymous visitor out of credit)", () => {
     const html = render(createElement(SignUpPrompt), "it");
     expect(html).toContain("Crea un account per continuare");
     expect(html).toContain(
-      `Hai ancora ${FREE_CHECKS_AFTER_SIGN_UP} Check gratuiti`,
+      `Hai ancora ${FREE_USES_AFTER_SIGN_UP} usi gratuiti (Now e Check)`,
     );
     expect(html).toContain('href="/it/sign-up"');
   });
@@ -121,5 +124,17 @@ describe("VerdictCard typical range", () => {
     );
     expect(itHtml).toContain("Tipico: da ");
     expect(itHtml).not.toContain("Altrove");
+  });
+
+  it("labels a result outside the launch cities as beta (en and it)", () => {
+    expect(
+      render(createElement(VerdictCard, { result: result("other") })),
+    ).toContain("Beta outside launch cities");
+    expect(
+      render(createElement(VerdictCard, { result: result("other") }), "it"),
+    ).toContain("Beta fuori dalle città di lancio");
+    expect(
+      render(createElement(VerdictCard, { result: result("rome") })),
+    ).not.toContain("outside launch cities");
   });
 });
