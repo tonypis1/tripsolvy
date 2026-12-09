@@ -4,7 +4,7 @@
   "taxi": {
     "flagFallEur": 2,
     "perKmEur": 0.58,
-    "nightSurchargeEur": 0,
+    "nightSurchargeEur": null,
     "airportFlatEur": {
       "zone1_weekday_day": 16,
       "zone2_weekday_day": 19,

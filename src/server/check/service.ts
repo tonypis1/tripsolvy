@@ -90,8 +90,14 @@ function trustedContext(
   const airports = Object.entries(ref.taxi.airportFlatEur ?? {})
     .map(([key, eur]) => `${key} ${eur} EUR`)
     .join(", ");
+  // Unmodelled night/holiday tariffs are said to be missing, never written as 0 EUR:
+  // a legitimate night fare must not read as overpriced (prompt rule 5).
+  const night =
+    ref.taxi.nightSurchargeEur === null
+      ? "night and holiday tariffs and supplements are NOT listed (not modelled for this city)"
+      : `night surcharge ${ref.taxi.nightSurchargeEur} EUR; other supplements (holiday, luggage, booking) are NOT listed`;
   lines.push(
-    `- Licensed taxi tariff: flag fall ${ref.taxi.flagFallEur} EUR, ${ref.taxi.perKmEur} EUR per km, night surcharge ${ref.taxi.nightSurchargeEur} EUR` +
+    `- Licensed taxi tariff (daytime): flag fall ${ref.taxi.flagFallEur} EUR, ${ref.taxi.perKmEur} EUR per km; ${night}` +
       (airports ? `; airport flat fares: ${airports}` : ""),
   );
   return lines.join("\n");

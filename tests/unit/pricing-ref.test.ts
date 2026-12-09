@@ -64,8 +64,19 @@ describe("reference prices", () => {
     const { taxi } = getCityRef(city);
     expect(taxi.flagFallEur).toBeGreaterThan(0);
     expect(taxi.perKmEur).toBeGreaterThan(0);
-    expect(taxi.nightSurchargeEur).toBeGreaterThanOrEqual(0);
+    // null = night tariffs not modelled; a modelled surcharge is a real amount (never a
+    // 0 that would read as "no night surcharge").
+    if (taxi.nightSurchargeEur !== null) {
+      expect(taxi.nightSurchargeEur).toBeGreaterThan(0);
+    }
   });
+
+  it.each(["paris", "barcelona", "lisbon", "amsterdam"] as const)(
+    "%s does not model night tariffs (null, not 0)",
+    (city) => {
+      expect(getCityRef(city).taxi.nightSurchargeEur).toBeNull();
+    },
+  );
 });
 
 describe("shared keys", () => {

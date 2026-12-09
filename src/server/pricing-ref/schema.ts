@@ -21,7 +21,11 @@ export const CityRef = z.object({
   taxi: z.object({
     flagFallEur: z.number(),
     perKmEur: z.number(),
-    nightSurchargeEur: z.number(),
+    /**
+     * Flat night surcharge, or null when night/holiday tariffs and supplements are not
+     * modelled for the city (the Check context then says they are not listed).
+     */
+    nightSurchargeEur: z.number().positive().nullable(),
     airportFlatEur: z.record(z.string(), z.number()).optional(),
     source: z.url(),
     checkedAt: z.iso.date(),

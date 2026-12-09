@@ -4,7 +4,7 @@
   "taxi": {
     "flagFallEur": 2.8,
     "perKmEur": 1.35,
-    "nightSurchargeEur": 0,
+    "nightSurchargeEur": null,
     "airportFlatEur": {
       "airport_origin_minimum": 21,
       "airport_to_cruise_port": 46

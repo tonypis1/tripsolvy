@@ -4,7 +4,7 @@
   "taxi": {
     "flagFallEur": 4.31,
     "perKmEur": 3.17,
-    "nightSurchargeEur": 0,
+    "nightSurchargeEur": null,
     "source": "https://www.rijksoverheid.nl/onderwerpen/taxi/vraag-en-antwoord/wat-zijn-de-kosten-voor-een-taxi",
     "checkedAt": "2026-12-08"
   },

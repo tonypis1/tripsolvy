@@ -4,7 +4,7 @@
   "taxi": {
     "flagFallEur": 3,
     "perKmEur": 1.3,
-    "nightSurchargeEur": 0,
+    "nightSurchargeEur": null,
     "airportFlatEur": {
       "cdg_right_bank": 56,
       "cdg_left_bank": 65,
