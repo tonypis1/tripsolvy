@@ -4,6 +4,8 @@ L'eval è una prova di qualità: mandiamo 30 foto al Check vero, con la stessa A
 
 Questa guida spiega come procurare le foto, dove metterle e come darmi il via. La scheda tecnica (in inglese) è `evals/README.md`.
 
+> **Aggiornamento del 9 dicembre 2026.** Per la prima prova le 30 foto le ho preparate io: 27 immagini generate con locali inventati e 3 foto vere da Wikimedia Commons con licenza libera (fonti e licenze in `evals/README.md`). La prova è andata bene: Opus e Haiku hanno superato tutti i 30 casi, e per la beta abbiamo scelto Haiku. Questa guida serve quando vorremo **rifare la prova con foto vere**, fatte col telefono, che sono più difficili delle immagini generate.
+
 Tempo stimato: 1-2 ore in tutto (stampa, scrittura a mano, foto).
 
 **Cosa ti serve**
