@@ -2,7 +2,6 @@ import { hasLocale } from "next-intl";
 import { CITY_CODES, type CityCode } from "@/config/cities";
 import { routing, type Locale } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
-import { getActor } from "@/server/auth/actor";
 import { TEST_AI_SCRIPT_HEADER } from "@/server/check/ai-scripts";
 import { MAX_IMAGE_BYTES } from "@/server/check/image";
 import {
@@ -12,6 +11,7 @@ import {
 } from "@/server/check/runtime";
 import type { CheckError } from "@/server/check/schema";
 import { runCheck } from "@/server/check/service";
+import { getAppAccess } from "@/server/invites/gate";
 import { clientIpFrom } from "@/server/ip-hash";
 import { logError } from "@/server/log";
 import { recordRefusal } from "@/server/quota/reserve";
@@ -32,10 +32,16 @@ const MAX_BODY_BYTES = 4 * 1024 * 1024;
 const MAX_CONTEXT_CHARS = 140;
 
 type RouteError =
-  CheckError | "unauthenticated" | "bad_request" | "too_large" | "server_error";
+  | CheckError
+  | "unauthenticated"
+  | "closed"
+  | "bad_request"
+  | "too_large"
+  | "server_error";
 
 const STATUS: Record<RouteError, number> = {
   unauthenticated: 401,
+  closed: 403,
   bad_request: 400,
   too_large: 413,
   bad_image: 415,
@@ -105,8 +111,10 @@ async function parseForm(
 
 /**
  * POST /api/check (multipart: `image`, `city`, optional `context` ≤ 140 chars,
- * `savePhoto` = "true", `locale`). Order: app switch → actor → input → rate limit →
+ * `savePhoto` = "true", `locale`). Order: app switch → beta gate → input → rate limit →
  * runCheck (image sniff → model price → budget level + reserve → AI → caps → settle).
+ * The gate is the pages' one (getAppAccess): signed out → 401; a user without a live
+ * invite (never redeemed, or revoked) → 403 `closed`, before any quota row or AI call.
  * The input is read before the rate limit because a refusal row needs its city.
  * Answers `{ result: CheckResult }` or `{ error, passCity? }` with a status per code.
  */
@@ -114,20 +122,27 @@ export async function POST(request: Request) {
   assertAppEnabled();
   // Everything after the switch answers JSON, never Next's HTML error page.
   try {
-    const actor = await getActor();
-    if (!actor) return fail("unauthenticated");
+    const access = await getAppAccess();
+    if (access.kind === "signed-out") return fail("unauthenticated");
+    if (access.kind === "closed") return fail("closed");
+    const { actor } = access;
 
     const form = await parseForm(request);
     if (typeof form === "string") return fail(form);
 
     if (!(await allowAiRequest(actor, clientIpFrom(request.headers)))) {
-      await recordRefusal(
-        actor,
-        "check",
-        form.city,
-        "rate_limited",
-        await getQuotaDeps(),
-      );
+      try {
+        await recordRefusal(
+          actor,
+          "check",
+          form.city,
+          "rate_limited",
+          await getQuotaDeps(),
+        );
+      } catch (error) {
+        // The refusal row is bookkeeping: the caller still gets the 429.
+        logError("check", "refusal row failed", error);
+      }
       return fail("rate_limited");
     }
 

@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { assertAppEnabled } from "@/server/app-enabled";
-import { getActor } from "@/server/auth/actor";
 import { getDb } from "@/server/db/client";
 import { FEEDBACK_VALUES } from "@/server/db/schema";
+import { getAppAccess } from "@/server/invites/gate";
 import { logError } from "@/server/log";
 import { setFeedback } from "@/server/requests/feedback";
 
@@ -18,7 +18,8 @@ function fail(error: string, status: number) {
 /**
  * POST /api/requests/:id/feedback `{ feedback: "up" | "down" }`: thumbs on a Check
  * result. Only the owner of the request can write it (404 for anyone else, so ids
- * cannot be probed).
+ * cannot be probed). Same beta gate as the pages: signed out → 401, a user without a
+ * live invite → 403 `closed`.
  */
 export async function POST(
   request: Request,
@@ -26,8 +27,10 @@ export async function POST(
 ) {
   assertAppEnabled();
   try {
-    const actor = await getActor();
-    if (!actor) return fail("unauthenticated", 401);
+    const access = await getAppAccess();
+    if (access.kind === "signed-out") return fail("unauthenticated", 401);
+    if (access.kind === "closed") return fail("closed", 403);
+    const { actor } = access;
 
     const id = RequestId.safeParse((await params).id);
     const body = Body.safeParse(await request.json().catch(() => null));

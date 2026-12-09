@@ -11,7 +11,12 @@ import type { BudgetLevel } from "@/server/budget/levels";
 import { addSpend, getBudget } from "@/server/budget/service";
 import { applyCaps } from "@/server/check/caps";
 import { CheckAiOutput } from "@/server/check/schema";
-import { runCheck, type CheckDeps } from "@/server/check/service";
+import {
+  buildContent,
+  datasetFor,
+  runCheck,
+  type CheckDeps,
+} from "@/server/check/service";
 import {
   entitlements,
   invites,
@@ -25,6 +30,7 @@ import type { QuotaDeps } from "@/server/quota/types";
 import {
   closeTestDb,
   createTestDb,
+  grantFreeTier,
   PGLITE_START_TIMEOUT_MS,
 } from "../helpers/test-db";
 
@@ -108,6 +114,34 @@ describe("check caps", () => {
   });
 });
 
+describe("trusted context: taxi tariff", () => {
+  const contextFor = (city: "rome" | "paris" | "barcelona" | "lisbon") => {
+    const [first] = buildContent(
+      { city, locale: "en", image: new Uint8Array([1]) },
+      "image/jpeg",
+      datasetFor(city),
+    );
+    return first?.type === "text" ? first.text : "";
+  };
+
+  it.each(["paris", "barcelona", "lisbon"] as const)(
+    "%s: night and holiday tariffs are said to be not listed, never 0 EUR",
+    (city) => {
+      const text = contextFor(city);
+      expect(text).not.toMatch(/night surcharge 0 EUR/);
+      expect(text).toMatch(
+        /night and holiday tariffs and supplements are NOT listed/,
+      );
+    },
+  );
+
+  it("rome: the modelled night surcharge is given, other supplements are not listed", () => {
+    const text = contextFor("rome");
+    expect(text).toMatch(/night surcharge 4 EUR/);
+    expect(text).toMatch(/other supplements .* are NOT listed/);
+  });
+});
+
 describe("CheckAiOutput", () => {
   it("compiles to a structured-output JSON schema with the SDK helper", () => {
     expect(() => zodOutputFormat(CheckAiOutput)).not.toThrow();
@@ -143,6 +177,7 @@ describe("runCheck (fake AI, PGlite, memory photo store)", () => {
 
   async function newUser(name = "user_check"): Promise<Actor> {
     const { userId } = await ensureUser(name, "en", db);
+    await grantFreeTier(db, userId);
     return { kind: "user", userId, locale: "en", inviteRedeemed: true };
   }
 

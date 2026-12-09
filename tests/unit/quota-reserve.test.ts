@@ -16,6 +16,7 @@ import type { QuotaDeps } from "@/server/quota/types";
 import {
   closeTestDb,
   createTestDb,
+  grantFreeTier,
   PGLITE_START_TIMEOUT_MS,
 } from "../helpers/test-db";
 
@@ -50,6 +51,7 @@ describe("quota reserve/settle (PGlite)", () => {
 
   async function newUser(name: string): Promise<Actor> {
     const { userId } = await ensureUser(name, "en", db);
+    await grantFreeTier(db, userId);
     return { kind: "user", userId, locale: "en", inviteRedeemed: true };
   }
 
