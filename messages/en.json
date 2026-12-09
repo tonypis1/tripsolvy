@@ -480,7 +480,8 @@
       "chosen": "Photo ready: {name}"
     },
     "city": {
-      "label": "City"
+      "label": "City",
+      "choose": "Choose the city"
     },
     "cities": {
       "rome": "Rome",
@@ -510,6 +511,7 @@
       "itemsTitle": "What we read",
       "asked": "Asked: {amount}",
       "typical": "Typical in {city}: {min} to {max}",
+      "typicalOther": "Typical: {min} to {max}",
       "aiEstimate": "our estimate, not from our price list",
       "noItems": "We could not list prices from this photo.",
       "hiddenTitle": "Hidden costs",
@@ -535,6 +537,7 @@
     },
     "errors": {
       "noPhoto": "Choose a photo first.",
+      "noCity": "Choose the city first.",
       "unsupported": "We can't judge this photo: it does not look like a menu, receipt, taxi quote or price tag. No credit was used.",
       "unreadable": "We can't read this photo. Try again with more light and the prices in focus. No credit was used.",
       "bad_image": "This file is not a photo we can use. Pick a JPEG, PNG or WebP image.",
@@ -546,6 +549,7 @@
       "budget_free_paused": "Free checks are paused for now. Come back soon.",
       "budget_all_paused": "Check is paused for now. Come back soon.",
       "unauthenticated": "Your session ended. Sign in again to keep checking.",
+      "closed": "The beta is invite-only and your access is not active. Open your invite link again, or join the waitlist.",
       "server_error": "Something went wrong on our side. Try again in a moment.",
       "network": "We could not reach the server. Check your connection and try again.",
       "prepare": "We could not prepare this photo. Try another one."
@@ -559,6 +563,11 @@
     "otherCity": {
       "title": "Your Trip Pass is for {city}",
       "lead": "It only works in {city}. For a Check here, a Check Pack or the Annual plan works in every city."
+    },
+    "signUp": {
+      "title": "Create an account to keep checking",
+      "lead": "{count, plural, one {You still have # free Check: create a free account to use it.} other {You still have # free Checks: create a free account to use them.}}",
+      "cta": "Create an account"
     },
     "betaNoCharge": "beta — no real charge",
     "tripPass": {

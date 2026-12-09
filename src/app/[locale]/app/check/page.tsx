@@ -48,9 +48,8 @@ export default async function CheckPage({
     access.actor.kind === "user"
       ? { userId: access.actor.userId }
       : { anonId: access.actor.anonId };
-  // The city of the trip in progress, else Rome (the first launch city).
-  const city =
-    (await activeTripCity(owner, new Date(), await getDb())) ?? "rome";
+  // The city of the trip in progress; without one the visitor picks it (no silent default).
+  const city = await activeTripCity(owner, new Date(), await getDb());
 
   return (
     <Container className="py-10">
@@ -64,6 +63,7 @@ export default async function CheckPage({
         <NextIntlClientProvider messages={{ Check, Paywall, Location }}>
           <CheckFlow
             defaultCity={city}
+            actorKind={access.actor.kind}
             photoOptInEnabled={serverEnv.PHOTO_OPT_IN_ENABLED === "true"}
           />
         </NextIntlClientProvider>

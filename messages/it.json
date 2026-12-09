@@ -480,7 +480,8 @@
       "chosen": "Foto pronta: {name}"
     },
     "city": {
-      "label": "Città"
+      "label": "Città",
+      "choose": "Scegli la città"
     },
     "cities": {
       "rome": "Roma",
@@ -510,6 +511,7 @@
       "itemsTitle": "Cosa abbiamo letto",
       "asked": "Richiesto: {amount}",
       "typical": "Tipico a {city}: da {min} a {max}",
+      "typicalOther": "Tipico: da {min} a {max}",
       "aiEstimate": "nostra stima, non dal nostro listino",
       "noItems": "Non siamo riusciti a elencare i prezzi di questa foto.",
       "hiddenTitle": "Costi nascosti",
@@ -535,6 +537,7 @@
     },
     "errors": {
       "noPhoto": "Scegli prima una foto.",
+      "noCity": "Scegli prima la città.",
       "unsupported": "Non posso valutare questa foto: non sembra un menù, uno scontrino, un preventivo di taxi o un cartellino prezzo. Nessun credito è stato usato.",
       "unreadable": "Non riesco a leggere questa foto. Riprova con più luce e i prezzi a fuoco. Nessun credito è stato usato.",
       "bad_image": "Questo file non è una foto che possiamo usare. Scegli un'immagine JPEG, PNG o WebP.",
@@ -546,6 +549,7 @@
       "budget_free_paused": "I check gratuiti sono in pausa per ora. Torna presto.",
       "budget_all_paused": "Check è in pausa per ora. Torna presto.",
       "unauthenticated": "La sessione è scaduta. Accedi di nuovo per continuare.",
+      "closed": "La beta è solo su invito e il tuo accesso non è attivo. Apri di nuovo il link dell'invito, oppure iscriviti alla lista d'attesa.",
       "server_error": "Qualcosa non ha funzionato da parte nostra. Riprova tra un momento.",
       "network": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
       "prepare": "Non siamo riusciti a preparare questa foto. Provane un'altra."
@@ -559,6 +563,11 @@
     "otherCity": {
       "title": "Il tuo Trip Pass vale per {city}",
       "lead": "Funziona solo a {city}. Per un Check qui, il Check Pack o l'Annuale valgono in ogni città."
+    },
+    "signUp": {
+      "title": "Crea un account per continuare",
+      "lead": "{count, plural, one {Hai ancora # Check gratuito: crea un account gratuito per usarlo.} other {Hai ancora # Check gratuiti: crea un account gratuito per usarli.}}",
+      "cta": "Crea un account"
     },
     "betaNoCharge": "beta — nessun addebito reale",
     "tripPass": {

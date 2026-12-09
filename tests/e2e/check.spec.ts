@@ -90,7 +90,24 @@ async function openCheck(page: Page, locale: "en" | "it") {
 
 async function submitPhoto(page: Page, locale: "en" | "it", file = MENU) {
   await page.getByLabel(COPY[locale].photo).setInputFiles(file);
+  // A new user has no trip yet, so the city list starts empty and must be chosen.
+  const city = page.getByLabel(COPY[locale].city, { exact: true });
+  if ((await city.inputValue()) === "") await city.selectOption("rome");
   await page.getByRole("button", { name: COPY[locale].submit }).click();
+}
+
+/** An anonymous visitor on an invite's first use (no account). */
+async function startAnonymous(page: Page) {
+  const octet = () => Math.floor(Math.random() * 254) + 1;
+  await page.setExtraHTTPHeaders({
+    "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}`,
+  });
+  const created = await page.request.post("/api/test/invites");
+  const { code } = (await created.json()) as { code: string };
+  await page.goto(`/en/invite/${code}`);
+  await expect(page).toHaveURL(/\/en\/invite\/start$/);
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page).toHaveURL(/\/en\/app$/);
 }
 
 test.describe("Check (stub, scripted AI)", () => {
@@ -191,6 +208,9 @@ test.describe("Check (stub, scripted AI)", () => {
     await scriptAi(page);
     await openCheck(page, "en");
 
+    // A new user has no trip: the city is chosen first (the empty list is covered by
+    // its own test), then the walk starts from the photo picker.
+    await page.getByLabel(COPY.en.city, { exact: true }).selectOption("rome");
     const photo = page.getByLabel(COPY.en.photo);
     await photo.focus();
     await photo.setInputFiles(MENU);
@@ -240,7 +260,8 @@ test.describe("Check (stub, scripted AI)", () => {
     await openCheck(page, "it");
 
     const city = page.getByLabel(COPY.it.city, { exact: true });
-    await expect(city).toHaveValue("rome");
+    // No trip yet: no city is assumed.
+    await expect(city).toHaveValue("");
 
     // Declining keeps the picker as it was and never asks the browser.
     await page.getByRole("button", { name: COPY.it.useLocation }).click();
@@ -249,11 +270,92 @@ test.describe("Check (stub, scripted AI)", () => {
     ).toBeVisible();
     await expect(page.getByText(/non la salviamo/i)).toBeVisible();
     await page.getByRole("button", { name: COPY.it.notNow }).click();
-    await expect(city).toHaveValue("rome");
+    await expect(city).toHaveValue("");
 
     await page.getByRole("button", { name: COPY.it.useLocation }).click();
     await page.getByRole("button", { name: COPY.it.allow }).click();
     await expect(city).toHaveValue("paris");
+    // The explainer that held the focus is gone: the focus lands on the city list.
+    await expect(city).toBeFocused();
+  });
+
+  test("without a trip the city must be chosen before sending", async ({
+    page,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    await scriptAi(page);
+    await openCheck(page, "en");
+
+    const city = page.getByLabel(COPY.en.city, { exact: true });
+    await expect(city).toHaveValue("");
+    await page.getByLabel(COPY.en.photo).setInputFiles(MENU);
+    await page.getByRole("button", { name: COPY.en.submit }).click();
+    await expect(
+      page.getByRole("alert").filter({ hasText: "Choose the city first." }),
+    ).toBeVisible();
+    await expect(city).toBeFocused();
+    await expect(city).toHaveAttribute("aria-invalid", "true");
+
+    await city.selectOption("paris");
+    await page.getByRole("button", { name: COPY.en.submit }).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: COPY.en.verdict }),
+    ).toBeVisible();
+  });
+
+  test("an anonymous visitor out of credit is asked to sign up, not shown the products", async ({
+    page,
+  }) => {
+    await startAnonymous(page);
+    await scriptAi(page);
+    await openCheck(page, "en");
+
+    // The invite's first use.
+    await submitPhoto(page, "en");
+    await expect(
+      page.getByRole("heading", { level: 2, name: COPY.en.verdict }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: COPY.en.again }).click();
+    await submitPhoto(page, "en");
+    const heading = page.getByRole("heading", {
+      level: 2,
+      name: "Create an account to keep checking",
+    });
+    await expect(heading).toBeFocused();
+    await expect(page.getByText(/You still have 2 free Checks/)).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Create an account to keep checking" })
+        .getByRole("link", { name: "Create an account" }),
+    ).toHaveAttribute("href", "/en/sign-up");
+    await expect(page.getByRole("button", { name: "Buy" })).toHaveCount(0);
+  });
+
+  test("a signed-in user without an invite cannot call the Check API", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.context().addCookies([
+      {
+        name: "ts_test_user",
+        value: `e2e_check_closed_${process.pid}_${Date.now()}`,
+        url: baseURL!,
+      },
+    ]);
+    const response = await page.request.post("/api/check", {
+      multipart: {
+        image: {
+          name: "photo.jpg",
+          mimeType: "image/jpeg",
+          buffer: Buffer.from([0xff, 0xd8, 0xff]),
+        },
+        city: "rome",
+      },
+    });
+    expect(response.status()).toBe(403);
+    expect(await response.json()).toEqual({ error: "closed" });
   });
 
   test("axe passes on the form, the verdict and the paywall; no horizontal scroll at 360 px", async ({
@@ -340,6 +442,7 @@ test.describe("Check (stub, scripted AI)", () => {
 
     // Ticked for this photo: it is sent with the opt-in.
     await optIn.check();
+    await page.getByLabel(COPY.en.city, { exact: true }).selectOption("rome");
     await page.getByRole("button", { name: COPY.en.submit }).click();
     await expect(
       page.getByRole("heading", { level: 2, name: /Green/ }),

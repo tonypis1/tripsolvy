@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 /** Errors the route answers plus the ones the browser raises before or after it. */
 export const CHECK_ERROR_KEYS = [
   "noPhoto",
+  "noCity",
   "unsupported",
   "unreadable",
   "bad_image",
@@ -14,6 +15,7 @@ export const CHECK_ERROR_KEYS = [
   "budget_free_paused",
   "budget_all_paused",
   "unauthenticated",
+  "closed",
   "server_error",
   "network",
   "prepare",

@@ -85,11 +85,16 @@ export function VerdictCard({
                   {t("asked", { amount: euros(item.askedEur, locale) })}
                 </span>
                 <span className="text-muted text-sm">
-                  {t("typical", {
-                    city,
-                    min: euros(item.rangeEur[0], locale),
-                    max: euros(item.rangeEur[1], locale),
-                  })}
+                  {result.city === "other"
+                    ? t("typicalOther", {
+                        min: euros(item.rangeEur[0], locale),
+                        max: euros(item.rangeEur[1], locale),
+                      })
+                    : t("typical", {
+                        city,
+                        min: euros(item.rangeEur[0], locale),
+                        max: euros(item.rangeEur[1], locale),
+                      })}
                   {item.fromDataset ? "" : ` (${t("aiEstimate")})`}
                 </span>
               </li>

@@ -7,6 +7,7 @@ import {
   PaywallPrompt,
   type PaywallReason,
 } from "@/components/app/PaywallPrompt";
+import { SignUpPrompt } from "@/components/app/SignUpPrompt";
 import { Button } from "@/components/ui/Button";
 import type { CityCode } from "@/config/cities";
 import { resizeImage } from "@/lib/resize-image";
@@ -21,21 +22,27 @@ const MAX_CONTEXT_CHARS = 140;
 type View =
   | { kind: "form" }
   | { kind: "result"; result: CheckResult }
-  | { kind: "paywall"; reason: PaywallReason; passCity?: CityCode };
+  | { kind: "paywall"; reason: PaywallReason; passCity?: CityCode }
+  | { kind: "signUp" };
 
 type Answer = { result?: CheckResult; error?: unknown; passCity?: CityCode };
 
 /**
  * The Check screen: pick a photo and a city, send the shrunk photo to /api/check and
  * show the verdict, the paywall (no credit left, or a pass for another city) or the
- * reason it did not work. Focus follows the content: the verdict or paywall heading when
- * one appears, the photo button when starting over.
+ * reason it did not work. An anonymous visitor out of credit is asked to sign up instead
+ * of being shown the products (the rest of the free tier needs an account, D9b). Focus
+ * follows the content: the verdict or prompt heading when one appears, the photo button
+ * when starting over.
  */
 export function CheckFlow({
   defaultCity,
+  actorKind,
   photoOptInEnabled,
 }: {
-  defaultCity: CityCode;
+  /** The active trip's city, or null: then the visitor picks one before sending. */
+  defaultCity: CityCode | null;
+  actorKind: "user" | "anon";
   photoOptInEnabled: boolean;
 }) {
   const locale = useLocale();
@@ -45,13 +52,14 @@ export function CheckFlow({
 
   const [view, setView] = useState<View>({ kind: "form" });
   const [file, setFile] = useState<File | null>(null);
-  const [city, setCity] = useState<CityCode>(defaultCity);
+  const [city, setCity] = useState<CityCode | "">(defaultCity ?? "");
   const [note, setNote] = useState("");
   const [optIn, setOptIn] = useState(false);
   const [error, setError] = useState<CheckErrorKey | null>(null);
   const [pending, setPending] = useState(false);
 
   const photoInput = useRef<HTMLInputElement>(null);
+  const citySelect = useRef<HTMLSelectElement>(null);
   const verdictHeading = useRef<HTMLHeadingElement>(null);
   const paywallHeading = useRef<HTMLHeadingElement>(null);
   // Which view just replaced the form, so the effect below moves focus once.
@@ -71,6 +79,11 @@ export function CheckFlow({
     if (!file) {
       setError("noPhoto");
       photoInput.current?.focus();
+      return;
+    }
+    if (!city) {
+      setError("noCity");
+      citySelect.current?.focus();
       return;
     }
     setError(null);
@@ -101,6 +114,9 @@ export function CheckFlow({
       if (response.ok && answer.result) {
         focusNext.current = "verdict";
         setView({ kind: "result", result: answer.result });
+      } else if (answer.error === "no_credit" && actorKind === "anon") {
+        focusNext.current = "paywall";
+        setView({ kind: "signUp" });
       } else if (answer.error === "no_credit") {
         focusNext.current = "paywall";
         setView({ kind: "paywall", reason: "no_credit" });
@@ -139,6 +155,8 @@ export function CheckFlow({
             <VerdictCard result={view.result} headingRef={verdictHeading} />
             <FeedbackThumbs requestId={view.result.requestId} />
           </>
+        ) : view.kind === "signUp" ? (
+          <SignUpPrompt headingRef={paywallHeading} />
         ) : (
           <PaywallPrompt
             reason={view.reason}
@@ -177,7 +195,16 @@ export function CheckFlow({
         describedBy={error === "noPhoto" ? errorId : undefined}
         inputRef={photoInput}
       />
-      <CityPicker value={city} onChange={setCity} />
+      <CityPicker
+        value={city}
+        onChange={(next) => {
+          setCity(next);
+          if (error === "noCity") setError(null);
+        }}
+        invalid={error === "noCity"}
+        describedBy={error === "noCity" ? errorId : undefined}
+        selectRef={citySelect}
+      />
       <div className="flex flex-col gap-2">
         <label htmlFor={contextId} className="text-sm font-semibold">
           {t("context.label")}
