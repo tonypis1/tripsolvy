@@ -4,6 +4,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -13,7 +14,12 @@ import {
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
-import { CITY_CODES, type CityCode } from "@/config/cities";
+import {
+  CITY_CODES,
+  LAUNCH_CITY_CODES,
+  type CityCode,
+  type LaunchCityCode,
+} from "@/config/cities";
 import { BUDGET_LEVELS } from "@/server/budget/levels";
 
 export const WAITLIST_LOCALES = ["en", "it"] as const;
@@ -326,6 +332,31 @@ export const budgetState = pgTable(
   ],
 );
 
+// Local copy of the OpenStreetMap places of the launch cities (D42, ODbL: the UI
+// credits "© OpenStreetMap contributors"). Refreshed by the daily cron, one city per
+// run; a failed refresh keeps the old rows. `tags` holds only the keys the app reads
+// (amenity, tourism, historic, leisure, cuisine, opening_hours).
+export const osmPlaces = pgTable(
+  "osm_places",
+  {
+    // "osm:node:123" | "osm:way:45" | "osm:relation:6"
+    id: text("id").primaryKey(),
+    city: text("city").$type<LaunchCityCode>().notNull(),
+    lat: doublePrecision("lat").notNull(),
+    lng: doublePrecision("lng").notNull(),
+    name: text("name").notNull(),
+    tags: jsonb("tags").$type<Record<string, string>>().notNull(),
+    refreshedAt: timestamptz("refreshed_at").notNull(),
+  },
+  (table) => [
+    index("osm_places_city_lat_idx").on(table.city, table.lat),
+    check(
+      "osm_places_city_check",
+      sql`${table.city} in (${inList(LAUNCH_CITY_CODES)})`,
+    ),
+  ],
+);
+
 export type WaitlistRow = typeof waitlist.$inferSelect;
 export type NewWaitlistRow = typeof waitlist.$inferInsert;
 export type WaitlistSuppressionRow = typeof waitlistSuppressions.$inferSelect;
@@ -337,3 +368,4 @@ export type RequestRow = typeof requests.$inferSelect;
 export type EntitlementRow = typeof entitlements.$inferSelect;
 export type PhotoRow = typeof photos.$inferSelect;
 export type BudgetStateRow = typeof budgetState.$inferSelect;
+export type OsmPlaceRow = typeof osmPlaces.$inferSelect;

@@ -27,3 +27,8 @@ export function describeError(error: unknown): string {
 export function logError(scope: string, what: string, error: unknown): void {
   console.error(`[${scope}] ${what}: ${describeError(error)}`);
 }
+
+/** Logs `[scope] message`. Callers pass only fixed text and counts, never user data. */
+export function logInfo(scope: string, message: string): void {
+  console.info(`[${scope}] ${message}`);
+}

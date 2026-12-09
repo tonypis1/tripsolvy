@@ -40,6 +40,17 @@ pnpm admin:budget set-ceiling <eur>
 
 Alerts go to `FOUNDER_ALERT_EMAIL` (default: the support address).
 
+## OpenStreetMap places
+
+Now reads the places of the five launch cities from a local copy of OpenStreetMap in the `osm_places` table (D42), so a slow or failing Overpass server never delays a request. Places outside the launch cities are fetched live from Overpass. The daily cron `/api/cron/places-refresh` (03:30 UTC) refreshes one city per run, the one refreshed least recently; a failed refresh keeps the old rows and the same city is retried the next day. To fill or inspect the copy by hand:
+
+```
+pnpm admin:places refresh [--city rome]
+pnpm admin:places stats
+```
+
+Without `--city`, `refresh` does all five cities. It downloads from the public Overpass servers (`OVERPASS_URL` first, then the fallbacks). Data © OpenStreetMap contributors (ODbL); the attribution stays in the UI.
+
 ## Database migrations
 
 The schema lives in `src/server/db/schema.ts` (Drizzle ORM, Postgres on Neon in the EU). Migrations are SQL files in `drizzle/` and are committed.
@@ -53,6 +64,8 @@ The schema lives in `src/server/db/schema.ts` (Drizzle ORM, Postgres on Neon in 
    - macOS/Linux shell: `DATABASE_URL="<neon url>" pnpm db:migrate`
 
    Run it first on a Neon branch (for example the preview branch) and check the result before applying it to the production branch. Migrations never run automatically on deploy, and destructive migrations need explicit founder approval.
+
+6. Migration `0004_osm_places` adds the `osm_places` table (additive). After applying it to a branch, run `pnpm admin:places refresh` once against that branch (with its `DATABASE_URL`), so the launch cities have places before the first cron run; until then Now falls back to live Overpass.
 
 ## Documentation
 

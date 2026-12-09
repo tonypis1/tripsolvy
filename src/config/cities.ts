@@ -11,8 +11,11 @@ export const CITY_CODES = [
 
 export type CityCode = (typeof CITY_CODES)[number];
 
+/** A launch city: every city code except the catch-all "other". */
+export type LaunchCityCode = Exclude<CityCode, "other">;
+
 export const LAUNCH_CITIES: Record<
-  Exclude<CityCode, "other">,
+  LaunchCityCode,
   { lat: number; lng: number; timeZone: string }
 > = {
   rome: { lat: 41.9028, lng: 12.4964, timeZone: "Europe/Rome" },
@@ -21,6 +24,11 @@ export const LAUNCH_CITIES: Record<
   lisbon: { lat: 38.7223, lng: -9.1393, timeZone: "Europe/Lisbon" },
   amsterdam: { lat: 52.3676, lng: 4.9041, timeZone: "Europe/Amsterdam" },
 };
+
+/** The launch city codes, in a fixed order (rome first). */
+export const LAUNCH_CITY_CODES = CITY_CODES.filter(
+  (code): code is LaunchCityCode => code !== "other",
+);
 
 /** A point farther than this from every launch city belongs to "other". */
 export const LAUNCH_CITY_RADIUS_KM = 50;
