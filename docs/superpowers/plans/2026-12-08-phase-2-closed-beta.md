@@ -506,43 +506,52 @@
 
 ## Block C — Now (branch `feat/p2-now`)
 
-### Task 12: Places, weather, walking time
+### Task 12: Places (OpenStreetMap), weather, walking time
+
+> **Changed by D41 (2026-12-09).** The Google Maps Platform EEA terms limit Places API content to a closed list of permitted uses (travel recommendations are not on it) and treat combining it with LLM output as creating content. Places therefore come from **OpenStreetMap via the Overpass API** (ODbL: attribution "© OpenStreetMap contributors"). No Google account, key or cost.
 
 **Files:**
-- Create: `src/server/places/{provider.ts,google.ts,fake.ts,hours.ts}`, `src/server/weather/{provider.ts,metno.ts,fake.ts}`, `src/server/now/walking.ts`, `docs/guides/google-places-setup.it.md`
-- Modify: `src/env/schema.ts` (`GOOGLE_PLACES_API_KEY` → `APP_PRODUCTION_REQUIRED`; `PLACES_PROVIDER`, `WEATHER_PROVIDER` default `fake` off Vercel)
-- Test: `tests/unit/places-hours.test.ts`, `tests/unit/places-google.test.ts`, `tests/unit/weather.test.ts`, `tests/unit/walking.test.ts`
+- Create: `src/server/places/{provider.ts,overpass.ts,fake.ts,osm-hours.ts}`, `src/server/weather/{provider.ts,metno.ts,fake.ts}`, `src/server/now/walking.ts`
+- Modify: `src/env/schema.ts` (`PLACES_PROVIDER` `"osm" | "fake"` and `WEATHER_PROVIDER` `"metno" | "fake"`, default `fake` off Vercel and the real one on Vercel; optional `OVERPASS_URL`, default `https://overpass-api.de/api/interpreter`), `docs/guides/google-places-setup.it.md` (note at the top: no longer needed, D41)
+- Test: `tests/unit/osm-hours.test.ts`, `tests/unit/places-overpass.test.ts`, `tests/unit/weather.test.ts`, `tests/unit/walking.test.ts`
 
 **Interfaces:**
 - Produces:
   ```ts
-  export type PlaceCandidate = { id: string; name: string; lat: number; lng: number; types: string[]; priceLevel: 1 | 2 | 3 | 4 | null; rating: number | null; minutesUntilClose: number | null /* null = open 24h */ };
-  export interface PlacesProvider { searchNearby(args: { lat: number; lng: number; radiusM: number; includedTypes: string[]; languageCode: "en" | "it"; now: Date; timeZone: string }): Promise<{ candidates: PlaceCandidate[]; costUsd: number }>; getName(placeId: string, languageCode: "en" | "it"): Promise<{ name: string; costUsd: number }>; }
-  export function minutesUntilClose(hours: GoogleOpeningHours, now: Date, timeZone: string): number | null | "closed";
+  export type NowIntent = "eat" | "drink" | "see" | "surprise";
+  export type PlaceCandidate = { id: string /* "osm:node:123" | "osm:way:45" | "osm:relation:6" */; name: string; lat: number; lng: number; types: string[] /* OSM values, e.g. "restaurant", "cafe", "museum", "viewpoint" */; cuisine: string | null; minutesUntilClose: number | null /* null = open 24/7, or an outdoor place without hours */ };
+  export interface PlacesProvider { searchNearby(args: { lat: number; lng: number; radiusM: number; intent: NowIntent; now: Date; timeZone: string }): Promise<{ candidates: PlaceCandidate[] }>; }
+  export type OsmSchedule = /* parsed rules, internal shape */;
+  export function parseOsmHours(value: string): OsmSchedule | null; // null = not understood → the place is dropped
+  export function minutesUntilClose(schedule: OsmSchedule, now: Date, timeZone: string): number | null | "closed";
   export interface WeatherProvider { current(lat: number, lng: number): Promise<{ tempC: number; condition: "clear" | "cloudy" | "rain" | "snow" | "storm" | "unknown" }>; }
   export function walkingMinutes(from: LatLng, to: LatLng, pace: "normal" | "slow" | "stroller"): number; // haversine × 1.3 / (80 | 60 | 65 m/min), ceil
   ```
-- **Google adapter:**
-  - Places API (New) Nearby Search with an explicit field mask: id, displayName, location, types, priceLevel, rating, currentOpeningHours;
-  - verify which SKU this mask triggers and its price, and put the per-call `costUsd` in a dated constant;
-  - `getName` is Place Details with a `displayName`-only mask;
-  - nothing from the response is cached or stored.
-- **Before writing the adapter:** read the Google Maps Platform EEA terms. If they forbid this use or change the caching rules, stop and report to the founder (design §9).
+- **Overpass adapter:**
+  - one POST per search, `[out:json][timeout:10]`, `nwr(around:<radiusM>,<lat>,<lng>)` with a `name` tag and the intent's tags, `out center tags`;
+  - tags per intent: eat → `amenity` restaurant | fast_food | cafe; drink → `amenity` bar | pub | cafe | biergarten | ice_cream; see → `tourism` museum | gallery | attraction | viewpoint, `historic` monument | castle | ruins, `leisure` park | garden; surprise → all of these;
+  - identifying `User-Agent`: `<brand.name>/1.0 (+https://<brand.domains.primary>; <brand.supportEmail>)` from `brand.ts`;
+  - places without `opening_hours` are dropped, except viewpoints, parks and gardens without the tag (outdoor: `minutesUntilClose: null`); places whose hours do not parse are dropped;
+  - raw elements cached in memory for 15 min per (≈ 100 m cell = coordinates rounded to 3 decimals, radius, intent); the hours are computed at request time; a 10 s abort; a non-200 or timeout throws.
+- **`osm-hours.ts` (no dependency):** the common OSM `opening_hours` subset (≈ 93 % of the values measured in the five city centres):
+  - `24/7`; rules separated by `;` or `,`; weekday lists and ranges (`Mo-Fr`, `Su, Tu-Th`, wrapping `Su-Mo`); several time ranges (`12:00-15:00,19:00-23:00`); spaces around `-`; ranges past midnight (`18:00-02:00`, `17:00-25:00`); `off` / `closed`;
+  - a later rule for the same day replaces the earlier one (OSM semantics);
+  - `PH …` rules are ignored; anything else (`+` open end, quoted comments, months, `unknown`) → `null`.
 - **MET Norway:**
-  - Locationforecast compact, identifying `User-Agent` (`<brand> infots@…`, from `brand.ts`);
+  - Locationforecast compact, identifying `User-Agent` (same string);
   - response cached in memory per ~1 km grid cell (coordinates rounded to 2 decimals) for 30 min;
-  - attribution shown in the Now UI;
-  - verify the terms.
+  - attribution shown in the Now UI; verify the terms.
 
 - [ ] **Step 1: Failing tests:**
-  - `minutesUntilClose`: a place closing at 23:00 at 22:00 Lisbon time → 60; a place past midnight (open 18:00–02:00) at 01:00 → 60; currently closed → `"closed"`; DST-change day handled in the `timeZone`;
-  - Google adapter (fetch mocked): sends the `X-Goog-FieldMask` header with exactly the listed fields, and maps a response fixture to `PlaceCandidate[]`;
+  - `minutesUntilClose`: `Mo-Su 08:00-23:00` at 22:00 Lisbon time → 60; `Mo-Su 18:00-02:00` at 01:00 → 60 (the previous day's range); `Mo-Fr 09:00-17:00` on a Saturday → `"closed"`; `24/7` → `null`; a DST-change day handled in the `timeZone`;
+  - `parseOsmHours`: `Mo-Fr 15:00 - 23:00; Sa-Su 13:00 - 23:00` parses; `Mo-Su 17:30+` and `Tu-Fr "on request"` → `null`; `Mo-Su 09:00-17:00; We off` → closed on Wednesday;
+  - Overpass adapter (fetch mocked): the request body contains the radius, the coordinates and the intent's tags; a fixture maps to `PlaceCandidate[]`; a place without hours is dropped but a viewpoint without hours stays; a second call in the same cell within 15 min does not refetch;
   - weather: the second call within 30 min in the same cell does not refetch;
   - `walkingMinutes` for 1 km normal pace → 17.
 - [ ] **Step 2:** FAIL.
-- [ ] **Step 3:** Implement and write the setup guide (billing, API key restricted to the Places API (New), budget alert at the D6 threshold).
+- [ ] **Step 3:** Implement.
 - [ ] **Step 4:** PASS.
-- [ ] **Step 5: Commit** — `feat: add Places, weather and walking-time providers`
+- [ ] **Step 5: Commit** — `feat: add OpenStreetMap places, weather and walking-time providers`
 
 ### Task 13: Now service and API
 
@@ -555,27 +564,27 @@
   ```ts
   export const NowInput = z.object({ lat: z.number(), lng: z.number(), budget: z.enum(["1","2","3"]), energy: z.enum(["low","normal","high"]), group: z.enum(["solo","couple","friends","family","slow"]), stroller: z.boolean(), intent: z.enum(["eat","drink","see","surprise"]), hoursFree: z.number().min(1).max(12).optional() });
   export const NowAiOutput = z.object({ primaryId: z.string(), planBId: z.string(), spinIds: z.array(z.string()).max(3), reasons: z.record(z.string(), z.string().max(160)), tips: z.record(z.string(), z.string().max(120)) });
-  export type NowOption = { placeId: string; name: string; reason: string; tip: string; walkMinutes: number; openUntil: string | null; priceLevel: number | null; mapsUrl: string };
+  export type NowOption = { placeId: string; name: string; reason: string; tip: string; walkMinutes: number; openUntil: string | null; mapsUrl: string };
   export type NowResult = { requestId: string; primary: NowOption; planB: NowOption; spins: NowOption[]; weather; city: CityCode } | { requestId: null; tooFew: true; suggestion: "widen" | "change_intent" };
   export function radiusFor(energy, group, stroller): number; // low 600 m, normal 1200 m, high 2000 m; slow/stroller × 0.7
-  export function filterCandidates(all: PlaceCandidate[], minOpenMinutes = 45, budget): PlaceCandidate[]; // drops closed/closing-soon, price level above budget+1; max 12 by rating then distance
+  export function filterCandidates(all: PlaceCandidate[], origin: LatLng, minOpenMinutes = 45): PlaceCandidate[]; // drops closed/closing-soon; max 12, nearest first (OSM has no rating or price level: the budget goes to the AI as a preference)
   export async function runNow(input: NowInput & { actor: Actor; locale: Locale }, deps: NowDeps): Promise<{ ok: true; result: NowResult } | { ok: false; error: QuotaRefusal | "places_failed" | "ai_failed" }>;
   ```
 - **Flow:**
   1. city = `nearestLaunchCity`; rate limit and budget level checks;
   2. Places + weather calls; filter the candidates;
-  3. fewer than 2 candidates → `tooFew`: no reservation, no AI call, the Places cost added to the budget;
+  3. fewer than 2 candidates → `tooFew`: no reservation, no AI call (OpenStreetMap and MET Norway are free);
   4. otherwise `reserve` → AI ranking;
   5. **ID validation:** every returned ID must be in the candidate set; unknown IDs are dropped; if the primary or plan B is unknown → one retry → refund + `ai_failed`;
-  6. `settle`, with the Places cost included.
+  6. `settle`.
 - Coordinates are used in memory only. `inputSummary` stores the city plus the categorical inputs only.
-- `mapsUrl` uses the official cross-platform Google Maps URL with `query_place_id`.
+- `mapsUrl` is the cross-platform Google Maps directions URL with the place coordinates (`https://www.google.com/maps/dir/?api=1&destination=<lat>,<lng>&travelmode=walking`): a plain link, no Google API call or key.
 - `POST /api/now/[id]/go {placeId}` sets `goAt` once (idempotent) and records 10 minutes saved (Task 16 reads it). It returns 404 for a request that is not the actor's.
 
 - [ ] **Step 1: Failing tests** (fakes, PGlite):
   - **Candidate filtering:** a candidate closing in 40 min is dropped; 30 candidates → 12 sent to the AI.
   - **Unknown IDs:** a spin ID not in the set is dropped silently; a primary ID not in the set → retry, then refund + `ai_failed` (anti-goal: no invented places).
-  - **Too few candidates:** 1 candidate → `tooFew`, no request row consumed, budget += the Places cost.
+  - **Too few candidates:** 1 candidate → `tooFew`, no request row consumed, budget unchanged.
   - **Places errors:** the provider throws → `places_failed` and no reservation.
   - **Request log:** the stored `inputSummary` contains no `lat`/`lng`.
   - **Go endpoint:** `go` twice → one `goAt`; `go` on another user's request → 404.
@@ -594,7 +603,7 @@
 
 **Interfaces:**
 - **Location:** uses `LocationExplainer` (Task 10) before the browser permission prompt. If the user declines, they pick an area: their trip city's centre plus an "I'm near…" choice from the city list (no free geocoding API in the MVP).
-- **Card:** reuses the Notturno `NowCard` look. Swipe or press the "Spin" button for the next option (≤ 3); "Go" opens `mapsUrl` and calls the go endpoint; plan B is shown smaller; Google attribution and MET Norway credit are visible.
+- **Card:** reuses the Notturno `NowCard` look. Swipe or press the "Spin" button for the next option (≤ 3); "Go" opens `mapsUrl` and calls the go endpoint; plan B is shown smaller; the "© OpenStreetMap contributors" link (to `https://www.openstreetmap.org/copyright`) and the MET Norway credit are visible, with a short "opening hours from OpenStreetMap: check on site" note.
 - The second request in the same trip is one tap (defaults remembered).
 - Outside the launch cities (city `other`) both Now and Check show the small "beta outside launch cities" label (PRODUCT_SPEC §5).
 
@@ -631,9 +640,8 @@
 - [ ] **Step 5:** After the founder's OK, run `pnpm eval:all` with real keys (≈ €5–10), write the report, and send it to the founder.
 - [ ] **Step 6: Commit** — `feat: add Now eval and model comparison report`
 - [ ] **Step 7:** Block C PR. Founder steps:
-  - Google Cloud billing, key and budget alert (guide);
-  - set `GOOGLE_PLACES_API_KEY` on Preview;
-  - choose the model.
+  - choose the model (Now) after the eval report;
+  - optional: delete the unused Google Places key and the `GOOGLE_PLACES_API_KEY` Preview variable (D41).
 
 ---
 

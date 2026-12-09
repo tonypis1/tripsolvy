@@ -1,5 +1,7 @@
 # Guida: Google Cloud e chiave Places per "Now"
 
+> **Non serve più (decisione D41, 9 dicembre 2026).** I termini di Google Maps Platform per chi ha la fatturazione nell'Unione Europea non permettono l'uso di Google Places che Now prevede. Now prende i posti da OpenStreetMap, che è gratuito e non richiede chiavi. Se hai già creato la chiave, puoi cancellarla da Google Cloud e togliere la variabile `GOOGLE_PLACES_API_KEY` da Vercel. La guida resta qui solo come riferimento.
+
 "Now" (Blocco C) propone un posto vicino e aperto. I posti arrivano da **Google Places**: serve quindi un progetto Google Cloud con la fatturazione attiva, una chiave limitata alla sola Places API e dei **tetti** che impediscono di spendere troppo.
 Non serve saper programmare: segui i numeri e controlla che quello che vedi corrisponda a quello che è scritto.
 
