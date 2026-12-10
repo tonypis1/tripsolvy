@@ -141,7 +141,7 @@ budget_state     month, spent_eur, ceiling_eur, level(ok|warn50|warn80|free_paus
 ## 7. AI layer
 
 - **SDK:** official `@anthropic-ai/sdk`, called only from server code. Never from the browser.
-- **Model:** **Claude Haiku 5.5** (`claude-haiku-5-5`) for Check (vision), chosen after the 2026-12-09 eval (same 30/30 pass rate as Opus at about 1/30 of the cost); **Claude Opus 5.5** (`claude-opus-5-5`) for Now ranking. Both with **adaptive thinking at `low` effort** for Now and `medium` for Check (tunable per route after an eval). Refusal fallback enabled (`fallbacks: "default"` server-side beta).
+- **Model:** **Claude Haiku 5.5** (`claude-haiku-5-5`) for Check (vision), chosen after the 2026-12-09 eval (same 30/30 pass rate as Opus at about 1/30 of the cost); **Claude Haiku 5.5** for Now ranking too, chosen after the 2026-12-10 eval (146/150 vs Opus 148/150, both 30/30, at about 1/37 of the cost). Both with **adaptive thinking at `low` effort** for Now and `medium` for Check (tunable per route after an eval). Refusal fallback enabled (`fallbacks: "default"` server-side beta).
 - **Cost per request (estimate, Opus 5.5 at $4/$20 per M tokens):** Check ≈ 2.5k input + 0.8k output ≈ **$0.026**; Now ≈ 3k input + 0.5k output ≈ **$0.022**. With prompt caching of the stable system prompt + reference data, input cost drops further.
 - **Cheaper model option (D20):** Claude Haiku 5.5 ($0.10/$0.50 per M) would make each call cost well under $0.001, but may be less accurate at reading menus and judging traps. Decided after the eval described in "Model choice" below.
 - **Prompts** live in `src/server/ai/prompts/<name>.v<N>.md`; the version is logged with every request.
