@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudSun, RotateCw } from "lucide-react";
+import { ArrowLeft, CloudSun, RotateCw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import {
   useEffect,
@@ -15,7 +15,7 @@ import { BetaBadge } from "@/components/app/BetaBadge";
 import type { NowOption, NowProposal } from "@/server/now/schema";
 import { GoLink, NowCardLive, OptionFacts } from "./NowCardLive";
 
-/** A horizontal drag this long (px) spins the card. */
+/** A horizontal drag this long (px) spins the card (left) or goes back (right). */
 const SWIPE_PX = 60;
 /** Below this the pointer is a tap, not a drag (links and buttons keep their click). */
 const DRAG_START_PX = 10;
@@ -72,9 +72,9 @@ export function NowCredits() {
 /**
  * The live Now answer: the main card (primary, then up to 3 spins), plan B smaller
  * underneath, the weather, the "beta outside launch cities" label for city `other`, and
- * the credits. "Spin" (button, or a horizontal swipe on the card) shows the next option
+ * the credits. "Spin" (button, or a swipe left on the card) shows the next option
  * without a new request; at the last one it is disabled (aria-disabled, so it keeps the
- * focus). Each new option is announced. The spin-in animation lives in CSS and is off
+ * focus). "Previous card" (button, or a swipe right) goes back to any earlier option. Each new option is announced. The spin-in animation lives in CSS and is off
  * under prefers-reduced-motion, where the card also does not follow the finger.
  */
 export function SpinDeck({
@@ -96,23 +96,26 @@ export function SpinDeck({
   const [dragX, setDragX] = useState(0);
   const drag = useRef<{ id: number; x: number; active: boolean } | null>(null);
   const spinButton = useRef<HTMLButtonElement>(null);
-  // The card (and the Spin button in it) is re-mounted for each option, so the
-  // animation replays: a Spin pressed from the keyboard gets its focus back.
-  const refocusSpin = useRef(false);
+  const backButton = useRef<HTMLButtonElement>(null);
+  // The card (and its buttons) is re-mounted for each option, so the animation
+  // replays: a button pressed from the keyboard gets its focus back (Back falls
+  // back to Spin when it disappears on the first card).
+  const refocus = useRef<"spin" | "back" | null>(null);
 
   useEffect(() => {
-    if (!refocusSpin.current) return;
-    refocusSpin.current = false;
-    spinButton.current?.focus();
+    const target = refocus.current;
+    if (!target) return;
+    refocus.current = null;
+    (target === "back" && backButton.current
+      ? backButton.current
+      : spinButton.current
+    )?.focus();
   }, [index]);
 
   const current = options[index] ?? result.primary;
   const left = options.length - 1 - index;
 
-  function spin() {
-    if (left <= 0) return;
-    refocusSpin.current = document.activeElement === spinButton.current;
-    const next = index + 1;
+  function show(next: number) {
     setIndex(next);
     setAnnounce(
       t("announce", {
@@ -121,6 +124,18 @@ export function SpinDeck({
         name: options[next]?.name ?? "",
       }),
     );
+  }
+
+  function spin() {
+    if (left <= 0) return;
+    if (document.activeElement === spinButton.current) refocus.current = "spin";
+    show(index + 1);
+  }
+
+  function back() {
+    if (index <= 0) return;
+    if (document.activeElement === backButton.current) refocus.current = "back";
+    show(index - 1);
   }
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
@@ -145,7 +160,10 @@ export function SpinDeck({
     if (!state || state.id !== event.pointerId) return;
     drag.current = null;
     setDragX(0);
-    if (state.active && Math.abs(event.clientX - state.x) >= SWIPE_PX) spin();
+    if (!state.active) return;
+    const dx = event.clientX - state.x;
+    if (dx <= -SWIPE_PX) spin();
+    else if (dx >= SWIPE_PX) back();
   }
 
   const weather = result.weather;
@@ -186,17 +204,30 @@ export function SpinDeck({
             headingRef={index === 0 ? headingRef : undefined}
             onGo={onGo}
             actions={
-              <button
-                ref={spinButton}
-                type="button"
-                aria-disabled={left <= 0}
-                aria-describedby={spinsId}
-                onClick={spin}
-                className="bg-surface-2 text-text focus-visible:outline-accent hover:bg-surface inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-current/20 px-5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
-              >
-                {t("spin")}
-                <RotateCw aria-hidden="true" className="size-4" />
-              </button>
+              <>
+                {index > 0 ? (
+                  <button
+                    ref={backButton}
+                    type="button"
+                    onClick={back}
+                    aria-label={t("back")}
+                    className="bg-surface-2 text-text focus-visible:outline-accent hover:bg-surface inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current/20 px-3 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                  >
+                    <ArrowLeft aria-hidden="true" className="size-4" />
+                  </button>
+                ) : null}
+                <button
+                  ref={spinButton}
+                  type="button"
+                  aria-disabled={left <= 0}
+                  aria-describedby={spinsId}
+                  onClick={spin}
+                  className="bg-surface-2 text-text focus-visible:outline-accent hover:bg-surface inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full border border-current/20 px-5 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+                >
+                  {t("spin")}
+                  <RotateCw aria-hidden="true" className="size-4" />
+                </button>
+              </>
             }
           />
         </div>

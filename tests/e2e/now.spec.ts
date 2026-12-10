@@ -21,6 +21,7 @@ const COPY = {
     notNow: "Non ora",
     area: "Sono vicino a…",
     spin: "Gira la carta",
+    back: "Carta precedente",
     go: /^Vai/,
     walk: /min a piedi/,
     openUntil: /aperto fino alle/i,
@@ -41,6 +42,7 @@ const COPY = {
     explainer: "Use your location?",
     allow: "Use location",
     spin: "Spin the card",
+    back: "Previous card",
     again: "New search",
     energyHigh: "Lots",
     eat: "Eat",
@@ -189,6 +191,19 @@ test.describe("Now (stub, fake places, scripted AI)", () => {
     }
     await expect(spin).toBeDisabled();
     await spin.click({ force: true });
+    await expect(placeName(page)).toHaveText("The Fixture Pub");
+
+    // Previous card goes back one option at a time; there is none on the first card.
+    const back = page.getByRole("button", { name: COPY.it.back });
+    await back.click();
+    await expect(placeName(page)).toHaveText("Burger Fictício 24h");
+    await expect(spin).toBeEnabled();
+    await back.click();
+    await back.click();
+    await expect(back).toHaveCount(0);
+    await spin.click();
+    await spin.click();
+    await spin.click();
     await expect(placeName(page)).toHaveText("The Fixture Pub");
 
     // Go opens the maps link and records the choice, once per request.

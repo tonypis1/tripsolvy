@@ -628,8 +628,9 @@
       "goLabel": "Go to {name} (opens maps)",
       "planB": "Plan B",
       "spin": "Spin the card",
+      "back": "Previous card",
       "spinsLeft": "{count, plural, =0 {No spins left} one {# spin left} other {# spins left}}",
-      "swipeHint": "Swipe the card or tap Spin.",
+      "swipeHint": "Swipe left or tap Spin.",
       "announce": "Option {current} of {total}: {name}",
       "weather": "{temp}°, {condition}",
       "conditions": {
