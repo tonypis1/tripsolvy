@@ -1,13 +1,17 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
+import { LAUNCH_CITY_CODES, type LaunchCityCode } from "@/config/cities";
 import { osmPlaces } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 import {
   cityRefreshStats,
   deleteStalePlaces,
   hasPlaces,
+  pickRefreshCity,
   placesInBox,
+  REFRESH_OVERDUE_MS,
   stalestCity,
+  type CityRefreshStats,
   upsertPlaces,
   type StoredPlace,
 } from "@/server/places/store";
@@ -134,19 +138,96 @@ describe("osm_places store", () => {
   });
 
   it("picks a never-refreshed city first, then the stalest one", async () => {
-    // Nothing yet: the first launch city in order.
-    expect(await stalestCity(db)).toBe("rome");
+    // Every city refreshed less than REFRESH_OVERDUE_MS ago except the empty one.
+    const now = new Date("2026-12-08T03:30:00.000Z");
     const at = (day: number) => new Date(`2026-12-0${day}T03:30:00.000Z`);
     await upsertPlaces(db, [place(1, { city: "rome" })], at(5));
-    await upsertPlaces(db, [place(2, { city: "paris" })], at(2));
+    await upsertPlaces(db, [place(2, { city: "paris" })], at(3));
     await upsertPlaces(db, [place(3, { city: "barcelona" })], at(4));
     await upsertPlaces(db, [place(4, { city: "lisbon" })], at(3));
-    expect(await stalestCity(db)).toBe("amsterdam");
+    expect(await stalestCity(db, now)).toBe("amsterdam");
     await upsertPlaces(db, [place(5, { city: "amsterdam" })], at(6));
-    expect(await stalestCity(db)).toBe("paris");
+    // None overdue: the stalest (paris and lisbon tie at day 3; launch order wins).
+    expect(await stalestCity(db, now)).toBe("paris");
     // The newest row of a city counts, not its oldest.
     await upsertPlaces(db, [place(6, { city: "paris" })], at(7));
-    expect(await stalestCity(db)).toBe("lisbon");
+    expect(await stalestCity(db, now)).toBe("lisbon");
+  });
+
+  describe("refresh rotation", () => {
+    const DAY = 86_400_000;
+    const BASE = Date.parse("2026-12-10T03:30:00.000Z");
+
+    function simulate(
+      failing: LaunchCityCode | null,
+      initial: Partial<Record<LaunchCityCode, Date>>,
+      days: number,
+    ) {
+      const stats: CityRefreshStats[] = LAUNCH_CITY_CODES.map((city) => ({
+        city,
+        rows: initial[city] ? 1 : 0,
+        lastRefreshedAt: initial[city] ?? null,
+      }));
+      const picks: LaunchCityCode[] = [];
+      const refreshedOn = new Map<LaunchCityCode, number[]>();
+      for (let day = 0; day < days; day += 1) {
+        // Vercel runs the daily cron somewhere inside the hour.
+        const now = new Date(BASE + day * DAY + (day % 3) * 20 * 60_000);
+        const city = pickRefreshCity(stats, now);
+        picks.push(city);
+        if (city === failing) continue;
+        const entry = stats.find((s) => s.city === city)!;
+        entry.rows = 1;
+        entry.lastRefreshedAt = now;
+        refreshedOn.set(city, [...(refreshedOn.get(city) ?? []), day]);
+      }
+      return { picks, refreshedOn };
+    }
+
+    const maxGap = (days: number[], total: number) => {
+      let gap = 0;
+      let last = -1;
+      for (const day of [...days, total]) {
+        gap = Math.max(gap, day - last);
+        last = day;
+      }
+      return gap;
+    };
+
+    it("healthy: every city in turn, once every five days", () => {
+      const { picks } = simulate(null, {}, 20);
+      expect(new Set(picks.slice(0, 5))).toEqual(new Set(LAUNCH_CITY_CODES));
+      expect(picks.slice(5, 10)).toEqual(picks.slice(0, 5));
+      expect(picks.slice(10, 15)).toEqual(picks.slice(0, 5));
+    });
+
+    it.each([
+      ["refreshed once", new Date(BASE - 20 * DAY)],
+      ["never refreshed", undefined],
+    ])(
+      "a city that always fails (%s) does not pin the rotation",
+      (_label, parisAt) => {
+        const initial: Partial<Record<LaunchCityCode, Date>> = {
+          rome: new Date(BASE - 1 * DAY),
+          barcelona: new Date(BASE - 2 * DAY),
+          lisbon: new Date(BASE - 3 * DAY),
+          amsterdam: new Date(BASE - 4 * DAY),
+          ...(parisAt ? { paris: parisAt } : {}),
+        };
+        const total = 60;
+        const { picks, refreshedOn } = simulate("paris", initial, total);
+        for (const city of LAUNCH_CITY_CODES) {
+          if (city === "paris") continue;
+          expect(
+            maxGap(refreshedOn.get(city) ?? [], total),
+          ).toBeLessThanOrEqual(Math.ceil((2 * REFRESH_OVERDUE_MS) / DAY));
+        }
+        // Still retried regularly, but not every day.
+        const parisPicks = picks.filter((city) => city === "paris").length;
+        expect(parisPicks).toBeGreaterThanOrEqual(total / 6);
+        expect(parisPicks).toBeLessThan(total * 0.7);
+      },
+    );
   });
 
   it("reports rows and the last refresh per launch city", async () => {

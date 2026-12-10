@@ -218,4 +218,46 @@ describe("local and composite places providers", () => {
     await composite.searchNearby(rome);
     expect(live.calls).toEqual([rome]);
   });
+
+  it("falls back to Overpass with a warning when the local copy fails (e.g. table missing)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const broken = (error: Error) => ({
+        hasCity: async () => {
+          throw error;
+        },
+        searchNearby: async () => {
+          throw error;
+        },
+      });
+      const missing = Object.assign(
+        new Error('relation "osm_places" does not exist'),
+        { code: "42P01" },
+      );
+      const live = new FakePlacesProvider();
+      const composite = new CompositePlacesProvider({
+        local: broken(missing),
+        live,
+      });
+      const result = await composite.searchNearby(args());
+      expect(live.calls).toEqual([args()]);
+      expect(result.candidates.length).toBeGreaterThan(0);
+      const logged = JSON.stringify(warn.mock.calls);
+      expect(logged).toContain("42P01");
+      expect(logged).not.toContain("osm_places");
+
+      // A failure while reading the rows (after the city check) also falls back.
+      const flaky = new CompositePlacesProvider({
+        local: {
+          hasCity: async () => true,
+          searchNearby: broken(missing).searchNearby,
+        },
+        live,
+      });
+      await flaky.searchNearby(args());
+      expect(live.calls).toHaveLength(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
 });

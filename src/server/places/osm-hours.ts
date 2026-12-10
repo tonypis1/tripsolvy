@@ -164,7 +164,14 @@ type LocalParts = {
   second: number;
 };
 
+/** Zones are few in practice; the cap only bounds odd spellings sent by callers. */
+export const FORMATTER_CACHE_MAX = 64;
 const formatters = new Map<string, Intl.DateTimeFormat>();
+
+/** For tests: how many formatters are cached. */
+export function formatterCacheSize(): number {
+  return formatters.size;
+}
 const SHORT_WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function formatter(timeZone: string): Intl.DateTimeFormat {
@@ -181,6 +188,7 @@ function formatter(timeZone: string): Intl.DateTimeFormat {
       second: "numeric",
       weekday: "short",
     });
+    if (formatters.size >= FORMATTER_CACHE_MAX) formatters.clear();
     formatters.set(timeZone, format);
   }
   return format;

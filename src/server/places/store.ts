@@ -139,6 +139,18 @@ export async function hasPlaces(
   return rows.length > 0;
 }
 
+/** How many rows the city has. */
+export async function countPlaces(
+  db: Db,
+  city: LaunchCityCode,
+): Promise<number> {
+  const [row] = await db
+    .select({ rows: count() })
+    .from(osmPlaces)
+    .where(eq(osmPlaces.city, city));
+  return row?.rows ?? 0;
+}
+
 export type CityRefreshStats = {
   city: LaunchCityCode;
   rows: number;
@@ -167,20 +179,44 @@ export async function cityRefreshStats(db: Db): Promise<CityRefreshStats[]> {
 }
 
 /**
- * The launch city to refresh next: a city with no rows first (in launch-city order),
- * otherwise the one whose newest `refreshed_at` is the oldest.
+ * A city not refreshed for longer than this is overdue: the healthy rotation (one city
+ * a day, five cities) refreshes each one every five days, plus a margin for the cron's
+ * start time inside its hour.
  */
-export async function stalestCity(db: Db): Promise<LaunchCityCode> {
-  const stats = await cityRefreshStats(db);
-  let pick = stats[0]!;
-  for (const entry of stats) {
-    if (entry.lastRefreshedAt === null) return entry.city;
-    if (
-      pick.lastRefreshedAt !== null &&
-      entry.lastRefreshedAt < pick.lastRefreshedAt
-    ) {
-      pick = entry;
-    }
-  }
-  return pick.city;
+export const REFRESH_OVERDUE_MS = 6 * 86_400_000;
+const DAY_MS = 86_400_000;
+
+/**
+ * The launch city to refresh next, from the stats alone (no record of failed attempts,
+ * so no extra table). Cities are ordered stalest first (never-refreshed first, in
+ * launch-city order). When none is overdue, the stalest is picked. When some are
+ * overdue, the pick rotates among them by calendar day: a city whose refresh keeps
+ * failing stays overdue, but it no longer pins the rotation, because on the other days
+ * the other overdue cities get their turn (and every city becomes overdue after
+ * `REFRESH_OVERDUE_MS`).
+ */
+export function pickRefreshCity(
+  stats: readonly CityRefreshStats[],
+  now: Date,
+): LaunchCityCode {
+  const age = (entry: CityRefreshStats) =>
+    entry.lastRefreshedAt === null
+      ? Number.POSITIVE_INFINITY
+      : now.getTime() - entry.lastRefreshedAt.getTime();
+  // Array.prototype.sort is stable: ties keep launch-city order.
+  const order = [...stats].sort((a, b) =>
+    age(a) === age(b) ? 0 : age(a) > age(b) ? -1 : 1,
+  );
+  const overdue = order.filter((entry) => age(entry) > REFRESH_OVERDUE_MS);
+  if (overdue.length === 0) return order[0]!.city;
+  const day = Math.floor(now.getTime() / DAY_MS);
+  return overdue[day % overdue.length]!.city;
+}
+
+/** `pickRefreshCity` over the stored stats. */
+export async function stalestCity(
+  db: Db,
+  now: Date = new Date(),
+): Promise<LaunchCityCode> {
+  return pickRefreshCity(await cityRefreshStats(db), now);
 }

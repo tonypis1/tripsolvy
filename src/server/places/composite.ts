@@ -6,6 +6,7 @@ import {
   nearestLaunchCity,
   type LaunchCityCode,
 } from "@/config/cities";
+import { logWarn } from "@/server/log";
 import type { LocalPlacesProvider } from "./local";
 import { CITY_RADIUS_M } from "./refresh";
 import type { PlaceCandidate, PlacesProvider, SearchNearbyArgs } from "./types";
@@ -14,7 +15,9 @@ import type { PlaceCandidate, PlacesProvider, SearchNearbyArgs } from "./types";
  * A point in a launch city reads the local copy; a point in `other` asks the live
  * provider (Overpass, short timeout). A launch city with no rows yet (before its
  * first refresh) also falls back to the live provider, and so does a search
- * circle that reaches past the stored area (the outskirts of a launch city).
+ * circle that reaches past the stored area (the outskirts of a launch city). A
+ * database error on the local copy (a Neon hiccup, or migration 0004 not applied yet)
+ * is logged as a warning and the live provider answers instead.
  */
 export class CompositePlacesProvider implements PlacesProvider {
   private readonly local: Pick<LocalPlacesProvider, "hasCity" | "searchNearby">;
@@ -34,12 +37,13 @@ export class CompositePlacesProvider implements PlacesProvider {
     args: SearchNearbyArgs,
   ): Promise<{ candidates: PlaceCandidate[] }> {
     const city = nearestLaunchCity(args.lat, args.lng);
-    if (
-      city !== "other" &&
-      insideStoredArea(city, args) &&
-      (await this.hasRows(city))
-    ) {
-      return this.local.searchNearby(args);
+    if (city !== "other" && insideStoredArea(city, args)) {
+      try {
+        if (await this.hasRows(city))
+          return await this.local.searchNearby(args);
+      } catch (error) {
+        logWarn("places", "local copy failed, using Overpass", error);
+      }
     }
     return this.live.searchNearby(args);
   }

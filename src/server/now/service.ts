@@ -14,7 +14,7 @@ import { runStructured } from "@/server/ai/run";
 import type { Actor } from "@/server/auth/types";
 import { logError } from "@/server/log";
 import type { PlaceCandidate, PlacesProvider } from "@/server/places/types";
-import { reserve, settle } from "@/server/quota/reserve";
+import { recordRefusal, reserve, settle } from "@/server/quota/reserve";
 import type { QuotaDeps, RequestRecord } from "@/server/quota/types";
 import type { CurrentWeather, WeatherProvider } from "@/server/weather/types";
 import {
@@ -47,6 +47,12 @@ export type NowDeps = {
   model?: string;
   /** Aborts the AI call (route deadline / client gone). */
   signal?: AbortSignal;
+  /**
+   * The AI rate limit (`allowAiRequest`), taken only right before the credit is
+   * reserved, so the free outcomes (places failure, too few) never consume it.
+   * Absent = no limit (tests, scripts).
+   */
+  allowAi?: () => Promise<boolean>;
 };
 
 export type NowOutcome =
@@ -59,20 +65,24 @@ export const MAX_TOKENS = 8_000;
 /** Fewer candidates than this → the honest "too few" answer, with no AI call. */
 export const MIN_CANDIDATES = 2;
 
-function isTimeZone(value: string | undefined): value is string {
-  if (!value) return false;
+/** The canonical IANA name of a zone ("europe/rome" → "Europe/Rome"), or null. */
+function canonicalTimeZone(value: string | undefined): string | null {
+  if (!value) return null;
   try {
-    new Intl.DateTimeFormat("en", { timeZone: value });
-    return true;
+    return new Intl.DateTimeFormat("en", { timeZone: value }).resolvedOptions()
+      .timeZone;
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** A launch city's own zone; elsewhere the caller's zone when valid, else UTC. */
+/**
+ * A launch city's own zone; elsewhere the caller's zone (canonical spelling) when
+ * valid, else UTC.
+ */
 export function timeZoneFor(city: CityCode, callerZone?: string): string {
   if (city !== "other") return LAUNCH_CITIES[city].timeZone;
-  return isTimeZone(callerZone) ? callerZone : "UTC";
+  return canonicalTimeZone(callerZone) ?? "UTC";
 }
 
 function clock(date: Date, timeZone: string, weekday: boolean): string {
@@ -89,18 +99,21 @@ function clock(date: Date, timeZone: string, weekday: boolean): string {
   return weekday ? `${part("weekday")} ${time}` : time;
 }
 
-/** Local "HH:MM" when a place closes, or null when it does not close. */
+/**
+ * Local "HH:MM" when a place closes, or null when it does not close.
+ * `minutesUntilClose` is rounded down (22:00:30 → 23:00 is 59 minutes), and closing
+ * times fall on whole minutes, so the closing instant is `now + minutes` rounded up to
+ * the next whole minute (unchanged when it already is one).
+ */
 export function openUntilLabel(
   minutesUntilClose: number | null,
   now: Date,
   timeZone: string,
 ): string | null {
   if (minutesUntilClose === null) return null;
-  return clock(
-    new Date(now.getTime() + minutesUntilClose * 60_000),
-    timeZone,
-    false,
-  );
+  const approx = now.getTime() + minutesUntilClose * 60_000;
+  const closesAt = Math.ceil(approx / 60_000) * 60_000;
+  return clock(new Date(closesAt), timeZone, false);
 }
 
 /** Cross-platform Google Maps walking directions: a plain link, no API call or key. */
@@ -253,6 +266,8 @@ function storedResult(proposal: NowProposal, candidateCount: number) {
  * reserve a credit, ask the model, validate its IDs, settle. Order and money rules:
  * - an unpriced model, a places failure or too few candidates stop before anything is
  *   reserved (OpenStreetMap and MET Norway are free); too few is an honest answer;
+ * - the AI rate limit is taken after them, right before the reservation: over the
+ *   limit → `rate_limited` and a refusal row, nothing reserved;
  * - quota refusals (budget levels included, via `quota.budgetLevel`) consume nothing;
  * - an AI failure, including a primary or plan B outside the candidates after the one
  *   retry, is refunded, but what the AI billed still goes to the budget;
@@ -309,6 +324,16 @@ export async function runNow(
         suggestion: canWiden ? "widen" : "change_intent",
       },
     };
+  }
+
+  if (deps.allowAi && !(await deps.allowAi())) {
+    try {
+      await recordRefusal(input.actor, "now", city, "rate_limited", deps.quota);
+    } catch (error) {
+      // The refusal row is bookkeeping: the caller still gets rate_limited.
+      logError("now", "refusal row failed", error);
+    }
+    return { ok: false, error: "rate_limited" };
   }
 
   const reservation = await reserve(input.actor, "now", city, deps.quota);

@@ -8,6 +8,7 @@ import {
   PlacesUnavailableError,
 } from "./overpass";
 import {
+  countPlaces,
   deleteStalePlaces,
   stalestCity,
   upsertPlaces,
@@ -16,6 +17,11 @@ import {
 
 /** Area stored per city: this radius around `LAUNCH_CITIES[city]`. */
 export const CITY_RADIUS_M = 6000;
+/**
+ * An answer with fewer places than this share of the city's current rows is treated
+ * as partial (a lagging or truncated fallback instance) and refused.
+ */
+export const MIN_ANSWER_SHARE = 0.5;
 /** `[timeout:…]` of the city query: a whole city is a heavy query. */
 export const CITY_QUERY_TIMEOUT_S = 180;
 /** One endpoint's attempt: the server timeout plus a margin for the transfer. */
@@ -49,8 +55,9 @@ export function buildCityQuery(city: LaunchCityCode): string {
  * Downloads the city's places and stores them: every element is upserted, then the
  * city's rows that this run did not touch (places that left OpenStreetMap) are
  * deleted. A failed download (every endpoint failed, timed out or answered with an
- * error) or an answer with zero places throws before any write, so a server failure
- * never wipes a city.
+ * error), an answer with zero places, or one with fewer places than half the city's
+ * current rows (a partial answer) throws before any write, so a server failure never
+ * wipes a city.
  */
 export async function refreshCity(
   city: LaunchCityCode,
@@ -69,6 +76,10 @@ export async function refreshCity(
   if (places.length === 0) {
     throw new PlacesUnavailableError("Overpass returned no places");
   }
+  const current = await countPlaces(deps.db, city);
+  if (places.length < current * MIN_ANSWER_SHARE) {
+    throw new PlacesUnavailableError("Overpass answer looks partial");
+  }
 
   const runAt = (deps.now ?? (() => new Date()))();
   const upserted = await upsertPlaces(deps.db, places, runAt);
@@ -76,10 +87,10 @@ export async function refreshCity(
   return { upserted, deleted };
 }
 
-/** Refreshes the launch city refreshed least recently (never-refreshed first). */
+/** Refreshes the next launch city in the rotation (see `pickRefreshCity`). */
 export async function refreshStalestCity(
   deps: RefreshDeps,
 ): Promise<RefreshResult & { city: LaunchCityCode }> {
-  const city = await stalestCity(deps.db);
+  const city = await stalestCity(deps.db, (deps.now ?? (() => new Date()))());
   return { city, ...(await refreshCity(city, deps)) };
 }

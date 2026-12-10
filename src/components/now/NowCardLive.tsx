@@ -14,7 +14,8 @@ const goLink =
 
 /**
  * "Go": the maps directions link, opened in a new tab. `onGo` records the choice (the
- * caller sends it once per request); the link itself always opens.
+ * caller sends it once per request), on a click (Ctrl/Cmd-click included) or a middle
+ * click; a long-press "open in new tab" on mobile is not seen. The link always opens.
  */
 export function GoLink({
   option,
@@ -33,6 +34,10 @@ export function GoLink({
       rel="noopener noreferrer"
       aria-label={t("goLabel", { name: option.name })}
       onClick={() => onGo?.(option)}
+      // Middle click opens a new tab without a click event.
+      onAuxClick={(event) => {
+        if (event.button === 1) onGo?.(option);
+      }}
       className={`${goLink} ${className}`}
     >
       {t("go")}

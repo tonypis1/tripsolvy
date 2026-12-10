@@ -10,7 +10,9 @@ vi.mock("@/server/invites/gate", () => ({
   getAppAccess: async () => access,
 }));
 
-const allowAiRequest = vi.fn(async () => true);
+const allowAiRequest = vi.fn<
+  (actor: unknown, ip: string | null) => Promise<boolean>
+>(async () => true);
 vi.mock("@/server/check/runtime", () => ({ allowAiRequest }));
 const getNowDeps = vi.fn(async () => ({}));
 vi.mock("@/server/now/runtime", () => ({ getNowDeps }));
@@ -129,20 +131,30 @@ describe("POST /api/now", () => {
     expect(runNow.mock.calls[0]?.[0]).toMatchObject({ locale: "en" });
   });
 
-  it("rate limited → 429 and a refusal row for the nearest city", async () => {
+  it("leaves the AI rate limit to runNow, so free outcomes do not consume it", async () => {
     access = { kind: "open", actor: USER };
-    allowAiRequest.mockResolvedValue(false);
+    runNow.mockResolvedValueOnce({
+      ok: true,
+      result: { requestId: null, tooFew: true, suggestion: "widen" },
+    });
+    const response = await post();
+    expect(response.status).toBe(200);
+    expect(allowAiRequest).not.toHaveBeenCalled();
+    // runNow gets the limiter and calls it only right before reserving a credit.
+    const deps = runNow.mock.calls[0]?.[1] as {
+      allowAi?: () => Promise<boolean>;
+    };
+    expect(await deps.allowAi?.()).toBe(true);
+    expect(allowAiRequest).toHaveBeenCalledTimes(1);
+    expect(allowAiRequest.mock.calls[0]?.[0]).toEqual(USER);
+  });
+
+  it("rate limited → 429", async () => {
+    access = { kind: "open", actor: USER };
+    runNow.mockResolvedValueOnce({ ok: false, error: "rate_limited" });
     const response = await post();
     expect(response.status).toBe(429);
     expect(await response.json()).toEqual({ error: "rate_limited" });
-    expect(recordRefusal).toHaveBeenCalledWith(
-      USER,
-      "now",
-      "lisbon",
-      "rate_limited",
-      {},
-    );
-    expect(runNow).not.toHaveBeenCalled();
   });
 
   it.each([

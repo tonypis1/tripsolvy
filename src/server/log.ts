@@ -28,6 +28,11 @@ export function logError(scope: string, what: string, error: unknown): void {
   console.error(`[${scope}] ${what}: ${describeError(error)}`);
 }
 
+/** Like `logError`, as a warning: something failed and a fallback took over. */
+export function logWarn(scope: string, what: string, error: unknown): void {
+  console.warn(`[${scope}] ${what}: ${describeError(error)}`);
+}
+
 /** Logs `[scope] message`. Callers pass only fixed text and counts, never user data. */
 export function logInfo(scope: string, message: string): void {
   console.info(`[${scope}] ${message}`);

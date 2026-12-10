@@ -215,6 +215,40 @@ describe("places refresh", () => {
     expect((await rows()).map((row) => row.id)).toContain("osm:node:99");
   });
 
+  describe("a partial answer (below half the city's rows) is refused", () => {
+    const storedLisbon = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `osm:node:${1000 + i}`,
+        city: "lisbon" as const,
+        lat: 38.72,
+        lng: -9.14,
+        name: `Stored ${i}`,
+        tags: {},
+      }));
+
+    it("10 stored rows, an answer of 3 places: throws, nothing upserted or deleted", async () => {
+      await upsertPlaces(db, storedLisbon(10), T1);
+      const before = await rows();
+      await expect(
+        refresh(
+          fetchReturning(() => json(FIXTURE)),
+          T2,
+        ),
+      ).rejects.toThrow();
+      expect(await rows()).toEqual(before);
+    });
+
+    it("6 stored rows, an answer of 3 places (exactly half): refreshed", async () => {
+      await upsertPlaces(db, storedLisbon(6), T1);
+      expect(
+        await refresh(
+          fetchReturning(() => json(FIXTURE)),
+          T2,
+        ),
+      ).toEqual({ upserted: 3, deleted: 6 });
+    });
+  });
+
   describe("a failed fetch throws and leaves the rows untouched", () => {
     const failures: [string, () => Response | Promise<Response>][] = [
       ["a 502", () => new Response("Bad Gateway", { status: 502 })],
@@ -320,8 +354,9 @@ describe("places refresh", () => {
       const fetchMock = fetchReturning(() => json(FIXTURE));
       vi.stubGlobal("fetch", fetchMock);
       try {
-        const old = new Date("2026-12-01T03:30:00.000Z");
-        const older = new Date("2026-11-30T03:30:00.000Z");
+        // Recent enough not to be overdue: the empty city first, then the stalest.
+        const old = new Date(Date.now() - 2 * 86_400_000);
+        const older = new Date(Date.now() - 3 * 86_400_000);
         for (const [i, city] of (
           ["rome", "paris", "barcelona", "amsterdam"] as const
         ).entries()) {

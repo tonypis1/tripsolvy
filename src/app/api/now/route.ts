@@ -1,6 +1,5 @@
 import { hasLocale } from "next-intl";
 import { z } from "zod";
-import { nearestLaunchCity } from "@/config/cities";
 import { routing } from "@/i18n/routing";
 import { NowPlace } from "@/lib/now-defaults";
 import { assertAppEnabled } from "@/server/app-enabled";
@@ -13,8 +12,6 @@ import { logError } from "@/server/log";
 import { getNowDeps } from "@/server/now/runtime";
 import { NowInput, type NowError } from "@/server/now/schema";
 import { runNow } from "@/server/now/service";
-import { recordRefusal } from "@/server/quota/reserve";
-import { getQuotaDeps } from "@/server/quota/runtime";
 import { saveNowDefaults } from "@/server/trips/now-defaults";
 
 /**
@@ -97,9 +94,9 @@ async function parseBody(
 /**
  * POST /api/now (JSON: `lat`, `lng`, `budget` "1"|"2"|"3", `energy`, `group`,
  * `stroller`, `intent`, optional `hoursFree` 1–12, `timeZone` (IANA, used outside the
- * launch cities), `locale` and `place`). Order: app switch → beta gate → input → rate limit →
- * runNow (places + weather → filter → too few? → budget level + reserve → AI → ID
- * validation → settle). The coordinates are never logged or stored.
+ * launch cities), `locale` and `place`). Order: app switch → beta gate → input →
+ * runNow (places + weather → filter → too few? → AI rate limit → budget level +
+ * reserve → AI → ID validation → settle). The coordinates are never logged or stored.
  * Answers `{ result: NowResult }` (a proposal, or `{ requestId: null, tooFew: true,
  * suggestion }`) or `{ error, passCity? }` with a status per code.
  */
@@ -116,29 +113,19 @@ export async function POST(request: Request) {
     if (typeof body === "string") return fail(body);
     const { locale, place, ...input } = body;
 
-    if (!(await allowAiRequest(actor, clientIpFrom(request.headers)))) {
-      try {
-        await recordRefusal(
-          actor,
-          "now",
-          nearestLaunchCity(input.lat, input.lng),
-          "rate_limited",
-          await getQuotaDeps(),
-        );
-      } catch (error) {
-        // The refusal row is bookkeeping: the caller still gets the 429.
-        logError("now", "refusal row failed", error);
-      }
-      return fail("rate_limited");
-    }
-
-    const deps = await getNowDeps({
-      scriptHeader: request.headers.get(TEST_AI_SCRIPT_HEADER),
-      signal: AbortSignal.any([
-        request.signal,
-        AbortSignal.timeout(AI_DEADLINE_MS),
-      ]),
-    });
+    const ip = clientIpFrom(request.headers);
+    const deps = {
+      ...(await getNowDeps({
+        scriptHeader: request.headers.get(TEST_AI_SCRIPT_HEADER),
+        signal: AbortSignal.any([
+          request.signal,
+          AbortSignal.timeout(AI_DEADLINE_MS),
+        ]),
+      })),
+      // Taken by runNow right before the credit, so the free outcomes (places
+      // failure, too few) never consume it.
+      allowAi: () => allowAiRequest(actor, ip),
+    };
     const outcome = await runNow(
       {
         ...input,

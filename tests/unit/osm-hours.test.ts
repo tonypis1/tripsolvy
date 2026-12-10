@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  FORMATTER_CACHE_MAX,
+  formatterCacheSize,
   minutesUntilClose,
   parseOsmHours,
   type OsmSchedule,
@@ -139,5 +141,20 @@ describe("parseOsmHours", () => {
     expect(until(value, "2026-12-09T16:00:00Z")).toBe(60);
     expect(until("Mo-Fr,PH 09:00-17:00", "2026-12-09T16:00:00Z")).toBe(60);
     expect(until("24/7; PH off", "2026-12-09T16:00:00Z")).toBeNull();
+  });
+});
+
+describe("time zone formatter cache", () => {
+  it("stays bounded when callers spell zones many ways", () => {
+    const base = "europe/rome";
+    const letters = [...base].map((c, i) => [i, c] as const);
+    const schedule = parsed("Mo-Su 08:00-23:00");
+    for (let mask = 0; mask < 200; mask += 1) {
+      const zone = letters
+        .map(([i, c]) => ((mask >> i) & 1 ? c.toUpperCase() : c))
+        .join("");
+      minutesUntilClose(schedule, new Date("2026-12-09T12:00:00Z"), zone);
+    }
+    expect(formatterCacheSize()).toBeLessThanOrEqual(FORMATTER_CACHE_MAX);
   });
 });

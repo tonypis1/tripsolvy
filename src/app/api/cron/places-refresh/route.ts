@@ -17,8 +17,9 @@ export const maxDuration = 300;
 
 // Called daily by Vercel Cron (vercel.json), which sends
 // `Authorization: Bearer ${CRON_SECRET}`. Refreshes the local OpenStreetMap copy of
-// one launch city, the one refreshed least recently (D42). A failure keeps the old
-// rows; the same city is picked again the next day.
+// one launch city, normally the one refreshed least recently (D42). A failure keeps the
+// old rows; a city that keeps failing is retried, but the rotation moves on to the other
+// overdue cities on the other days (see `pickRefreshCity`).
 export async function GET(request: Request) {
   // Never prerendered or cached: runs per request.
   await connection();

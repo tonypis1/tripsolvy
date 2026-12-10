@@ -210,6 +210,29 @@ test.describe("Now (stub, fake places, scripted AI)", () => {
     expect(JSON.parse(goCalls[0]!)).toEqual({ placeId: "osm:node:9100006" });
   });
 
+  test("Go opened with the middle button (new tab) is recorded too", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await signInInvited(page, baseURL!);
+    await grantLocation(context);
+    await scriptAi(page, "now_spins");
+    const goCalls = await watchGo(context, page);
+    await openNow(page, "it");
+    await searchWithLocation(page);
+    await expect(placeName(page)).toHaveText("Trattoria Esempio");
+
+    const go = card(page).getByRole("link", { name: COPY.it.go });
+    const recorded = page.waitForResponse(/\/api\/now\/[0-9a-f-]+\/go$/);
+    const tab = context.waitForEvent("page");
+    await go.click({ button: "middle" });
+    await (await tab).close();
+    expect((await recorded).status()).toBe(200);
+    expect(goCalls).toHaveLength(1);
+    expect(JSON.parse(goCalls[0]!)).toEqual({ placeId: "osm:node:9100001" });
+  });
+
   test("geolocation denied: the area fallback works", async ({
     page,
     context,

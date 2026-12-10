@@ -1,4 +1,12 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { eq, sql } from "drizzle-orm";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { AI_CONFIG } from "@/config/ai";
@@ -21,9 +29,15 @@ import {
   NowInput,
   nowOutputFor,
 } from "@/server/now/schema";
-import { runNow, type NowDeps } from "@/server/now/service";
+import {
+  openUntilLabel,
+  runNow,
+  timeZoneFor,
+  type NowDeps,
+} from "@/server/now/service";
 import { walkingMinutes } from "@/server/now/walking";
 import { FAKE_PLACES, FakePlacesProvider } from "@/server/places/fake";
+import { minutesUntilClose, parseOsmHours } from "@/server/places/osm-hours";
 import type { PlacesProvider } from "@/server/places/types";
 import { FakeWeatherProvider } from "@/server/weather/fake";
 import type { WeatherProvider } from "@/server/weather/types";
@@ -121,6 +135,34 @@ describe("NowInput", () => {
     expect(NowInput.safeParse({ ...base, hoursFree: 13 }).success).toBe(false);
     expect(NowInput.safeParse({ ...base, budget: "4" }).success).toBe(false);
     expect(NowInput.safeParse({ ...base, lat: 91 }).success).toBe(false);
+  });
+});
+
+describe("openUntilLabel", () => {
+  const schedule = parseOsmHours("Mo-Su 08:00-23:00");
+  if (schedule === null) throw new Error("schedule");
+  const label = (iso: string, zone = "Europe/Rome") => {
+    const now = new Date(iso);
+    const minutes = minutesUntilClose(schedule, now, zone);
+    if (minutes === "closed") throw new Error("closed");
+    return openUntilLabel(minutes, now, zone);
+  };
+
+  it("shows the real closing minute when the clock has seconds", () => {
+    // 22:00:30 in Rome (UTC+1 in December).
+    expect(label("2026-12-10T21:00:30.000Z")).toBe("23:00");
+    expect(label("2026-12-10T21:00:00.000Z")).toBe("23:00");
+    expect(label("2026-12-10T21:59:59.500Z")).toBe("23:00");
+    expect(label("2026-12-10T12:34:56.789Z", "Europe/Lisbon")).toBe("23:00");
+  });
+});
+
+describe("timeZoneFor", () => {
+  it("canonicalises the caller's zone name (one spelling per zone)", () => {
+    expect(timeZoneFor("other", "europe/rome")).toBe("Europe/Rome");
+    expect(timeZoneFor("other", "EUROPE/ROME")).toBe("Europe/Rome");
+    expect(timeZoneFor("other", "Not/AZone")).toBe("UTC");
+    expect(timeZoneFor("rome", "America/New_York")).toBe("Europe/Rome");
   });
 });
 
@@ -263,6 +305,33 @@ describe("runNow (fake AI, fake places and weather, PGlite)", () => {
     expect(Number(row?.aiCostEur)).toBeCloseTo(cost, 5);
     expect(await spent()).toBeCloseTo(cost, 5);
     expect(await nowCredits(actor)).toBe(2);
+  });
+
+  it("the stored closing time is the real one when the clock has seconds", async () => {
+    const actor = await newUser();
+    const T30 = new Date(T0.getTime() + 30_500);
+    const schedule = parseOsmHours("Mo-Su 08:00-23:00");
+    if (schedule === null) throw new Error("schedule");
+    const closes = minutesUntilClose(schedule, T30, "Europe/Lisbon");
+    if (closes === "closed") throw new Error("closed");
+    const places = new FakePlacesProvider(
+      FAKE_PLACES.map((place) =>
+        place.id === TRATTORIA
+          ? { ...place, minutesUntilClose: closes }
+          : place,
+      ),
+    );
+    const d = deps([{ output: output(), usage: usage(1, 1) }], {
+      places,
+      quota: { ...quota, now: () => T30 },
+    });
+    const res = await runNow(input(actor), d);
+    if (!res.ok || res.result.requestId === null) {
+      throw new Error("expected a proposal");
+    }
+    expect(res.result.primary.openUntil).toBe("23:00");
+    const [row] = await db.select().from(requests);
+    expect(JSON.stringify(row?.result)).toContain('"openUntil":"23:00"');
   });
 
   it("asks the places provider with the radius, intent and city time zone", async () => {
@@ -479,6 +548,59 @@ describe("runNow (fake AI, fake places and weather, PGlite)", () => {
     expect(d.ai.calls).toHaveLength(0);
     expect(await db.select().from(requests)).toHaveLength(0);
     expect(await nowCredits(actor)).toBe(3);
+  });
+
+  describe("AI rate limit: taken only right before the credit", () => {
+    it("too few and places errors do not consume it", async () => {
+      const actor = await newUser();
+      const allowAi = vi.fn(async () => true);
+      const first = FAKE_PLACES[0];
+      if (!first) throw new Error("fixture missing");
+      const few = await runNow(
+        input(actor),
+        deps([], { places: new FakePlacesProvider([first]), allowAi }),
+      );
+      expect(few.ok && few.result.requestId === null).toBe(true);
+      const failing: PlacesProvider = {
+        searchNearby: () => Promise.reject(new Error("overpass down")),
+      };
+      const failed = await runNow(
+        input(actor),
+        deps([], { places: failing, allowAi }),
+      );
+      expect(failed).toEqual({ ok: false, error: "places_failed" });
+      expect(allowAi).not.toHaveBeenCalled();
+    });
+
+    it("is taken once for a proposal", async () => {
+      const actor = await newUser();
+      const allowAi = vi.fn(async () => true);
+      const res = await runNow(
+        input(actor),
+        deps([{ output: output(), usage: usage(1, 1) }], { allowAi }),
+      );
+      expect(res.ok).toBe(true);
+      expect(allowAi).toHaveBeenCalledTimes(1);
+    });
+
+    it("over the limit → rate_limited, a refusal row, no credit used, no AI call", async () => {
+      const actor = await newUser();
+      const d = deps([{ output: output(), usage: usage(1, 1) }], {
+        allowAi: async () => false,
+      });
+      const res = await runNow(input(actor), d);
+      expect(res).toEqual({ ok: false, error: "rate_limited" });
+      expect(d.ai.calls).toHaveLength(0);
+      expect(await nowCredits(actor)).toBe(3);
+      const rows = await db.select().from(requests);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]).toMatchObject({
+        kind: "now",
+        cityCode: "lisbon",
+        status: "refused",
+        result: { refusal: "rate_limited" },
+      });
+    });
   });
 
   it("a weather failure is not fatal: the proposal comes without weather", async () => {
