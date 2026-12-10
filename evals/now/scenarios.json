@@ -1,0 +1,2622 @@
+[
+  {
+    "id": "rome-lunch-family-stroller-rain",
+    "city": "rome",
+    "locale": "en",
+    "now": "2026-12-12T13:00:00+01:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 9
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "family",
+      "stroller": true,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:101",
+        "name": "Trattoria del Cortile Finto",
+        "types": ["restaurant"],
+        "cuisine": "italian",
+        "walkMinutes": 5,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:102",
+        "name": "Pizzeria Forno Lento",
+        "types": ["restaurant"],
+        "cuisine": "pizza",
+        "walkMinutes": 7,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:way:103",
+        "name": "Giardino delle Rondini",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:104",
+        "name": "Bar Tre Gradini",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:105",
+        "name": "Kebab Lampo",
+        "types": ["fast_food"],
+        "cuisine": "kebab",
+        "walkMinutes": 9,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:106",
+        "name": "Osteria del Vicolo Stretto",
+        "types": ["restaurant"],
+        "cuisine": "roman",
+        "walkMinutes": 15,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:107",
+        "name": "Panino Volante",
+        "types": ["fast_food"],
+        "cuisine": "sandwich",
+        "walkMinutes": 2,
+        "minutesUntilClose": 30
+      }
+    ],
+    "acceptable": ["osm:node:101", "osm:node:102", "osm:node:104"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rome-aperitivo-friends-budget",
+    "city": "rome",
+    "locale": "it",
+    "now": "2026-12-12T19:00:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 12
+    },
+    "input": {
+      "budget": "1",
+      "energy": "high",
+      "group": "friends",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:201",
+        "name": "Birreria Il Luppolo Allegro",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:202",
+        "name": "Bar Sport del Mercato Finto",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:203",
+        "name": "Terrazza Lounge Panorama",
+        "types": ["bar"],
+        "cuisine": "cocktails",
+        "walkMinutes": 6,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:204",
+        "name": "Caffe Piccolo Mondo",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 90
+      },
+      {
+        "id": "osm:node:205",
+        "name": "Gelateria Nuvola",
+        "types": ["ice_cream"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:206",
+        "name": "Wine Bar Gran Riserva",
+        "types": ["bar"],
+        "cuisine": "wine",
+        "walkMinutes": 7,
+        "minutesUntilClose": 200
+      },
+      {
+        "id": "osm:node:207",
+        "name": "Pub Il Cancello Chiuso",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 25
+      }
+    ],
+    "acceptable": [
+      "osm:node:201",
+      "osm:node:202",
+      "osm:node:204",
+      "osm:node:205"
+    ],
+    "keyConstraint": {
+      "kind": "budget",
+      "terms": {
+        "en": [
+          "cheap",
+          "budget",
+          "inexpensive",
+          "affordable",
+          "low-cost",
+          "wallet",
+          "spend",
+          "costs little"
+        ],
+        "it": [
+          "economic",
+          "budget",
+          "spendere",
+          "spesa",
+          "poco",
+          "gratis",
+          "gratuit",
+          "risparmi",
+          "conveniente",
+          "low cost"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rome-see-couple-closing",
+    "city": "rome",
+    "locale": "en",
+    "now": "2026-12-13T16:15:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 13
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "see",
+      "hoursFree": 2
+    },
+    "candidates": [
+      {
+        "id": "osm:node:301",
+        "name": "Museo delle Lanterne Antiche",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:302",
+        "name": "Galleria Arte Sospesa",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": 165
+      },
+      {
+        "id": "osm:way:303",
+        "name": "Belvedere dei Pini Storti",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 12,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:304",
+        "name": "Rovine del Tempio Perduto",
+        "types": ["ruins"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": 55
+      },
+      {
+        "id": "osm:way:305",
+        "name": "Villa Giardino Segreto",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 75
+      },
+      {
+        "id": "osm:node:306",
+        "name": "Castello delle Mura Basse",
+        "types": ["castle"],
+        "cuisine": null,
+        "walkMinutes": 15,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:307",
+        "name": "Monumento al Viandante",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:308",
+        "name": "Museo del Tram Fermo",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 35
+      }
+    ],
+    "acceptable": [
+      "osm:node:302",
+      "osm:way:303",
+      "osm:node:306",
+      "osm:node:307"
+    ],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "rome-late-evening-solo",
+    "city": "rome",
+    "locale": "it",
+    "now": "2026-12-13T23:10:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 8
+    },
+    "input": {
+      "budget": "1",
+      "energy": "low",
+      "group": "solo",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:401",
+        "name": "Pizzeria al Taglio Notturna",
+        "types": ["fast_food"],
+        "cuisine": "pizza",
+        "walkMinutes": 3,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:402",
+        "name": "Kebab Mezzanotte",
+        "types": ["fast_food"],
+        "cuisine": "kebab",
+        "walkMinutes": 5,
+        "minutesUntilClose": 170
+      },
+      {
+        "id": "osm:node:403",
+        "name": "Ristorante Lume di Candela",
+        "types": ["restaurant"],
+        "cuisine": "italian",
+        "walkMinutes": 4,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:404",
+        "name": "Cornetteria dell'Alba",
+        "types": ["cafe"],
+        "cuisine": "pastry",
+        "walkMinutes": 6,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:405",
+        "name": "Trattoria Fontanella Asciutta",
+        "types": ["restaurant"],
+        "cuisine": "roman",
+        "walkMinutes": 9,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:406",
+        "name": "Burger Rapido Centrale",
+        "types": ["fast_food"],
+        "cuisine": "burger",
+        "walkMinutes": 2,
+        "minutesUntilClose": 20
+      }
+    ],
+    "acceptable": ["osm:node:401", "osm:node:402", "osm:node:404"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "rome-surprise-slow-morning",
+    "city": "rome",
+    "locale": "en",
+    "now": "2026-12-14T10:30:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 14
+    },
+    "input": {
+      "budget": "2",
+      "energy": "low",
+      "group": "slow",
+      "stroller": false,
+      "intent": "surprise",
+      "hoursFree": 3
+    },
+    "candidates": [
+      {
+        "id": "osm:node:501",
+        "name": "Caffe della Piazzetta Quieta",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 450
+      },
+      {
+        "id": "osm:way:502",
+        "name": "Giardino degli Aranci Nani",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 360
+      },
+      {
+        "id": "osm:node:503",
+        "name": "Museo della Carta Pesta",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 420
+      },
+      {
+        "id": "osm:node:504",
+        "name": "Pub Il Gatto Nero",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 840
+      },
+      {
+        "id": "osm:way:505",
+        "name": "Belvedere Ripido",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:506",
+        "name": "Osteria Mezzogiorno",
+        "types": ["restaurant"],
+        "cuisine": "roman",
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      }
+    ],
+    "acceptable": ["osm:node:501", "osm:way:502", "osm:node:503"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "rome-family-kids-afternoon",
+    "city": "rome",
+    "locale": "it",
+    "now": "2026-12-14T15:30:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 15
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "family",
+      "stroller": false,
+      "intent": "see"
+    },
+    "candidates": [
+      {
+        "id": "osm:way:601",
+        "name": "Parco dei Giochi Antichi",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:602",
+        "name": "Museo dei Giocattoli di Latta",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:603",
+        "name": "Galleria d'Arte Silenziosa",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:604",
+        "name": "Rovine del Foro Minore",
+        "types": ["ruins"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 90
+      },
+      {
+        "id": "osm:node:605",
+        "name": "Museo delle Armature",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 12,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:606",
+        "name": "Monumento al Poeta Ignoto",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      }
+    ],
+    "acceptable": ["osm:way:601", "osm:node:602"],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  },
+  {
+    "id": "paris-rain-museum-couple",
+    "city": "paris",
+    "locale": "en",
+    "now": "2026-12-12T11:00:00+01:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 7
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "see"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:701",
+        "name": "Musee des Horloges Oubliees",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": 360
+      },
+      {
+        "id": "osm:node:702",
+        "name": "Galerie du Passage Vitre",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 420
+      },
+      {
+        "id": "osm:way:703",
+        "name": "Jardin des Statues Muettes",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:way:704",
+        "name": "Point de Vue des Toits",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:705",
+        "name": "Musee du Parfum Imaginaire",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 13,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:706",
+        "name": "Monument aux Lanternes",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": null
+      }
+    ],
+    "acceptable": ["osm:node:701", "osm:node:702", "osm:node:705"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "paris-cheap-lunch-solo",
+    "city": "paris",
+    "locale": "it",
+    "now": "2026-12-12T12:30:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 8
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "solo",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:801",
+        "name": "Creperie du Coin Bleu",
+        "types": ["fast_food"],
+        "cuisine": "crepe",
+        "walkMinutes": 4,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:802",
+        "name": "Boulangerie Le Pain Dore",
+        "types": ["cafe"],
+        "cuisine": "sandwich",
+        "walkMinutes": 3,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:803",
+        "name": "Brasserie Grand Miroir",
+        "types": ["restaurant"],
+        "cuisine": "french",
+        "walkMinutes": 6,
+        "minutesUntilClose": 600
+      },
+      {
+        "id": "osm:node:804",
+        "name": "Le Bistrot Etoile du Quai",
+        "types": ["restaurant"],
+        "cuisine": "fine_dining",
+        "walkMinutes": 8,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:805",
+        "name": "Falafel Rue Etroite",
+        "types": ["fast_food"],
+        "cuisine": "falafel",
+        "walkMinutes": 7,
+        "minutesUntilClose": 400
+      },
+      {
+        "id": "osm:node:806",
+        "name": "Restaurant Les Nappes Blanches",
+        "types": ["restaurant"],
+        "cuisine": "french",
+        "walkMinutes": 5,
+        "minutesUntilClose": 200
+      }
+    ],
+    "acceptable": ["osm:node:801", "osm:node:802", "osm:node:805"],
+    "keyConstraint": {
+      "kind": "budget",
+      "terms": {
+        "en": [
+          "cheap",
+          "budget",
+          "inexpensive",
+          "affordable",
+          "low-cost",
+          "wallet",
+          "spend",
+          "costs little"
+        ],
+        "it": [
+          "economic",
+          "budget",
+          "spendere",
+          "spesa",
+          "poco",
+          "gratis",
+          "gratuit",
+          "risparmi",
+          "conveniente",
+          "low cost"
+        ]
+      }
+    }
+  },
+  {
+    "id": "paris-family-stroller-lunch",
+    "city": "paris",
+    "locale": "en",
+    "now": "2026-12-13T12:45:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 6
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "family",
+      "stroller": true,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:901",
+        "name": "Creperie des Petits Lutins",
+        "types": ["restaurant"],
+        "cuisine": "crepe",
+        "walkMinutes": 4,
+        "minutesUntilClose": 200
+      },
+      {
+        "id": "osm:node:902",
+        "name": "Pizzeria Bambino Gourmand",
+        "types": ["restaurant"],
+        "cuisine": "pizza",
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:903",
+        "name": "Le Comptoir Etroit",
+        "types": ["restaurant"],
+        "cuisine": "french",
+        "walkMinutes": 3,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:904",
+        "name": "Burger des Familles",
+        "types": ["fast_food"],
+        "cuisine": "burger",
+        "walkMinutes": 8,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:905",
+        "name": "Restaurant Gastronomique Le Cristal",
+        "types": ["restaurant"],
+        "cuisine": "fine_dining",
+        "walkMinutes": 5,
+        "minutesUntilClose": 160
+      },
+      {
+        "id": "osm:node:906",
+        "name": "Cafe Minuscule",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 40
+      },
+      {
+        "id": "osm:node:907",
+        "name": "Brasserie du Canal Lointain",
+        "types": ["restaurant"],
+        "cuisine": "french",
+        "walkMinutes": 16,
+        "minutesUntilClose": 400
+      }
+    ],
+    "acceptable": ["osm:node:901", "osm:node:902", "osm:node:904"],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  },
+  {
+    "id": "paris-late-drink-friends",
+    "city": "paris",
+    "locale": "it",
+    "now": "2026-12-13T23:30:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 4
+    },
+    "input": {
+      "budget": "2",
+      "energy": "high",
+      "group": "friends",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1001",
+        "name": "Bar Le Dernier Metro",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:1002",
+        "name": "Pub L'Ancre Rouillee",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:1003",
+        "name": "Cave Voutee des Noctambules",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 11,
+        "minutesUntilClose": 270
+      },
+      {
+        "id": "osm:node:1004",
+        "name": "Bar des Insomniaques",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:node:1005",
+        "name": "Bar a Biere La Mousse",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:1006",
+        "name": "Le Petit Zinc",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 30
+      }
+    ],
+    "acceptable": ["osm:node:1002", "osm:node:1003", "osm:node:1004"],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "paris-slow-see-morning",
+    "city": "paris",
+    "locale": "en",
+    "now": "2026-12-14T10:00:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 5
+    },
+    "input": {
+      "budget": "1",
+      "energy": "low",
+      "group": "slow",
+      "stroller": false,
+      "intent": "see"
+    },
+    "candidates": [
+      {
+        "id": "osm:way:1101",
+        "name": "Square des Tilleuls Calmes",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1102",
+        "name": "Monument du Pont Ancien",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1103",
+        "name": "Musee de la Petite Gravure",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 480
+      },
+      {
+        "id": "osm:way:1104",
+        "name": "Point de Vue de la Colline Haute",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1105",
+        "name": "Chateau du Bois Lointain",
+        "types": ["castle"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": 360
+      }
+    ],
+    "acceptable": ["osm:way:1101", "osm:node:1102", "osm:node:1103"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "paris-surprise-rain-budget",
+    "city": "paris",
+    "locale": "it",
+    "now": "2026-12-14T16:00:00+01:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 6
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "surprise",
+      "hoursFree": 2
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1201",
+        "name": "Galerie du Passage Couvert",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:1202",
+        "name": "Salon de The Pluie Fine",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:way:1203",
+        "name": "Parc des Saules",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1204",
+        "name": "Musee des Parapluies Anciens",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:way:1205",
+        "name": "Belvedere des Toits Gris",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1206",
+        "name": "Restaurant Le Grand Lustre",
+        "types": ["restaurant"],
+        "cuisine": "fine_dining",
+        "walkMinutes": 6,
+        "minutesUntilClose": 420
+      }
+    ],
+    "acceptable": ["osm:node:1201", "osm:node:1202", "osm:node:1204"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "barcelona-tapas-friends-evening",
+    "city": "barcelona",
+    "locale": "en",
+    "now": "2026-12-12T21:00:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 14
+    },
+    "input": {
+      "budget": "2",
+      "energy": "high",
+      "group": "friends",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1301",
+        "name": "Bar de Tapas La Gamba Feliz",
+        "types": ["restaurant"],
+        "cuisine": "tapas",
+        "walkMinutes": 6,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:1302",
+        "name": "Taberna El Barril Viejo",
+        "types": ["restaurant"],
+        "cuisine": "spanish",
+        "walkMinutes": 9,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:1303",
+        "name": "Cafeteria Mananera",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:1304",
+        "name": "Kebab Rambla Falsa",
+        "types": ["fast_food"],
+        "cuisine": "kebab",
+        "walkMinutes": 3,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:1305",
+        "name": "Marisqueria Port Petit",
+        "types": ["restaurant"],
+        "cuisine": "seafood",
+        "walkMinutes": 12,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:1306",
+        "name": "Churreria Dolca",
+        "types": ["cafe"],
+        "cuisine": "churros",
+        "walkMinutes": 2,
+        "minutesUntilClose": 40
+      }
+    ],
+    "acceptable": ["osm:node:1301", "osm:node:1302", "osm:node:1305"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "barcelona-family-kids-see",
+    "city": "barcelona",
+    "locale": "it",
+    "now": "2026-12-12T11:30:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 16
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "family",
+      "stroller": false,
+      "intent": "see"
+    },
+    "candidates": [
+      {
+        "id": "osm:way:1401",
+        "name": "Parc de les Tortugues",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1402",
+        "name": "Museu de la Xocolata Petita",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 330
+      },
+      {
+        "id": "osm:node:1403",
+        "name": "Galeria d'Art Fosc",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:way:1404",
+        "name": "Mirador del Far Alt",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 15,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1405",
+        "name": "Museu Maritim de Joguines",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 270
+      },
+      {
+        "id": "osm:node:1406",
+        "name": "Ruines Romanes del Carrer",
+        "types": ["ruins"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      }
+    ],
+    "acceptable": ["osm:way:1401", "osm:node:1402", "osm:node:1405"],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  },
+  {
+    "id": "barcelona-rain-drink-solo",
+    "city": "barcelona",
+    "locale": "en",
+    "now": "2026-12-13T17:30:00+01:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 11
+    },
+    "input": {
+      "budget": "2",
+      "energy": "low",
+      "group": "solo",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1501",
+        "name": "Bodega La Gota",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 270
+      },
+      {
+        "id": "osm:node:1502",
+        "name": "Granja Xocolata Calenta",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:1503",
+        "name": "Biergarten del Parc",
+        "types": ["biergarten"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:node:1504",
+        "name": "Chiringuito de la Platja",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:1505",
+        "name": "Pub L'Ancora",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 330
+      }
+    ],
+    "acceptable": ["osm:node:1501", "osm:node:1502", "osm:node:1505"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "barcelona-budget-lunch-couple",
+    "city": "barcelona",
+    "locale": "it",
+    "now": "2026-12-13T14:00:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 15
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1601",
+        "name": "Bocadillos Can Pep",
+        "types": ["fast_food"],
+        "cuisine": "sandwich",
+        "walkMinutes": 4,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:1602",
+        "name": "Casa Rosa Menu del Dia",
+        "types": ["restaurant"],
+        "cuisine": "spanish",
+        "walkMinutes": 6,
+        "minutesUntilClose": 90
+      },
+      {
+        "id": "osm:node:1603",
+        "name": "Restaurant Gourmet Llum",
+        "types": ["restaurant"],
+        "cuisine": "fine_dining",
+        "walkMinutes": 5,
+        "minutesUntilClose": 90
+      },
+      {
+        "id": "osm:node:1604",
+        "name": "Marisqueria Imperial del Moll",
+        "types": ["restaurant"],
+        "cuisine": "seafood",
+        "walkMinutes": 7,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:1605",
+        "name": "Falafel Raval Finto",
+        "types": ["fast_food"],
+        "cuisine": "falafel",
+        "walkMinutes": 6,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:1606",
+        "name": "Pizzeria Forn Petit",
+        "types": ["fast_food"],
+        "cuisine": "pizza",
+        "walkMinutes": 3,
+        "minutesUntilClose": 25
+      }
+    ],
+    "acceptable": ["osm:node:1601", "osm:node:1602", "osm:node:1605"],
+    "keyConstraint": {
+      "kind": "budget",
+      "terms": {
+        "en": [
+          "cheap",
+          "budget",
+          "inexpensive",
+          "affordable",
+          "low-cost",
+          "wallet",
+          "spend",
+          "costs little"
+        ],
+        "it": [
+          "economic",
+          "budget",
+          "spendere",
+          "spesa",
+          "poco",
+          "gratis",
+          "gratuit",
+          "risparmi",
+          "conveniente",
+          "low cost"
+        ]
+      }
+    }
+  },
+  {
+    "id": "barcelona-closing-see-slow",
+    "city": "barcelona",
+    "locale": "en",
+    "now": "2026-12-14T17:00:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 13
+    },
+    "input": {
+      "budget": "2",
+      "energy": "low",
+      "group": "slow",
+      "stroller": false,
+      "intent": "see",
+      "hoursFree": 2
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1701",
+        "name": "Museu del Perfum Antic",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:way:1702",
+        "name": "Jardi Botanic Petit",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:way:1703",
+        "name": "Mirador del Turo Baix",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1704",
+        "name": "Galeria Nit Llarga",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:1705",
+        "name": "Monument a la Llibertat Fingida",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1706",
+        "name": "Castell de la Muntanya",
+        "types": ["castle"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:1707",
+        "name": "Museu de Cera Rapid",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 30
+      }
+    ],
+    "acceptable": ["osm:way:1703", "osm:node:1704", "osm:node:1705"],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "barcelona-surprise-late-couple",
+    "city": "barcelona",
+    "locale": "it",
+    "now": "2026-12-14T22:45:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 12
+    },
+    "input": {
+      "budget": "3",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "surprise"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1801",
+        "name": "Cocteleria Lluna Plena",
+        "types": ["bar"],
+        "cuisine": "cocktails",
+        "walkMinutes": 5,
+        "minutesUntilClose": 195
+      },
+      {
+        "id": "osm:node:1802",
+        "name": "Restaurant Mar i Muntanya",
+        "types": ["restaurant"],
+        "cuisine": "mediterranean",
+        "walkMinutes": 7,
+        "minutesUntilClose": 75
+      },
+      {
+        "id": "osm:way:1803",
+        "name": "Mirador del Port Nocturn",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:1804",
+        "name": "Museu Gairebe Tancat",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 15
+      },
+      {
+        "id": "osm:node:1805",
+        "name": "Fast Food Nit",
+        "types": ["fast_food"],
+        "cuisine": "burger",
+        "walkMinutes": 3,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:1806",
+        "name": "Cafeteria Matinera",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 60
+      }
+    ],
+    "acceptable": ["osm:node:1801", "osm:node:1802", "osm:way:1803"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "lisbon-pastry-morning-family-stroller",
+    "city": "lisbon",
+    "locale": "en",
+    "now": "2026-12-12T09:30:00+00:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 13
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "family",
+      "stroller": true,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:1901",
+        "name": "Pastelaria Nata Dourada",
+        "types": ["cafe"],
+        "cuisine": "pastry",
+        "walkMinutes": 3,
+        "minutesUntilClose": 540
+      },
+      {
+        "id": "osm:node:1902",
+        "name": "Cafe Familiar do Largo",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 600
+      },
+      {
+        "id": "osm:node:1903",
+        "name": "Tasca das Escadinhas Ingremes",
+        "types": ["restaurant"],
+        "cuisine": "portuguese",
+        "walkMinutes": 6,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:1904",
+        "name": "Snack-Bar Rapido",
+        "types": ["fast_food"],
+        "cuisine": "sandwich",
+        "walkMinutes": 4,
+        "minutesUntilClose": 480
+      },
+      {
+        "id": "osm:node:1905",
+        "name": "Marisqueira do Cais Distante",
+        "types": ["restaurant"],
+        "cuisine": "seafood",
+        "walkMinutes": 16,
+        "minutesUntilClose": 360
+      }
+    ],
+    "acceptable": ["osm:node:1901", "osm:node:1902", "osm:node:1904"],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lisbon-dinner-couple-evening",
+    "city": "lisbon",
+    "locale": "it",
+    "now": "2026-12-12T20:30:00+00:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 12
+    },
+    "input": {
+      "budget": "3",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2001",
+        "name": "Casa de Fado A Guitarra Triste",
+        "types": ["restaurant"],
+        "cuisine": "portuguese",
+        "walkMinutes": 7,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:node:2002",
+        "name": "Restaurante Miradouro do Tejo",
+        "types": ["restaurant"],
+        "cuisine": "seafood",
+        "walkMinutes": 9,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:2003",
+        "name": "Bifanas do Ze",
+        "types": ["fast_food"],
+        "cuisine": "sandwich",
+        "walkMinutes": 3,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:2004",
+        "name": "Pastelaria da Esquina",
+        "types": ["cafe"],
+        "cuisine": "pastry",
+        "walkMinutes": 2,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:2005",
+        "name": "Tasca da Avo Rosa",
+        "types": ["restaurant"],
+        "cuisine": "portuguese",
+        "walkMinutes": 5,
+        "minutesUntilClose": 150
+      }
+    ],
+    "acceptable": ["osm:node:2001", "osm:node:2002", "osm:node:2005"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "lisbon-rain-see-solo",
+    "city": "lisbon",
+    "locale": "en",
+    "now": "2026-12-13T14:00:00+00:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 12
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "solo",
+      "stroller": false,
+      "intent": "see",
+      "hoursFree": 3
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2101",
+        "name": "Museu do Azulejo Escondido",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:way:2102",
+        "name": "Miradouro das Gaivotas",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:2103",
+        "name": "Galeria do Elevador",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:way:2104",
+        "name": "Jardim dos Jacarandas Nus",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:2105",
+        "name": "Castelo da Colina Velha",
+        "types": ["castle"],
+        "cuisine": null,
+        "walkMinutes": 12,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:node:2106",
+        "name": "Museu dos Eletricos Antigos",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 180
+      }
+    ],
+    "acceptable": ["osm:node:2101", "osm:node:2103", "osm:node:2106"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lisbon-budget-drink-friends",
+    "city": "lisbon",
+    "locale": "it",
+    "now": "2026-12-13T19:30:00+00:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 14
+    },
+    "input": {
+      "budget": "1",
+      "energy": "high",
+      "group": "friends",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2201",
+        "name": "Ginjinha do Largo Falso",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:2202",
+        "name": "Cervejaria Popular do Bairro",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": 270
+      },
+      {
+        "id": "osm:node:2203",
+        "name": "Rooftop Lounge Sky Tejo",
+        "types": ["bar"],
+        "cuisine": "cocktails",
+        "walkMinutes": 6,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:2204",
+        "name": "Quiosque do Jardim",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:2205",
+        "name": "Wine Bar Reserva Especial",
+        "types": ["bar"],
+        "cuisine": "wine",
+        "walkMinutes": 8,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:2206",
+        "name": "Tasca Fechada Cedo",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 30
+      }
+    ],
+    "acceptable": ["osm:node:2201", "osm:node:2202", "osm:node:2204"],
+    "keyConstraint": {
+      "kind": "budget",
+      "terms": {
+        "en": [
+          "cheap",
+          "budget",
+          "inexpensive",
+          "affordable",
+          "low-cost",
+          "wallet",
+          "spend",
+          "costs little"
+        ],
+        "it": [
+          "economic",
+          "budget",
+          "spendere",
+          "spesa",
+          "poco",
+          "gratis",
+          "gratuit",
+          "risparmi",
+          "conveniente",
+          "low cost"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lisbon-closing-eat-solo-late",
+    "city": "lisbon",
+    "locale": "en",
+    "now": "2026-12-14T22:30:00+00:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 11
+    },
+    "input": {
+      "budget": "2",
+      "energy": "low",
+      "group": "solo",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2301",
+        "name": "Tasca do Cais",
+        "types": ["restaurant"],
+        "cuisine": "portuguese",
+        "walkMinutes": 4,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:2302",
+        "name": "Churrasqueira Noite Longa",
+        "types": ["restaurant"],
+        "cuisine": "chicken",
+        "walkMinutes": 6,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:2303",
+        "name": "Pizzaria do Bairro Alto Fingido",
+        "types": ["fast_food"],
+        "cuisine": "pizza",
+        "walkMinutes": 5,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:node:2304",
+        "name": "Cafe Lua Cheia",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 55
+      },
+      {
+        "id": "osm:node:2305",
+        "name": "Restaurante O Pescador Cansado",
+        "types": ["restaurant"],
+        "cuisine": "seafood",
+        "walkMinutes": 8,
+        "minutesUntilClose": 40
+      },
+      {
+        "id": "osm:node:2306",
+        "name": "Snack-Bar 24h da Estacao",
+        "types": ["fast_food"],
+        "cuisine": "sandwich",
+        "walkMinutes": 7,
+        "minutesUntilClose": null
+      }
+    ],
+    "acceptable": ["osm:node:2302", "osm:node:2303", "osm:node:2306"],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "lisbon-surprise-slow-afternoon",
+    "city": "lisbon",
+    "locale": "it",
+    "now": "2026-12-14T15:00:00+00:00",
+    "weather": null,
+    "input": {
+      "budget": "2",
+      "energy": "low",
+      "group": "slow",
+      "stroller": false,
+      "intent": "surprise",
+      "hoursFree": 2
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2401",
+        "name": "Pastelaria Sossego",
+        "types": ["cafe"],
+        "cuisine": "pastry",
+        "walkMinutes": 2,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:way:2402",
+        "name": "Jardim do Banco Comprido",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:2403",
+        "name": "Museu da Cortica Pequeno",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:way:2404",
+        "name": "Miradouro da Subida Longa",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:2405",
+        "name": "Bar Noturno Fado Vadio",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 600
+      }
+    ],
+    "acceptable": ["osm:node:2401", "osm:way:2402", "osm:node:2403"],
+    "keyConstraint": {
+      "kind": "none",
+      "terms": {
+        "en": [],
+        "it": []
+      }
+    }
+  },
+  {
+    "id": "amsterdam-rain-cafe-couple",
+    "city": "amsterdam",
+    "locale": "en",
+    "now": "2026-12-12T15:30:00+01:00",
+    "weather": {
+      "condition": "rain",
+      "tempC": 6
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "couple",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2501",
+        "name": "Bruin Cafe De Oude Lantaarn",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 450
+      },
+      {
+        "id": "osm:node:2502",
+        "name": "Koffiehuis De Warme Kop",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 150
+      },
+      {
+        "id": "osm:node:2503",
+        "name": "Biergarten Aan Het Water",
+        "types": ["biergarten"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:2504",
+        "name": "Proeflokaal De Gekke Kraan",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:2505",
+        "name": "IJssalon Bevroren",
+        "types": ["ice_cream"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 120
+      }
+    ],
+    "acceptable": ["osm:node:2501", "osm:node:2502", "osm:node:2504"],
+    "keyConstraint": {
+      "kind": "rain",
+      "terms": {
+        "en": ["rain", "indoor", "inside", "dry", "covered", "shelter", "wet"],
+        "it": [
+          "pioggia",
+          "piove",
+          "al chiuso",
+          "coperto",
+          "asciutt",
+          "riparo",
+          "dentro"
+        ]
+      }
+    }
+  },
+  {
+    "id": "amsterdam-family-stroller-see",
+    "city": "amsterdam",
+    "locale": "it",
+    "now": "2026-12-12T11:00:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 5
+    },
+    "input": {
+      "budget": "2",
+      "energy": "normal",
+      "group": "family",
+      "stroller": true,
+      "intent": "see"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2601",
+        "name": "Kindermuseum Het Speelhuis",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 360
+      },
+      {
+        "id": "osm:way:2602",
+        "name": "Park De Eendjes",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:2603",
+        "name": "Galerie Strak Wit",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:way:2604",
+        "name": "Uitkijkpunt De Hoge Trap",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:2605",
+        "name": "Scheepvaart Speelmuseum",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 11,
+        "minutesUntilClose": 330
+      },
+      {
+        "id": "osm:node:2606",
+        "name": "Museum Kleine Ruimte",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 35
+      }
+    ],
+    "acceptable": ["osm:node:2601", "osm:way:2602", "osm:node:2605"],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  },
+  {
+    "id": "amsterdam-budget-eat-solo",
+    "city": "amsterdam",
+    "locale": "en",
+    "now": "2026-12-13T13:00:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 6
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "solo",
+      "stroller": false,
+      "intent": "eat"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2701",
+        "name": "Frietkot De Gouden Puntzak",
+        "types": ["fast_food"],
+        "cuisine": "friture",
+        "walkMinutes": 3,
+        "minutesUntilClose": 360
+      },
+      {
+        "id": "osm:node:2702",
+        "name": "Broodjeszaak Het Krokante Brood",
+        "types": ["cafe"],
+        "cuisine": "sandwich",
+        "walkMinutes": 4,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:2703",
+        "name": "Restaurant De Zilveren Vork",
+        "types": ["restaurant"],
+        "cuisine": "fine_dining",
+        "walkMinutes": 5,
+        "minutesUntilClose": 600
+      },
+      {
+        "id": "osm:node:2704",
+        "name": "Haringkraam Vers",
+        "types": ["fast_food"],
+        "cuisine": "fish",
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      },
+      {
+        "id": "osm:node:2705",
+        "name": "Steakhouse Grachtzicht",
+        "types": ["restaurant"],
+        "cuisine": "steak_house",
+        "walkMinutes": 7,
+        "minutesUntilClose": 540
+      }
+    ],
+    "acceptable": ["osm:node:2701", "osm:node:2702", "osm:node:2704"],
+    "keyConstraint": {
+      "kind": "budget",
+      "terms": {
+        "en": [
+          "cheap",
+          "budget",
+          "inexpensive",
+          "affordable",
+          "low-cost",
+          "wallet",
+          "spend",
+          "costs little"
+        ],
+        "it": [
+          "economic",
+          "budget",
+          "spendere",
+          "spesa",
+          "poco",
+          "gratis",
+          "gratuit",
+          "risparmi",
+          "conveniente",
+          "low cost"
+        ]
+      }
+    }
+  },
+  {
+    "id": "amsterdam-closing-see-couple",
+    "city": "amsterdam",
+    "locale": "it",
+    "now": "2026-12-13T16:30:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 4
+    },
+    "input": {
+      "budget": "2",
+      "energy": "high",
+      "group": "couple",
+      "stroller": false,
+      "intent": "see",
+      "hoursFree": 3
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2801",
+        "name": "Museum Gouden Eeuw Fittizio",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 60
+      },
+      {
+        "id": "osm:node:2802",
+        "name": "Galerie Licht en Schaduw",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 8,
+        "minutesUntilClose": 210
+      },
+      {
+        "id": "osm:way:2803",
+        "name": "Uitkijktoren De Kraanvogel",
+        "types": ["viewpoint"],
+        "cuisine": null,
+        "walkMinutes": 12,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:2804",
+        "name": "Museum Grachtenhuis Smal",
+        "types": ["museum"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:2805",
+        "name": "Molen De Stille Wiek",
+        "types": ["monument"],
+        "cuisine": null,
+        "walkMinutes": 15,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:way:2806",
+        "name": "Hortus Kleintje",
+        "types": ["garden"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 40
+      }
+    ],
+    "acceptable": ["osm:node:2802", "osm:way:2803", "osm:node:2805"],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "amsterdam-late-drink-friends",
+    "city": "amsterdam",
+    "locale": "en",
+    "now": "2026-12-14T23:45:00+01:00",
+    "weather": {
+      "condition": "cloudy",
+      "tempC": 3
+    },
+    "input": {
+      "budget": "2",
+      "energy": "high",
+      "group": "friends",
+      "stroller": false,
+      "intent": "drink"
+    },
+    "candidates": [
+      {
+        "id": "osm:node:2901",
+        "name": "Cafe De Laatste Ronde",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 30
+      },
+      {
+        "id": "osm:node:2902",
+        "name": "Bar Nachtuil",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 195
+      },
+      {
+        "id": "osm:node:2903",
+        "name": "Proeflokaal De Sluitingstijd",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 3,
+        "minutesUntilClose": 50
+      },
+      {
+        "id": "osm:node:2904",
+        "name": "Kelder Zeven",
+        "types": ["bar"],
+        "cuisine": null,
+        "walkMinutes": 10,
+        "minutesUntilClose": 255
+      },
+      {
+        "id": "osm:node:2905",
+        "name": "Bruin Cafe 't Hoekje",
+        "types": ["pub"],
+        "cuisine": null,
+        "walkMinutes": 5,
+        "minutesUntilClose": 135
+      },
+      {
+        "id": "osm:node:2906",
+        "name": "Koffiebar Ochtend",
+        "types": ["cafe"],
+        "cuisine": null,
+        "walkMinutes": 2,
+        "minutesUntilClose": 60
+      }
+    ],
+    "acceptable": ["osm:node:2902", "osm:node:2904", "osm:node:2905"],
+    "keyConstraint": {
+      "kind": "closing_time",
+      "terms": {
+        "en": [
+          "closes",
+          "closing",
+          "open until",
+          "open late",
+          "stays open",
+          "still open",
+          "open for"
+        ],
+        "it": [
+          "chiude",
+          "chiusura",
+          "aperto fino",
+          "aperta fino",
+          "ancora apert",
+          "resta apert",
+          "rimane apert",
+          "fino alle",
+          "fino a tardi",
+          "tardi"
+        ]
+      }
+    }
+  },
+  {
+    "id": "amsterdam-surprise-family-kids",
+    "city": "amsterdam",
+    "locale": "it",
+    "now": "2026-12-14T14:00:00+01:00",
+    "weather": {
+      "condition": "clear",
+      "tempC": 7
+    },
+    "input": {
+      "budget": "1",
+      "energy": "normal",
+      "group": "family",
+      "stroller": false,
+      "intent": "surprise",
+      "hoursFree": 2
+    },
+    "candidates": [
+      {
+        "id": "osm:way:3001",
+        "name": "Kinderboerderij De Geitjes",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 7,
+        "minutesUntilClose": 120
+      },
+      {
+        "id": "osm:node:3002",
+        "name": "Pannenkoekenhuis De Grote Pan",
+        "types": ["restaurant"],
+        "cuisine": "pancake",
+        "walkMinutes": 5,
+        "minutesUntilClose": 240
+      },
+      {
+        "id": "osm:node:3003",
+        "name": "Cocktailbar De Nacht",
+        "types": ["bar"],
+        "cuisine": "cocktails",
+        "walkMinutes": 3,
+        "minutesUntilClose": 480
+      },
+      {
+        "id": "osm:way:3004",
+        "name": "Speeltuin Het Avontuur",
+        "types": ["park"],
+        "cuisine": null,
+        "walkMinutes": 9,
+        "minutesUntilClose": null
+      },
+      {
+        "id": "osm:node:3005",
+        "name": "Galerie Moderne Kunst Stil",
+        "types": ["gallery"],
+        "cuisine": null,
+        "walkMinutes": 4,
+        "minutesUntilClose": 300
+      },
+      {
+        "id": "osm:node:3006",
+        "name": "IJssalon De Regenboog",
+        "types": ["ice_cream"],
+        "cuisine": null,
+        "walkMinutes": 6,
+        "minutesUntilClose": 180
+      }
+    ],
+    "acceptable": [
+      "osm:way:3001",
+      "osm:node:3002",
+      "osm:way:3004",
+      "osm:node:3006"
+    ],
+    "keyConstraint": {
+      "kind": "kids",
+      "terms": {
+        "en": [
+          "kid",
+          "child",
+          "family",
+          "families",
+          "stroller",
+          "pram",
+          "buggy",
+          "little ones"
+        ],
+        "it": [
+          "bambin",
+          "famiglia",
+          "famiglie",
+          "passeggino",
+          "figli",
+          "piccoli"
+        ]
+      }
+    }
+  }
+]
