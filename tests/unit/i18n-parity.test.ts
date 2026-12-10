@@ -371,6 +371,7 @@ describe("message parity", () => {
       "Now.budget.legend",
       "Now.card.again",
       "Now.card.announce",
+      "Now.card.back",
       "Now.card.betaOther",
       "Now.card.conditions.clear",
       "Now.card.conditions.cloudy",
