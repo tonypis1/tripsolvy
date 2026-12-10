@@ -39,6 +39,8 @@ export async function grantFreeTier(db: Db, userId: string): Promise<void> {
     kind: "free",
     creditsNow: FREE_TIER.now,
     creditsCheck: FREE_TIER.check,
-    startsAt: sql`now()`,
+    // A fixed past instant, not now(): the tests run on a fixed clock, and a grant
+    // stamped with the real time would start "after" it and never be live.
+    startsAt: new Date("2020-01-01T00:00:00Z"),
   });
 }
