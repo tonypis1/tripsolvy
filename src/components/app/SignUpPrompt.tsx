@@ -4,12 +4,13 @@ import { Button } from "@/components/ui/Button";
 import { FREE_TIER } from "@/config/pricing";
 
 /**
- * Free Checks left once an anonymous visitor signs up (D9b): the free tier minus the
- * anonymous first use. The anonymous use can only have been a Check while Check is the
- * only product live, so this is what the redemption merge leaves on the new account.
+ * Free uses left once an anonymous visitor signs up (D9b): the whole free tier, Now and
+ * Check together, minus the anonymous first use. That use may have been a Now or a Check
+ * (the redemption merge debits the matching free credit), so the total is what is
+ * certain whichever it was.
  */
-export const FREE_CHECKS_AFTER_SIGN_UP =
-  FREE_TIER.check - FREE_TIER.anonymousFirst;
+export const FREE_USES_AFTER_SIGN_UP =
+  FREE_TIER.now + FREE_TIER.check - FREE_TIER.anonymousFirst;
 
 /**
  * An anonymous visitor out of credit is not shown the products: the rest of the free
@@ -35,7 +36,7 @@ export function SignUpPrompt({
           {t("title")}
         </h2>
         <p className="text-muted">
-          {t("lead", { count: FREE_CHECKS_AFTER_SIGN_UP })}
+          {t("lead", { count: FREE_USES_AFTER_SIGN_UP })}
         </p>
       </div>
       <div>

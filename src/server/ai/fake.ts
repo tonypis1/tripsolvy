@@ -45,3 +45,44 @@ export class FakeAiProvider implements AiProvider {
     });
   }
 }
+
+/** Usage reported by every scripted step: small, fixed, so e2e budgets stay predictable. */
+export const SCRIPTED_USAGE: AiUsage = {
+  inputTokens: 1200,
+  outputTokens: 200,
+  cacheReadTokens: 0,
+  cacheWriteTokens: 0,
+};
+
+/**
+ * The provider for one request in offline e2e runs (ruling R21). In `AUTH_MODE=stub`
+ * off Vercel (local and e2e only; the env schema refuses stub on Vercel) a known
+ * script name (the `x-test-ai-script` header) selects a FakeAiProvider that answers
+ * that output `attempts` times (so a service retry sees the same answer); otherwise,
+ * and always outside stub mode, `fallback()` (the configured provider).
+ */
+export function selectScriptedProvider(opts: {
+  authMode: "off" | "clerk" | "stub";
+  onVercel: boolean;
+  scriptHeader: string | null;
+  fallback: () => AiProvider;
+  scripts: Readonly<Record<string, unknown>>;
+  attempts?: number;
+}): AiProvider {
+  const name = opts.scriptHeader;
+  if (
+    opts.authMode === "stub" &&
+    !opts.onVercel &&
+    name !== null &&
+    Object.hasOwn(opts.scripts, name)
+  ) {
+    const output = opts.scripts[name];
+    if (output !== undefined) {
+      const step = { output, usage: SCRIPTED_USAGE };
+      return new FakeAiProvider(
+        Array.from({ length: opts.attempts ?? 1 }, () => step),
+      );
+    }
+  }
+  return opts.fallback();
+}

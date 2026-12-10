@@ -321,13 +321,13 @@ test.describe("Check (stub, scripted AI)", () => {
     await submitPhoto(page, "en");
     const heading = page.getByRole("heading", {
       level: 2,
-      name: "Create an account to keep checking",
+      name: "Create an account to keep going",
     });
     await expect(heading).toBeFocused();
-    await expect(page.getByText(/You still have 2 free Checks/)).toBeVisible();
+    await expect(page.getByText(/You still have 5 free uses/)).toBeVisible();
     await expect(
       page
-        .getByRole("region", { name: "Create an account to keep checking" })
+        .getByRole("region", { name: "Create an account to keep going" })
         .getByRole("link", { name: "Create an account" }),
     ).toHaveAttribute("href", "/en/sign-up");
     await expect(page.getByRole("button", { name: "Buy" })).toHaveCount(0);

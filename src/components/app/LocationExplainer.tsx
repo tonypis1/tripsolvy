@@ -7,16 +7,19 @@ import { Button } from "@/components/ui/Button";
 /**
  * Shown before any browser location prompt: why we ask, that it is not stored, and the
  * alternative. Moves focus to its heading so a keyboard or screen-reader user lands on
- * it. Reused by Now.
+ * it. Reused by Now, whose words differ (`namespace` "Now.location"): Now sends the
+ * position to the server for one search (in memory only), Check keeps only the city.
  */
 export function LocationExplainer({
   onAllow,
   onDecline,
+  namespace = "Location",
 }: {
   onAllow: () => void;
   onDecline: () => void;
+  namespace?: "Location" | "Now.location";
 }) {
-  const t = useTranslations("Location");
+  const t = useTranslations(namespace);
   const titleId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
 

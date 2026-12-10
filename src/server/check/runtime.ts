@@ -1,13 +1,10 @@
 import "server-only";
-import { after } from "next/server";
 import { serverEnv } from "@/env/server";
 import { getAiProvider } from "@/server/ai/provider";
 import { activeAuthMode } from "@/server/auth/mode";
 import type { Actor } from "@/server/auth/types";
-import { addSpend } from "@/server/budget/service";
-import { createMailer } from "@/server/email/mailer";
+import { spendRecorder } from "@/server/budget/runtime";
 import { hashIp, resolveHashSecret } from "@/server/ip-hash";
-import { logError } from "@/server/log";
 import type { PhotoStore } from "@/server/photos/store";
 import { VercelBlobPhotoStore } from "@/server/photos/vercel-blob";
 import { createRateLimiters } from "@/server/rate-limit";
@@ -54,7 +51,6 @@ export async function getCheckDeps(opts: {
   signal: AbortSignal;
 }): Promise<CheckDeps> {
   const quota = await getQuotaDeps();
-  const mailer = createMailer(serverEnv);
   return {
     quota,
     ai: selectCheckProvider({
@@ -64,23 +60,7 @@ export async function getCheckDeps(opts: {
       fallback: getAiProvider,
     }),
     photos: photoStore(),
-    addSpend: (eur) =>
-      addSpend(eur, new Date(), {
-        db: quota.db,
-        // The founder alert goes out after the response, so a slow send never delays it.
-        mailer: {
-          sendBudgetAlert: async (args) => {
-            after(async () => {
-              try {
-                await mailer.sendBudgetAlert(args);
-              } catch (error) {
-                logError("budget", "founder alert failed", error);
-              }
-            });
-          },
-        },
-        alertTo: serverEnv.FOUNDER_ALERT_EMAIL,
-      }),
+    addSpend: spendRecorder(quota.db),
     signal: opts.signal,
   };
 }

@@ -1,16 +1,9 @@
-import { FakeAiProvider } from "@/server/ai/fake";
+import { selectScriptedProvider } from "@/server/ai/fake";
 import type { AiProvider } from "@/server/ai/provider";
 import type { CheckAiOutput } from "./schema";
 
 /** Request header naming a scripted fake output. Honoured only in stub mode (e2e). */
 export const TEST_AI_SCRIPT_HEADER = "x-test-ai-script";
-
-const USAGE = {
-  inputTokens: 1200,
-  outputTokens: 200,
-  cacheReadTokens: 0,
-  cacheWriteTokens: 0,
-};
 
 /**
  * Named fake outputs for offline e2e runs (ruling R21). Task 10 adds more scripts and the
@@ -66,15 +59,5 @@ export function selectCheckProvider(opts: {
   scriptHeader: string | null;
   fallback: () => AiProvider;
 }): AiProvider {
-  const name = opts.scriptHeader;
-  if (
-    opts.authMode === "stub" &&
-    !opts.onVercel &&
-    name !== null &&
-    Object.hasOwn(CHECK_AI_SCRIPTS, name)
-  ) {
-    const output = CHECK_AI_SCRIPTS[name];
-    if (output) return new FakeAiProvider([{ output, usage: USAGE }]);
-  }
-  return opts.fallback();
+  return selectScriptedProvider({ ...opts, scripts: CHECK_AI_SCRIPTS });
 }

@@ -526,7 +526,8 @@
       "estimate": "This is an estimate based on available data, not a certainty.",
       "saved": "{amount} potentially saved — estimated",
       "fxConverted": "Prices were in {currency} and are converted to euros at the ECB rate of {date}.",
-      "fxUnknown": "We have no exchange rate for {currency}, so we list no prices and count no savings. The verdict and the tips still apply."
+      "fxUnknown": "We have no exchange rate for {currency}, so we list no prices and count no savings. The verdict and the tips still apply.",
+      "betaOther": "Beta outside launch cities"
     },
     "feedback": {
       "question": "Was this useful?",
@@ -555,6 +556,123 @@
       "prepare": "We could not prepare this photo. Try another one."
     }
   },
+  "Now": {
+    "metaTitle": "Now — {brand} beta",
+    "title": "What now?",
+    "lead": "Tell us how you're doing: we pick one place nearby, plus a plan B.",
+    "remembered": "We kept your last choices for this trip.",
+    "intent": {
+      "legend": "What do you feel like?",
+      "eat": "Eat",
+      "drink": "A drink",
+      "see": "Something to see",
+      "surprise": "Surprise me"
+    },
+    "budget": {
+      "legend": "Budget",
+      "1": "€",
+      "2": "€€",
+      "3": "€€€",
+      "1Hint": "cheap",
+      "2Hint": "mid",
+      "3Hint": "treat"
+    },
+    "energy": {
+      "legend": "Energy",
+      "low": "Low",
+      "normal": "Normal",
+      "high": "Lots"
+    },
+    "group": {
+      "legend": "Who's with you?",
+      "solo": "Just me",
+      "couple": "Two of us",
+      "friends": "Friends",
+      "family": "Family",
+      "slow": "Slow pace"
+    },
+    "stroller": "With a stroller",
+    "hours": {
+      "label": "Free time",
+      "any": "No rush",
+      "count": "{count, plural, one {# hour} other {# hours}}"
+    },
+    "where": {
+      "legend": "Where are you?",
+      "ask": "We'll ask for your location when you search.",
+      "gps": "We'll use your location when you search.",
+      "useGps": "Use my location",
+      "pickArea": "Pick an area instead",
+      "area": "I'm near…",
+      "chooseArea": "Choose a city centre",
+      "areaHint": "Walking times start from the city centre."
+    },
+    "location": {
+      "title": "Use your location?",
+      "why": "It lets us find places open a short walk from you.",
+      "notStored": "We use it for this search only: we don't store it and it never ends up in our logs.",
+      "alternative": "Rather not? Pick an area from the list.",
+      "allow": "Use location",
+      "decline": "Not now"
+    },
+    "submit": "Tell me where to go",
+    "pending": "Looking around…",
+    "card": {
+      "region": "Your Now pick",
+      "label": "Your next move",
+      "walk": "{minutes} min walk",
+      "openUntil": "Open until {time}",
+      "noClose": "No closing time listed",
+      "tip": "Tip",
+      "go": "Go",
+      "goLabel": "Go to {name} (opens maps)",
+      "planB": "Plan B",
+      "spin": "Spin the card",
+      "back": "Previous card",
+      "spinsLeft": "{count, plural, =0 {No spins left} one {# spin left} other {# spins left}}",
+      "swipeHint": "Swipe left or tap Spin.",
+      "announce": "Option {current} of {total}: {name}",
+      "weather": "{temp}°, {condition}",
+      "conditions": {
+        "clear": "clear",
+        "cloudy": "cloudy",
+        "rain": "rain",
+        "snow": "snow",
+        "storm": "storm",
+        "unknown": "weather unclear"
+      },
+      "betaOther": "Beta outside launch cities",
+      "again": "New search"
+    },
+    "credits": {
+      "osm": "© OpenStreetMap contributors",
+      "met": "Weather: MET Norway (CC BY 4.0)",
+      "hours": "Opening hours from OpenStreetMap: check on site."
+    },
+    "tooFew": {
+      "title": "Right here, right now, not much is open",
+      "widen": "Try with more energy: we'll widen the walk.",
+      "change_intent": "Try changing what you feel like: another idea finds more.",
+      "free": "No credit used.",
+      "again": "Change and try again"
+    },
+    "errors": {
+      "location": "We can't find your location. Pick an area from the list.",
+      "noArea": "Pick an area first.",
+      "places_failed": "We couldn't look up places right now. No credit was used. Try again in a moment.",
+      "ai_failed": "We couldn't get an answer this time. No credit was used. Try again in a moment.",
+      "rate_limited": "Too many requests in a short time. Wait a few minutes and try again.",
+      "fair_use": "You have reached the fair-use limit of your pass for now.",
+      "budget_free_paused": "Free picks are paused for now. Come back soon.",
+      "budget_all_paused": "Now is paused for now. Come back soon.",
+      "unauthenticated": "Your session ended. Sign in again to keep going.",
+      "closed": "The beta is invite-only and your access is not active. Open your invite link again, or join the waitlist.",
+      "bad_request": "Something is missing in your request. Check your choices and try again.",
+      "too_large": "That request is too large. Try again.",
+      "server_error": "Something went wrong on our side. Try again in a moment.",
+      "network": "We could not reach the server. Check your connection and try again."
+    }
+  },
   "Paywall": {
     "noCredit": {
       "title": "You have used your free Checks",
@@ -564,9 +682,19 @@
       "title": "Your Trip Pass is for {city}",
       "lead": "It only works in {city}. For a Check here, a Check Pack or the Annual plan works in every city."
     },
+    "now": {
+      "noCredit": {
+        "title": "You have used your free Now picks",
+        "lead": "Pick how to keep going."
+      },
+      "otherCity": {
+        "title": "Your Trip Pass is for {city}",
+        "lead": "It only works in {city}. For Now here, a Trip Pass for this city or the Annual plan does the job."
+      }
+    },
     "signUp": {
-      "title": "Create an account to keep checking",
-      "lead": "{count, plural, one {You still have # free Check: create a free account to use it.} other {You still have # free Checks: create a free account to use them.}}",
+      "title": "Create an account to keep going",
+      "lead": "{count, plural, one {You still have # free use (Now and Check): create a free account to use it.} other {You still have # free uses (Now and Check): create a free account to use them.}}",
       "cta": "Create an account"
     },
     "betaNoCharge": "beta — no real charge",

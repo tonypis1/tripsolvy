@@ -79,6 +79,13 @@ const serverSchema = z
     // "anthropic" on Vercel, "fake" elsewhere. Never "fake" on Vercel (refused below).
     // A missing key does not fail the build: the adapter throws at call time instead.
     AI_PROVIDER: z.enum(["anthropic", "fake"]).optional(),
+    // Now places (D41): "osm" queries OpenStreetMap through Overpass, "fake" returns
+    // invented fixture places. Weather: "metno" calls MET Norway, "fake" is fixed.
+    // Default: the real provider on Vercel, "fake" elsewhere. Never "fake" on Vercel.
+    PLACES_PROVIDER: z.enum(["osm", "fake"]).optional(),
+    WEATHER_PROVIDER: z.enum(["metno", "fake"]).optional(),
+    // The public Overpass instance is for moderate use; a dedicated one can replace it.
+    OVERPASS_URL: z.url().default("https://overpass-api.de/api/interpreter"),
     // Check photo opt-in. Default false: the photo is never stored anywhere. When true,
     // ticked photos go to a private Vercel Blob store (EU region, set up by the founder).
     PHOTO_OPT_IN_ENABLED: z.enum(["true", "false"]).default("false"),
@@ -97,12 +104,18 @@ const serverSchema = z
         message: "stub is not allowed on Vercel",
       });
     }
-    if (value.AI_PROVIDER === "fake" && onVercel) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["AI_PROVIDER"],
-        message: "fake is not allowed on Vercel",
-      });
+    for (const key of [
+      "AI_PROVIDER",
+      "PLACES_PROVIDER",
+      "WEATHER_PROVIDER",
+    ] as const) {
+      if (value[key] === "fake" && onVercel) {
+        ctx.addIssue({
+          code: "custom",
+          path: [key],
+          message: "fake is not allowed on Vercel",
+        });
+      }
     }
     if (value.BETA_APP_ENABLED === "true" && onVercel && !value.COOKIE_SECRET) {
       ctx.addIssue({
@@ -161,6 +174,12 @@ const serverSchema = z
     AI_PROVIDER:
       value.AI_PROVIDER ??
       (value.VERCEL || value.VERCEL_ENV ? "anthropic" : "fake"),
+    PLACES_PROVIDER:
+      value.PLACES_PROVIDER ??
+      (value.VERCEL || value.VERCEL_ENV ? "osm" : "fake"),
+    WEATHER_PROVIDER:
+      value.WEATHER_PROVIDER ??
+      (value.VERCEL || value.VERCEL_ENV ? "metno" : "fake"),
     AUTH_MODE:
       value.AUTH_MODE ??
       (value.CLERK_SECRET_KEY || value.VERCEL || value.VERCEL_ENV
