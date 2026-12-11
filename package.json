@@ -22,6 +22,8 @@
     "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts",
     "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts",
     "admin:places": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/places.ts",
+    "admin:stripe-setup": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/stripe-setup.ts",
+    "admin:credits": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/credits.ts",
     "eval:check": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts check",
     "eval:now": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts now",
     "eval:all": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts all"
@@ -45,6 +47,7 @@
     "resend": "6.41.0",
     "sanitize-html": "2.18.2",
     "server-only": "0.0.1",
+    "stripe": "23.3.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

@@ -439,7 +439,11 @@
       "label": "App beta",
       "beta": "Beta",
       "anonNotice": "Stai provando {brand} con il tuo invito. Crea un account per tenere i risultati e gli utilizzi gratuiti.",
-      "createAccount": "Crea account"
+      "createAccount": "Crea account",
+      "nav": "Sezioni dell'app",
+      "home": "Home",
+      "history": "Cronologia",
+      "pass": "Pass"
     },
     "home": {
       "title": "Di cosa hai bisogno?",
@@ -451,7 +455,14 @@
       "checkHint": "È una trappola?",
       "vote": "Vote",
       "voteHint": "Decidete insieme",
-      "soon": "Presto"
+      "soon": "Presto",
+      "savings": {
+        "title": "Risparmiato con {brand}",
+        "minutes": "{minutes, plural, one {# minuto risparmiato} other {# minuti risparmiati}}",
+        "euros": "{amount} potenzialmente risparmiati",
+        "how": "Come lo calcoliamo",
+        "history": "Vedi la cronologia"
+      }
     }
   },
   "Invite": {
@@ -527,7 +538,8 @@
       "saved": "{amount} potenzialmente risparmiati — stima",
       "fxConverted": "I prezzi erano in {currency} e sono convertiti in euro al cambio BCE del {date}.",
       "fxUnknown": "Non abbiamo il cambio per {currency}, quindi non elenchiamo prezzi e non contiamo risparmi. Il verdetto e i consigli restano validi.",
-      "betaOther": "Beta fuori dalle città di lancio"
+      "betaOther": "Beta fuori dalle città di lancio",
+      "how": "Come lo calcoliamo"
     },
     "feedback": {
       "question": "Ti è stato utile?",
@@ -554,6 +566,17 @@
       "server_error": "Qualcosa non ha funzionato da parte nostra. Riprova tra un momento.",
       "network": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
       "prepare": "Non siamo riusciti a preparare questa foto. Provane un'altra."
+    },
+    "share": {
+      "button": "Condividi il verdetto",
+      "sharing": "Preparo il link…",
+      "copied": "Link copiato.",
+      "shared": "Condiviso.",
+      "linkLabel": "Link del verdetto",
+      "stop": "Smetti di condividere",
+      "stopped": "Il link non funziona più.",
+      "error": "Non riesco a creare il link. Riprova tra poco.",
+      "text": "Il verdetto di {brand} su una foto a {city}"
     }
   },
   "Now": {
@@ -712,7 +735,64 @@
       "detail": "Fino a {requests} richieste al mese di calendario durante la beta."
     },
     "buy": "Acquista",
-    "checkoutSoon": "Il pagamento apre a breve."
+    "checkout": {
+      "waiver": "Accetto i [Termini]({termsUrl}). Chiedo che il servizio digitale inizi subito e so che così perdo il diritto di recesso di 14 giorni.",
+      "submit": "Beta: pagamento di prova, nessun addebito reale.",
+      "redirecting": "Apro il pagamento di prova…",
+      "errors": {
+        "limit_reached": "Hai già fatto i 3 acquisti di prova della beta.",
+        "pass_active": "Hai già un Trip Pass da usare: si attiva alla prima richiesta.",
+        "account_required": "Crea un account per acquistare.",
+        "generic": "Il pagamento non si è aperto. Riprova tra poco."
+      }
+    }
+  },
+  "Pass": {
+    "metaTitle": "Pass e acquisti — beta {brand}",
+    "title": "Pass e acquisti",
+    "lead": "Quello che hai acquistato nella beta. Tutti i prezzi sono di prova: nessun addebito reale.",
+    "banner": {
+      "success": "Pagamento di prova completato. Se non vedi ancora l'acquisto, ricarica la pagina tra qualche secondo.",
+      "canceled": "Pagamento annullato. Nessun addebito."
+    },
+    "yours": "I tuoi acquisti",
+    "nothing": "Non hai ancora acquistato nulla.",
+    "tripPass": {
+      "title": "Trip Pass",
+      "unused": "Attivo dal primo utilizzo",
+      "unusedDetail": "Le {hours} ore partono dalla prima richiesta, nella città in cui la fai.",
+      "active": "Attivo a {city}",
+      "until": "Fino a {date}",
+      "requests": "{used} di {max} richieste usate"
+    },
+    "checkPack": {
+      "title": "Check Pack",
+      "credits": "{count, plural, one {# Check rimasto} other {# Check rimasti}}"
+    },
+    "annual": {
+      "title": "Annuale",
+      "until": "Fino a {date}",
+      "noEnd": "Si rinnova ogni anno",
+      "requests": "{used} di {max} richieste questo mese",
+      "manage": "Gestisci abbonamento",
+      "manageError": "Non riesco ad aprire la gestione dell'abbonamento. Riprova tra poco."
+    },
+    "buyTitle": "Acquista",
+    "purchasesLeft": "{count, plural, =0 {Hai fatto tutti gli acquisti di prova della beta.} one {Puoi fare ancora # acquisto di prova nella beta.} other {Puoi fare ancora # acquisti di prova nella beta.}}",
+    "accountRequired": "Crea un account per acquistare un pass.",
+    "createAccount": "Crea un account"
+  },
+  "Share": {
+    "metaTitle": "Un Check di {brand}: {verdict}",
+    "title": "Un Check di {brand}",
+    "lead": "Qualcuno ha controllato i prezzi di una foto a {city}. Ecco il verdetto: senza foto, senza i prezzi pagati.",
+    "leadOther": "Qualcuno ha controllato i prezzi di una foto fuori dalle città di lancio. Ecco il verdetto: senza foto, senza i prezzi pagati.",
+    "disclaimer": "Stime indicative, non un giudizio sul locale.",
+    "cta": "Scopri {brand}",
+    "gone": {
+      "title": "Questo verdetto non è più condiviso",
+      "lead": "Chi l'aveva condiviso ha tolto il link, oppure l'ha cancellato."
+    }
   },
   "Location": {
     "use": "Usa la mia posizione",
@@ -724,5 +804,45 @@
     "decline": "Non ora",
     "failed": "Non siamo riusciti a ottenere la tua posizione. Scegli la città dalla lista.",
     "found": "Città scelta dalla tua posizione."
+  },
+  "History": {
+    "metaTitle": "Cronologia — beta di {brand}",
+    "title": "La tua cronologia",
+    "lead": "Le tue proposte Now e i tuoi Check, raggruppati per viaggio. Li vedi solo tu.",
+    "empty": "Ancora niente qui. Le tue proposte Now e i tuoi Check compariranno qui.",
+    "trip": "{city}, dal {date}",
+    "now": "Now",
+    "check": "Check",
+    "went": "L'hai scelto",
+    "openMap": "Apri in Maps",
+    "noName": "Luogo senza nome",
+    "delete": "Elimina",
+    "deleteItem": "Elimina questo {kind} del {date}",
+    "deleteAll": "Elimina tutta la cronologia",
+    "confirmDeleteAll": "Eliminare tutta la cronologia, con le eventuali foto salvate? Non si può annullare.",
+    "confirm": "Sì, elimina tutto",
+    "cancel": "Annulla",
+    "deleted": "Eliminato.",
+    "deletedAll": "La tua cronologia è stata eliminata.",
+    "error": "Non siamo riusciti a eliminarlo. Riprova.",
+    "osm": "Dati dei luoghi © OpenStreetMap contributors"
+  },
+  "HowWeCalculate": {
+    "metaTitle": "Come calcoliamo i risparmi — {brand}",
+    "metaDescription": "Le regole esatte dei contatori di minuti ed euro risparmiati nell'app {brand}.",
+    "title": "Come lo calcoliamo",
+    "lead": "L'app mostra due contatori: i minuti risparmiati con Now e gli euro potenzialmente risparmiati con Check. Queste sono le regole esatte.",
+    "computedBy": "Entrambi i numeri sono calcolati dal nostro codice sul server, mai dall'AI.",
+    "minutesTitle": "Minuti risparmiati (Now)",
+    "minutesBody": "Ogni volta che premi Vai su una proposta di Now contiamo {minutes} minuti: la nostra stima del tempo che passeresti a confrontare locali in una lista. Una richiesta conta una volta sola, anche se premi Vai più volte.",
+    "minutesFormula": "minuti risparmiati = {minutes} × numero di richieste Now con un Vai",
+    "eurosTitle": "Euro potenzialmente risparmiati (Check)",
+    "eurosBody": "Per ogni voce di un menu, uno scontrino o un preventivo confrontiamo il prezzo richiesto con la fascia tipica di quella voce in quella città. Solo sui verdetti gialli e rossi sommiamo di quanto ogni prezzo supera il massimo della sua fascia tipica. I prezzi dentro o sotto la fascia non aggiungono nulla, e i verdetti verdi non aggiungono nulla. Il totale di un Check è arrotondato ai 50 centesimi più vicini.",
+    "eurosFormula": "€ potenzialmente risparmiati = somma di max(0, prezzo richiesto − massimo della fascia tipica), solo sui verdetti gialli e rossi",
+    "rangesTitle": "Da dove vengono le fasce tipiche",
+    "rangesBody": "Per le città di lancio teniamo un elenco curato di prezzi tipici, con le fonti. Quando una voce non c'è, l'AI stima una fascia: il risultato lo dice e la nostra sicurezza scende di un livello. I prezzi in altre valute sono convertiti in euro al cambio della Banca Centrale Europea.",
+    "example": "Esempio: un espresso a 4 € con una fascia tipica da 1,20 € a 2 € aggiunge 2 €; un cappuccino a 2 € con una fascia da 1,50 € a 2,50 € non aggiunge nulla.",
+    "estimate": "È una stima basata sui dati disponibili, non una certezza.",
+    "notMoney": "Questi contatori mostrano il valore che l'app ti ha dato. Non sono soldi che ricevi indietro."
   }
 }

@@ -439,7 +439,11 @@
       "label": "Beta app",
       "beta": "Beta",
       "anonNotice": "You're trying {brand} with your invite. Create an account to keep your results and your free uses.",
-      "createAccount": "Create account"
+      "createAccount": "Create account",
+      "nav": "App sections",
+      "home": "Home",
+      "history": "History",
+      "pass": "Pass"
     },
     "home": {
       "title": "What do you need?",
@@ -451,7 +455,14 @@
       "checkHint": "Is it a trap?",
       "vote": "Vote",
       "voteHint": "Decide together",
-      "soon": "Soon"
+      "soon": "Soon",
+      "savings": {
+        "title": "Saved with {brand}",
+        "minutes": "{minutes, plural, one {# minute saved} other {# minutes saved}}",
+        "euros": "{amount} potentially saved",
+        "how": "How we calculate this",
+        "history": "See your history"
+      }
     }
   },
   "Invite": {
@@ -527,7 +538,8 @@
       "saved": "{amount} potentially saved — estimated",
       "fxConverted": "Prices were in {currency} and are converted to euros at the ECB rate of {date}.",
       "fxUnknown": "We have no exchange rate for {currency}, so we list no prices and count no savings. The verdict and the tips still apply.",
-      "betaOther": "Beta outside launch cities"
+      "betaOther": "Beta outside launch cities",
+      "how": "How we calculate this"
     },
     "feedback": {
       "question": "Was this useful?",
@@ -554,6 +566,17 @@
       "server_error": "Something went wrong on our side. Try again in a moment.",
       "network": "We could not reach the server. Check your connection and try again.",
       "prepare": "We could not prepare this photo. Try another one."
+    },
+    "share": {
+      "button": "Share the verdict",
+      "sharing": "Getting the link…",
+      "copied": "Link copied.",
+      "shared": "Shared.",
+      "linkLabel": "Verdict link",
+      "stop": "Stop sharing",
+      "stopped": "The link no longer works.",
+      "error": "The link could not be created. Try again in a moment.",
+      "text": "{brand}'s verdict on a photo in {city}"
     }
   },
   "Now": {
@@ -712,7 +735,64 @@
       "detail": "Up to {requests} requests per calendar month during the beta."
     },
     "buy": "Buy",
-    "checkoutSoon": "Checkout opens soon."
+    "checkout": {
+      "waiver": "I accept the [Terms]({termsUrl}). I ask for the digital service to start right away and I understand I lose my 14-day right of withdrawal.",
+      "submit": "Beta: test payment, no real charge.",
+      "redirecting": "Opening the test payment…",
+      "errors": {
+        "limit_reached": "You have already made the 3 test purchases of the beta.",
+        "pass_active": "You already have a Trip Pass to use: it starts with your first request.",
+        "account_required": "Create an account to buy.",
+        "generic": "The payment did not open. Try again in a moment."
+      }
+    }
+  },
+  "Pass": {
+    "metaTitle": "Passes and purchases — {brand} beta",
+    "title": "Passes and purchases",
+    "lead": "What you bought during the beta. Every price is a test: no real charge.",
+    "banner": {
+      "success": "Test payment done. If your purchase is not here yet, reload the page in a few seconds.",
+      "canceled": "Payment canceled. No charge."
+    },
+    "yours": "Your purchases",
+    "nothing": "You haven't bought anything yet.",
+    "tripPass": {
+      "title": "Trip Pass",
+      "unused": "Active from first use",
+      "unusedDetail": "The {hours} hours start with your first request, in the city where you make it.",
+      "active": "Active in {city}",
+      "until": "Until {date}",
+      "requests": "{used} of {max} requests used"
+    },
+    "checkPack": {
+      "title": "Check Pack",
+      "credits": "{count, plural, one {# Check left} other {# Checks left}}"
+    },
+    "annual": {
+      "title": "Annual",
+      "until": "Until {date}",
+      "noEnd": "Renews every year",
+      "requests": "{used} of {max} requests this month",
+      "manage": "Manage subscription",
+      "manageError": "The subscription settings did not open. Try again in a moment."
+    },
+    "buyTitle": "Buy",
+    "purchasesLeft": "{count, plural, =0 {You have made all the test purchases of the beta.} one {You can make # more test purchase in the beta.} other {You can make # more test purchases in the beta.}}",
+    "accountRequired": "Create an account to buy a pass.",
+    "createAccount": "Create an account"
+  },
+  "Share": {
+    "metaTitle": "A {brand} Check: {verdict}",
+    "title": "A {brand} Check",
+    "lead": "Someone checked the prices on a photo in {city}. Here is the verdict: no photo, no prices paid.",
+    "leadOther": "Someone checked the prices on a photo outside the launch cities. Here is the verdict: no photo, no prices paid.",
+    "disclaimer": "Rough estimates, not a judgement of the place.",
+    "cta": "Discover {brand}",
+    "gone": {
+      "title": "This verdict is no longer shared",
+      "lead": "Whoever shared it removed the link, or deleted it."
+    }
   },
   "Location": {
     "use": "Use my location",
@@ -724,5 +804,45 @@
     "decline": "Not now",
     "failed": "We could not get your location. Pick the city in the list.",
     "found": "City set from your location."
+  },
+  "History": {
+    "metaTitle": "History — {brand} beta",
+    "title": "Your history",
+    "lead": "Your Now picks and Checks, grouped by trip. Only you can see them.",
+    "empty": "Nothing here yet. Your Now picks and Checks will show up here.",
+    "trip": "{city}, from {date}",
+    "now": "Now",
+    "check": "Check",
+    "went": "You chose this",
+    "openMap": "Open in Maps",
+    "noName": "Place without a name",
+    "delete": "Delete",
+    "deleteItem": "Delete this {kind} from {date}",
+    "deleteAll": "Delete all history",
+    "confirmDeleteAll": "Delete all your history, with any saved photos? This can't be undone.",
+    "confirm": "Yes, delete all",
+    "cancel": "Cancel",
+    "deleted": "Deleted.",
+    "deletedAll": "Your history is deleted.",
+    "error": "We couldn't delete it. Try again.",
+    "osm": "Place data © OpenStreetMap contributors"
+  },
+  "HowWeCalculate": {
+    "metaTitle": "How we calculate savings — {brand}",
+    "metaDescription": "The exact rules behind the minutes and euros saved counters in the {brand} app.",
+    "title": "How we calculate this",
+    "lead": "The app shows two counters: minutes saved with Now and euros potentially saved with Check. These are the exact rules.",
+    "computedBy": "Both numbers are computed by our server code, never by the AI.",
+    "minutesTitle": "Minutes saved (Now)",
+    "minutesBody": "Each time you press Go on a Now proposal, we count {minutes} minutes: our estimate of the time you would spend comparing places in a list. A request counts once, however often you press Go.",
+    "minutesFormula": "minutes saved = {minutes} × number of Now requests with a Go",
+    "eurosTitle": "Euros potentially saved (Check)",
+    "eurosBody": "For each item on a menu, receipt or quote, we compare the price you were asked with the typical range for that item in that city. On yellow and red verdicts only, we add up how far each price is above the top of its typical range. Prices inside or below the range add nothing, and green verdicts add nothing. The total of one Check is rounded to the nearest €0.50.",
+    "eurosFormula": "€ potentially saved = sum of max(0, price asked − top of the typical range), on yellow and red verdicts only",
+    "rangesTitle": "Where the typical ranges come from",
+    "rangesBody": "For the launch cities we keep a curated list of typical prices, with sources. When an item is not on it, the AI estimates a range: the result says so, and our confidence goes down by one level. Prices in other currencies are converted to euros at the European Central Bank rate.",
+    "example": "Example: an espresso asked at €4 with a typical range of €1.20 to €2 adds €2; a cappuccino asked at €2 with a range of €1.50 to €2.50 adds nothing.",
+    "estimate": "This is an estimate based on available data, not a certainty.",
+    "notMoney": "These counters show the value the app gave you. They are not money you get back."
   }
 }

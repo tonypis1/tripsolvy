@@ -684,7 +684,7 @@
 ### Task 16: History, trips view, savings and "how we calculate this"
 
 **Files:**
-- Create: `src/server/history/{service.ts,savings.ts}`, `src/app/[locale]/app/history/page.tsx`, `src/app/[locale]/how-we-calculate/page.tsx` (public, indexable), `src/components/history/{HistoryList,TripGroup,SavingsCounter}.tsx`, `src/app/api/history/[id]/route.ts` (DELETE), `src/app/api/history/route.ts` (DELETE all), `src/app/api/places/[placeId]/name/route.ts` (on-demand name)
+- Create: `src/server/history/{service.ts,savings.ts}`, `src/app/[locale]/app/history/page.tsx`, `src/app/[locale]/how-we-calculate/page.tsx` (public, indexable), `src/components/history/{HistoryList,TripGroup,SavingsCounter}.tsx`, `src/app/api/history/[id]/route.ts` (DELETE), `src/app/api/history/route.ts` (DELETE all), `src/server/photos/runtime.ts` (store for deletions)
 - Modify: the app home (savings counter, PRODUCT_SPEC §6), `messages/*`
 - Test: `tests/unit/history.test.ts`, `tests/e2e/history.spec.ts`
 
@@ -696,7 +696,8 @@
   export async function deleteHistoryItem(owner, requestId, deps): Promise<boolean>; // also deletes its photo and shared verdict
   export async function deleteAllHistory(owner, deps): Promise<number>;
   ```
-- **Now items in history:** they store no Google names. They show the category, our reason, "open in Maps", and a "show name" button. The button calls `PlacesProvider.getName` on demand; the cost is added to the budget and the name is not stored.
+- **Now items in history (updated after D41):** places come from OpenStreetMap, whose licence (ODbL) allows storing names, and the Now result already stores them. History shows the chosen place's name (the Go place, else the first proposal), our reason, "you chose this" and a plain "open in Maps" search link, plus the "© OpenStreetMap contributors" credit. The on-demand "show name" button and its route are no longer needed.
+- **Deletion:** one statement deletes the request (photo row and shared verdict by cascade) and returns the photo storage keys, which are then deleted from the Blob store (best effort; the store's 30-day expiry is the backstop). A request still `reserved` is never deleted.
 - **Explainer page:** the exact formulas, in both languages.
 
 - [ ] **Step 1: Failing tests:**
@@ -755,6 +756,13 @@
 - [ ] **Step 2:** FAIL.
 - [ ] **Step 3:** Implement (verify the current Stripe API version and pin it).
 - [ ] **Step 4:** PASS.
+- **Implementation notes (Task 17):**
+  - Stripe SDK `stripe@23.3.0`, API version pinned to `2026-11-18.endive` (`STRIPE_API_VERSION`). `STRIPE_PROVIDER` (stripe | fake, fake refused on Vercel) selects the adapter; the fake one powers local runs and e2e.
+  - Every webhook handler is one SQL statement gated on the `stripe_events` insert (no transactions on Neon HTTP). Purchases hold a slot 1..3 under a partial unique index, so concurrent checkouts cannot exceed 3.
+  - The waiver is the Checkout terms checkbox (`consent_collection.terms_of_service: "required"` plus our `custom_text`); its acceptance time is stored on the purchase. The terms URL is set in the Stripe Dashboard (founder guide).
+  - Check Pack credits do not expire (the paywall copy says "no expiry"); Trip Pass and Annual stop at the beta end.
+  - Success and cancel URLs use the request's own origin, so a preview returns to the same preview.
+  - `/api/test/credits` (stub only, like `/api/test/invites`) empties the free credits so the e2e reaches the paywall.
 - [ ] **Step 5: Commit** — `feat: add Stripe test-mode checkout, webhooks and entitlements`
 
 ### Task 18: Share cards
@@ -772,6 +780,12 @@
 - [ ] **Step 2:** FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** PASS.
+- **Implementation notes (Task 18):**
+  - The payload is built in SQL from the stored result (one statement, idempotent through a partial unique index on live shares). It also leaves out `savedEur`, `photoType` and `suspiciousText`.
+  - Stopping a share sets `deleted_at` (the request can be shared again with a new id); deleting the request deletes the share (FK cascade), so history deletion covers it.
+  - **Deviation:** after deletion the link shows a localized "no longer shared" screen (noindex) with HTTP status 200, not 404. With `cacheComponents`, a page-level `notFound()` cannot set the 404 status either (see `src/app/global-not-found.tsx`) and only shows Next's bare English 404. A true 404 would need a database lookup in `src/proxy.ts` on every share view; left for a later decision.
+  - The page is `noindex` by meta tag only: `/s` is not disallowed in robots.txt, because some link-preview crawlers honour robots.txt and would then show no preview image.
+  - The share button offers "Stop sharing" after the link is created.
 - [ ] **Step 5: Commit** — `feat: add shareable Check verdict pages`
 - [ ] **Step 6:** Block D PR. Founder steps:
   - Stripe test account;

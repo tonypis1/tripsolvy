@@ -192,12 +192,10 @@ test.describe("Check (stub, scripted AI)", () => {
     await expect(page.getByText(/4,99.€/)).toBeVisible();
     await expect(page.getByText(/2,99.€/)).toBeVisible();
     await expect(page.getByText(/39.€ all'anno/)).toBeVisible();
-    // Checkout opens in Task 17: the buttons exist but are disabled.
-    for (const button of await page
-      .getByRole("button", { name: "Acquista" })
-      .all()) {
-      await expect(button).toBeDisabled();
-    }
+    // Each product has its own enabled buy button (Stripe Checkout, test mode).
+    const buy = page.getByRole("button", { name: /^Acquista / });
+    await expect(buy).toHaveCount(3);
+    for (const button of await buy.all()) await expect(button).toBeEnabled();
   });
 
   test("keyboard only: picker, city, note and submit are reachable in order and the result takes focus", async ({
