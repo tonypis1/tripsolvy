@@ -152,7 +152,18 @@ export function CheckFlow({
       <div className="flex flex-col gap-6">
         {view.kind === "result" ? (
           <>
-            <VerdictCard result={view.result} headingRef={verdictHeading} />
+            <VerdictCard
+              result={view.result}
+              headingRef={verdictHeading}
+              savingsLink={
+                <a
+                  href={`/${locale}/how-we-calculate`}
+                  className="focus-visible:outline-accent text-sm font-normal underline underline-offset-4 focus-visible:outline-2"
+                >
+                  {t("result.how")}
+                </a>
+              }
+            />
             <FeedbackThumbs requestId={view.result.requestId} />
           </>
         ) : view.kind === "signUp" ? (

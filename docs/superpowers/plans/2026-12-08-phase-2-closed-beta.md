@@ -684,7 +684,7 @@
 ### Task 16: History, trips view, savings and "how we calculate this"
 
 **Files:**
-- Create: `src/server/history/{service.ts,savings.ts}`, `src/app/[locale]/app/history/page.tsx`, `src/app/[locale]/how-we-calculate/page.tsx` (public, indexable), `src/components/history/{HistoryList,TripGroup,SavingsCounter}.tsx`, `src/app/api/history/[id]/route.ts` (DELETE), `src/app/api/history/route.ts` (DELETE all), `src/app/api/places/[placeId]/name/route.ts` (on-demand name)
+- Create: `src/server/history/{service.ts,savings.ts}`, `src/app/[locale]/app/history/page.tsx`, `src/app/[locale]/how-we-calculate/page.tsx` (public, indexable), `src/components/history/{HistoryList,TripGroup,SavingsCounter}.tsx`, `src/app/api/history/[id]/route.ts` (DELETE), `src/app/api/history/route.ts` (DELETE all), `src/server/photos/runtime.ts` (store for deletions)
 - Modify: the app home (savings counter, PRODUCT_SPEC §6), `messages/*`
 - Test: `tests/unit/history.test.ts`, `tests/e2e/history.spec.ts`
 
@@ -696,7 +696,8 @@
   export async function deleteHistoryItem(owner, requestId, deps): Promise<boolean>; // also deletes its photo and shared verdict
   export async function deleteAllHistory(owner, deps): Promise<number>;
   ```
-- **Now items in history:** they store no Google names. They show the category, our reason, "open in Maps", and a "show name" button. The button calls `PlacesProvider.getName` on demand; the cost is added to the budget and the name is not stored.
+- **Now items in history (updated after D41):** places come from OpenStreetMap, whose licence (ODbL) allows storing names, and the Now result already stores them. History shows the chosen place's name (the Go place, else the first proposal), our reason, "you chose this" and a plain "open in Maps" search link, plus the "© OpenStreetMap contributors" credit. The on-demand "show name" button and its route are no longer needed.
+- **Deletion:** one statement deletes the request (photo row and shared verdict by cascade) and returns the photo storage keys, which are then deleted from the Blob store (best effort; the store's 30-day expiry is the backstop). A request still `reserved` is never deleted.
 - **Explainer page:** the exact formulas, in both languages.
 
 - [ ] **Step 1: Failing tests:**

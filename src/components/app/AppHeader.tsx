@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BetaBadge } from "@/components/app/BetaBadge";
 import { Button } from "@/components/ui/Button";
@@ -5,7 +6,7 @@ import { Container } from "@/components/ui/Container";
 import { brand } from "@/config/brand";
 
 /**
- * The app bar under the site header: the beta badge and, during the invite-only
+ * The app bar under the site header: the beta badge, the app sections and, during the invite-only
  * anonymous first use, a prompt to create an account (the code is redeemed after it).
  */
 export async function AppHeader({
@@ -24,6 +25,25 @@ export async function AppHeader({
           {t("label")}
           <BetaBadge label={t("beta")} />
         </p>
+        <nav aria-label={t("nav")}>
+          <ul className="flex flex-wrap items-center gap-x-1 text-sm">
+            {(
+              [
+                ["home", `/${locale}/app`],
+                ["history", `/${locale}/app/history`],
+              ] as const
+            ).map(([key, href]) => (
+              <li key={key}>
+                <Link
+                  href={href}
+                  className="hover:bg-surface-2 focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 font-semibold focus-visible:outline-2"
+                >
+                  {t(key)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
         {anonymous ? (
           <div className="flex flex-1 flex-wrap items-center justify-end gap-x-4 gap-y-2">
             <p className="text-muted max-w-prose text-sm">
