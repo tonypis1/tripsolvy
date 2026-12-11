@@ -566,6 +566,17 @@
       "server_error": "Something went wrong on our side. Try again in a moment.",
       "network": "We could not reach the server. Check your connection and try again.",
       "prepare": "We could not prepare this photo. Try another one."
+    },
+    "share": {
+      "button": "Share the verdict",
+      "sharing": "Getting the link…",
+      "copied": "Link copied.",
+      "shared": "Shared.",
+      "linkLabel": "Verdict link",
+      "stop": "Stop sharing",
+      "stopped": "The link no longer works.",
+      "error": "The link could not be created. Try again in a moment.",
+      "text": "{brand}'s verdict on a photo in {city}"
     }
   },
   "Now": {
@@ -770,6 +781,18 @@
     "purchasesLeft": "{count, plural, =0 {You have made all the test purchases of the beta.} one {You can make # more test purchase in the beta.} other {You can make # more test purchases in the beta.}}",
     "accountRequired": "Create an account to buy a pass.",
     "createAccount": "Create an account"
+  },
+  "Share": {
+    "metaTitle": "A {brand} Check: {verdict}",
+    "title": "A {brand} Check",
+    "lead": "Someone checked the prices on a photo in {city}. Here is the verdict: no photo, no prices paid.",
+    "leadOther": "Someone checked the prices on a photo outside the launch cities. Here is the verdict: no photo, no prices paid.",
+    "disclaimer": "Rough estimates, not a judgement of the place.",
+    "cta": "Discover {brand}",
+    "gone": {
+      "title": "This verdict is no longer shared",
+      "lead": "Whoever shared it removed the link, or deleted it."
+    }
   },
   "Location": {
     "use": "Use my location",

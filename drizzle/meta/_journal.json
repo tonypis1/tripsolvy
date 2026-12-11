@@ -43,6 +43,13 @@
       "when": 1797019964868,
       "tag": "0005_stripe_purchases",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797024766508,
+      "tag": "0006_shared_verdicts",
+      "breakpoints": true
     }
   ]
 }

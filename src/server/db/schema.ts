@@ -401,6 +401,45 @@ export const pendingRevocations = pgTable("pending_revocations", {
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
 
+// A Check verdict shared by link (/s/[id]). `payload` is a copy of the public part of
+// the result only (no photo, no prices asked, no user data). One live share per request;
+// deleting the share sets `deleted_at` (the page answers 404), deleting the request
+// removes the row.
+export const sharedVerdicts = pgTable(
+  "shared_verdicts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id),
+    anonId: uuid("anon_id").references(() => anonSessions.id),
+    payload: jsonb("payload").$type<SharedVerdictPayload>().notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    deletedAt: timestamptz("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("shared_verdicts_request_live_idx")
+      .on(table.requestId)
+      .where(sql`${table.deletedAt} is null`),
+    check(
+      "shared_verdicts_owner_check",
+      sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
+    ),
+  ],
+);
+
+export type SharedVerdictPayload = {
+  verdict: "green" | "yellow" | "red";
+  confidence: "high" | "medium" | "low";
+  city: CityCode;
+  items: { name: string; rangeEur: [number, number] }[];
+  hiddenCosts: string[];
+  instead: string;
+  scams: string[];
+  locale: "en" | "it";
+};
+
 // Local copy of the OpenStreetMap places of the launch cities (D42, ODbL: the UI
 // credits "© OpenStreetMap contributors"). Refreshed by the daily cron, one city per
 // run; a failed refresh keeps the old rows. `tags` holds only the keys the app reads
@@ -439,3 +478,4 @@ export type PhotoRow = typeof photos.$inferSelect;
 export type BudgetStateRow = typeof budgetState.$inferSelect;
 export type OsmPlaceRow = typeof osmPlaces.$inferSelect;
 export type PurchaseRow = typeof purchases.$inferSelect;
+export type SharedVerdictRow = typeof sharedVerdicts.$inferSelect;

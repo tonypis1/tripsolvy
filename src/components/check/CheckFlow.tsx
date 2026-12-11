@@ -15,6 +15,7 @@ import type { CheckResult } from "@/server/check/schema";
 import { CheckErrors, toErrorKey, type CheckErrorKey } from "./CheckErrors";
 import { CityPicker } from "./CityPicker";
 import { PhotoPicker } from "./PhotoPicker";
+import { ShareButton } from "./ShareButton";
 import { VerdictCard } from "./VerdictCard";
 
 const MAX_CONTEXT_CHARS = 140;
@@ -162,6 +163,12 @@ export function CheckFlow({
                 >
                   {t("result.how")}
                 </a>
+              }
+              share={
+                <ShareButton
+                  requestId={view.result.requestId}
+                  city={view.result.city}
+                />
               }
             />
             <FeedbackThumbs requestId={view.result.requestId} />

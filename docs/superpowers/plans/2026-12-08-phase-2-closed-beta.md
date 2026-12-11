@@ -780,6 +780,12 @@
 - [ ] **Step 2:** FAIL.
 - [ ] **Step 3:** Implement.
 - [ ] **Step 4:** PASS.
+- **Implementation notes (Task 18):**
+  - The payload is built in SQL from the stored result (one statement, idempotent through a partial unique index on live shares). It also leaves out `savedEur`, `photoType` and `suspiciousText`.
+  - Stopping a share sets `deleted_at` (the request can be shared again with a new id); deleting the request deletes the share (FK cascade), so history deletion covers it.
+  - **Deviation:** after deletion the link shows a localized "no longer shared" screen (noindex) with HTTP status 200, not 404. With `cacheComponents`, a page-level `notFound()` cannot set the 404 status either (see `src/app/global-not-found.tsx`) and only shows Next's bare English 404. A true 404 would need a database lookup in `src/proxy.ts` on every share view; left for a later decision.
+  - The page is `noindex` by meta tag only: `/s` is not disallowed in robots.txt, because some link-preview crawlers honour robots.txt and would then show no preview image.
+  - The share button offers "Stop sharing" after the link is created.
 - [ ] **Step 5: Commit** — `feat: add shareable Check verdict pages`
 - [ ] **Step 6:** Block D PR. Founder steps:
   - Stripe test account;

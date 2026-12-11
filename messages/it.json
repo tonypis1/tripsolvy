@@ -566,6 +566,17 @@
       "server_error": "Qualcosa non ha funzionato da parte nostra. Riprova tra un momento.",
       "network": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova.",
       "prepare": "Non siamo riusciti a preparare questa foto. Provane un'altra."
+    },
+    "share": {
+      "button": "Condividi il verdetto",
+      "sharing": "Preparo il link…",
+      "copied": "Link copiato.",
+      "shared": "Condiviso.",
+      "linkLabel": "Link del verdetto",
+      "stop": "Smetti di condividere",
+      "stopped": "Il link non funziona più.",
+      "error": "Non riesco a creare il link. Riprova tra poco.",
+      "text": "Il verdetto di {brand} su una foto a {city}"
     }
   },
   "Now": {
@@ -770,6 +781,18 @@
     "purchasesLeft": "{count, plural, =0 {Hai fatto tutti gli acquisti di prova della beta.} one {Puoi fare ancora # acquisto di prova nella beta.} other {Puoi fare ancora # acquisti di prova nella beta.}}",
     "accountRequired": "Crea un account per acquistare un pass.",
     "createAccount": "Crea un account"
+  },
+  "Share": {
+    "metaTitle": "Un Check di {brand}: {verdict}",
+    "title": "Un Check di {brand}",
+    "lead": "Qualcuno ha controllato i prezzi di una foto a {city}. Ecco il verdetto: senza foto, senza i prezzi pagati.",
+    "leadOther": "Qualcuno ha controllato i prezzi di una foto fuori dalle città di lancio. Ecco il verdetto: senza foto, senza i prezzi pagati.",
+    "disclaimer": "Stime indicative, non un giudizio sul locale.",
+    "cta": "Scopri {brand}",
+    "gone": {
+      "title": "Questo verdetto non è più condiviso",
+      "lead": "Chi l'aveva condiviso ha tolto il link, oppure l'ha cancellato."
+    }
   },
   "Location": {
     "use": "Usa la mia posizione",
