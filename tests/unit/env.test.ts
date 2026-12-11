@@ -303,6 +303,8 @@ describe("parseServerEnv beta app switches", () => {
         ...prod,
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
+        STRIPE_SECRET_KEY: "sk_test_x",
+        STRIPE_WEBHOOK_SECRET: "whsec_x",
         ANTHROPIC_API_KEY: "sk-ant-test",
         CLERK_SECRET_KEY: "sk_test_x",
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
@@ -317,6 +319,8 @@ describe("parseServerEnv beta app switches", () => {
       ...prod,
       ...productionSecrets,
       BETA_APP_ENABLED: "true",
+      STRIPE_SECRET_KEY: "sk_test_x",
+      STRIPE_WEBHOOK_SECRET: "whsec_x",
       COOKIE_SECRET: "cookie",
       ANTHROPIC_API_KEY: "sk-ant-test",
       CLERK_SECRET_KEY: "sk_test_x",
@@ -331,6 +335,8 @@ describe("parseServerEnv beta app switches", () => {
         ...prod,
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
+        STRIPE_SECRET_KEY: "sk_test_x",
+        STRIPE_WEBHOOK_SECRET: "whsec_x",
         COOKIE_SECRET: "cookie",
         ANTHROPIC_API_KEY: "sk-ant-test",
       }),
@@ -347,12 +353,59 @@ describe("parseServerEnv beta app switches", () => {
         ...prod,
         ...productionSecrets,
         BETA_APP_ENABLED: "true",
+        STRIPE_SECRET_KEY: "sk_test_x",
+        STRIPE_WEBHOOK_SECRET: "whsec_x",
         COOKIE_SECRET: "cookie",
         CLERK_SECRET_KEY: "sk_test_x",
         NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
       }),
     );
     expect((error as EnvError).variables).toEqual(["ANTHROPIC_API_KEY"]);
+  });
+
+  it("requires the Stripe secrets in production with the beta app enabled", () => {
+    const error = catchError(() =>
+      parseServerEnv({
+        ...prod,
+        ...productionSecrets,
+        BETA_APP_ENABLED: "true",
+        COOKIE_SECRET: "cookie",
+        ANTHROPIC_API_KEY: "sk-ant-test",
+        CLERK_SECRET_KEY: "sk_test_x",
+        NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: "pk_test_x",
+      }),
+    );
+    expect((error as EnvError).variables).toEqual([
+      "STRIPE_SECRET_KEY",
+      "STRIPE_WEBHOOK_SECRET",
+    ]);
+  });
+
+  it("accepts only Stripe test keys (sk_test_ or rk_test_)", () => {
+    for (const key of ["sk_live_x", "rk_live_x", "pk_test_x", "whatever"]) {
+      const error = catchError(() =>
+        parseServerEnv({ STRIPE_SECRET_KEY: key }),
+      );
+      expect(error).toBeInstanceOf(EnvError);
+      expect((error as EnvError).variables).toEqual(["STRIPE_SECRET_KEY"]);
+    }
+    expect(
+      parseServerEnv({ STRIPE_SECRET_KEY: "sk_test_x" }).STRIPE_SECRET_KEY,
+    ).toBe("sk_test_x");
+    expect(
+      parseServerEnv({ STRIPE_SECRET_KEY: "rk_test_x" }).STRIPE_SECRET_KEY,
+    ).toBe("rk_test_x");
+  });
+
+  it("defaults STRIPE_PROVIDER to fake locally and stripe on Vercel, never fake on Vercel", () => {
+    expect(parseServerEnv({}).STRIPE_PROVIDER).toBe("fake");
+    expect(parseServerEnv({ VERCEL_ENV: "preview" }).STRIPE_PROVIDER).toBe(
+      "stripe",
+    );
+    const error = catchError(() =>
+      parseServerEnv({ VERCEL_ENV: "preview", STRIPE_PROVIDER: "fake" }),
+    );
+    expect((error as EnvError).variables).toEqual(["STRIPE_PROVIDER"]);
   });
 
   it("does not require ANTHROPIC_API_KEY on a preview with the beta app enabled", () => {

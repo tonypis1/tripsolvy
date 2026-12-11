@@ -31,6 +31,7 @@ export async function AppHeader({
               [
                 ["home", `/${locale}/app`],
                 ["history", `/${locale}/app/history`],
+                ["pass", `/${locale}/app/pass`],
               ] as const
             ).map(([key, href]) => (
               <li key={key}>

@@ -756,6 +756,13 @@
 - [ ] **Step 2:** FAIL.
 - [ ] **Step 3:** Implement (verify the current Stripe API version and pin it).
 - [ ] **Step 4:** PASS.
+- **Implementation notes (Task 17):**
+  - Stripe SDK `stripe@23.3.0`, API version pinned to `2026-11-18.endive` (`STRIPE_API_VERSION`). `STRIPE_PROVIDER` (stripe | fake, fake refused on Vercel) selects the adapter; the fake one powers local runs and e2e.
+  - Every webhook handler is one SQL statement gated on the `stripe_events` insert (no transactions on Neon HTTP). Purchases hold a slot 1..3 under a partial unique index, so concurrent checkouts cannot exceed 3.
+  - The waiver is the Checkout terms checkbox (`consent_collection.terms_of_service: "required"` plus our `custom_text`); its acceptance time is stored on the purchase. The terms URL is set in the Stripe Dashboard (founder guide).
+  - Check Pack credits do not expire (the paywall copy says "no expiry"); Trip Pass and Annual stop at the beta end.
+  - Success and cancel URLs use the request's own origin, so a preview returns to the same preview.
+  - `/api/test/credits` (stub only, like `/api/test/invites`) empties the free credits so the e2e reaches the paywall.
 - [ ] **Step 5: Commit** — `feat: add Stripe test-mode checkout, webhooks and entitlements`
 
 ### Task 18: Share cards

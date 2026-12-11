@@ -442,7 +442,8 @@
       "createAccount": "Create account",
       "nav": "App sections",
       "home": "Home",
-      "history": "History"
+      "history": "History",
+      "pass": "Pass"
     },
     "home": {
       "title": "What do you need?",
@@ -723,7 +724,52 @@
       "detail": "Up to {requests} requests per calendar month during the beta."
     },
     "buy": "Buy",
-    "checkoutSoon": "Checkout opens soon."
+    "checkout": {
+      "waiver": "I accept the [Terms]({termsUrl}). I ask for the digital service to start right away and I understand I lose my 14-day right of withdrawal.",
+      "submit": "Beta: test payment, no real charge.",
+      "redirecting": "Opening the test payment…",
+      "errors": {
+        "limit_reached": "You have already made the 3 test purchases of the beta.",
+        "pass_active": "You already have a Trip Pass to use: it starts with your first request.",
+        "account_required": "Create an account to buy.",
+        "generic": "The payment did not open. Try again in a moment."
+      }
+    }
+  },
+  "Pass": {
+    "metaTitle": "Passes and purchases — {brand} beta",
+    "title": "Passes and purchases",
+    "lead": "What you bought during the beta. Every price is a test: no real charge.",
+    "banner": {
+      "success": "Test payment done. If your purchase is not here yet, reload the page in a few seconds.",
+      "canceled": "Payment canceled. No charge."
+    },
+    "yours": "Your purchases",
+    "nothing": "You haven't bought anything yet.",
+    "tripPass": {
+      "title": "Trip Pass",
+      "unused": "Active from first use",
+      "unusedDetail": "The {hours} hours start with your first request, in the city where you make it.",
+      "active": "Active in {city}",
+      "until": "Until {date}",
+      "requests": "{used} of {max} requests used"
+    },
+    "checkPack": {
+      "title": "Check Pack",
+      "credits": "{count, plural, one {# Check left} other {# Checks left}}"
+    },
+    "annual": {
+      "title": "Annual",
+      "until": "Until {date}",
+      "noEnd": "Renews every year",
+      "requests": "{used} of {max} requests this month",
+      "manage": "Manage subscription",
+      "manageError": "The subscription settings did not open. Try again in a moment."
+    },
+    "buyTitle": "Buy",
+    "purchasesLeft": "{count, plural, =0 {You have made all the test purchases of the beta.} one {You can make # more test purchase in the beta.} other {You can make # more test purchases in the beta.}}",
+    "accountRequired": "Create an account to buy a pass.",
+    "createAccount": "Create an account"
   },
   "Location": {
     "use": "Use my location",
