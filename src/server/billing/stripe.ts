@@ -88,6 +88,9 @@ export class StripeApiGateway implements StripeGateway {
       // content that starts at once (the Checkout terms checkbox, with our text). The
       // terms URL itself is set in the Stripe Dashboard (founder guide).
       consent_collection: { terms_of_service: "required" },
+      // New Stripe accounts turn on Managed Payments (Stripe as merchant of record) by
+      // default, and it refuses custom_text. We sell as the merchant ourselves.
+      managed_payments: { enabled: false },
       custom_text: {
         terms_of_service_acceptance: { message: input.waiverText },
         submit: { message: input.submitText },
