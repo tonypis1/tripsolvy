@@ -57,7 +57,7 @@ I nomi dei menu sono quelli della documentazione Clerk di dicembre 2026. Se nel 
 
 ### Più avanti, per la produzione (non farlo ora)
 
-Quando decideremo di aprire la beta su `tripsolvy.com` serviranno alcuni passi in più. Li prepariamo insieme in una guida separata:
+Quando decideremo di aprire la beta su `tripsolvy.com` serviranno alcuni passi in più. Sono nella guida `beta-production-setup.it.md`:
 
 - creare l'istanza **Production** di Clerk sul dominio `tripsolvy.com`, aggiungendo alcuni record DNS su Hostinger, solo aggiunte;
 - creare credenziali Google proprie;
