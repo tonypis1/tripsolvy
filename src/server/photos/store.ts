@@ -12,6 +12,8 @@ export interface PhotoStore {
     bytes: Uint8Array;
     mediaType: ImageMediaType;
   }): Promise<{ storageKey: string }>;
+  /** Deletes stored photos by their `photos.storage_key` (history deletion). */
+  delete(storageKeys: readonly string[]): Promise<void>;
 }
 
 /** Days an opted-in photo is kept before the store deletes it on its own. */

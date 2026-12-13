@@ -1,13 +1,19 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { Ref } from "react";
-import { Button } from "@/components/ui/Button";
+import { BuyButton, type BuyProduct } from "@/components/billing/BuyButton";
 import type { CityCode } from "@/config/cities";
 import { FAIR_USE, PRICES } from "@/config/pricing";
 import { formatPrice } from "@/lib/format-price";
 
 export type PaywallReason = "no_credit" | "pass_other_city";
 
-type Product = "tripPass" | "checkPack" | "annual";
+export type Product = "tripPass" | "checkPack" | "annual";
+
+const CHECKOUT_PRODUCT: Record<Product, BuyProduct> = {
+  tripPass: "trip_pass",
+  checkPack: "check_pack",
+  annual: "annual",
+};
 
 export type PaywallService = "check" | "now";
 
@@ -30,9 +36,8 @@ const PRODUCTS: Record<
 
 /**
  * What to do when Check or Now has no credit for you: the products that cover the
- * service, each marked as a beta with no real charge. Checkout is wired in Task 17, so
- * the buy buttons are disabled until then. Prices and limits come from
- * `src/config/pricing.ts`.
+ * service, each marked as a beta with no real charge, each with a buy button that opens
+ * a Stripe Checkout in test mode. Prices and limits come from `src/config/pricing.ts`.
  */
 export function PaywallPrompt({
   reason,
@@ -46,7 +51,6 @@ export function PaywallPrompt({
   /** Lets the parent move focus here when the paywall replaces the form. */
   headingRef?: Ref<HTMLHeadingElement>;
 }) {
-  const locale = useLocale() === "it" ? "it" : "en";
   const t = useTranslations("Paywall");
   const cities = useTranslations("Check.cities");
   const prefix = service === "now" ? "now." : "";
@@ -61,6 +65,28 @@ export function PaywallPrompt({
           lead: t(`${prefix}noCredit.lead`),
         };
 
+  return (
+    <section aria-labelledby="paywall-title" className="flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <h2
+          id="paywall-title"
+          ref={headingRef}
+          tabIndex={-1}
+          className="font-heading text-2xl font-extrabold focus-visible:outline-none"
+        >
+          {copy.title}
+        </h2>
+        <p className="text-muted">{copy.lead}</p>
+      </div>
+      <ProductCards products={PRODUCTS[service][reason]} />
+    </section>
+  );
+}
+
+/** The product cards with their price, limits, the beta notice and a buy button. */
+export function ProductCards({ products }: { products: readonly Product[] }) {
+  const locale = useLocale() === "it" ? "it" : "en";
+  const t = useTranslations("Paywall");
   const details: Record<
     Product,
     { name: string; price: string; detail: string }
@@ -90,52 +116,30 @@ export function PaywallPrompt({
   };
 
   return (
-    <section aria-labelledby="paywall-title" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-2">
-        <h2
-          id="paywall-title"
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-heading text-2xl font-extrabold focus-visible:outline-none"
-        >
-          {copy.title}
-        </h2>
-        <p className="text-muted">{copy.lead}</p>
-      </div>
-      <ul className="flex flex-col gap-4">
-        {PRODUCTS[service][reason].map((product) => {
-          const item = details[product];
-          return (
-            <li
-              key={product}
-              className="bg-surface flex flex-col gap-3 rounded-2xl p-5"
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="font-heading text-lg font-extrabold">
-                  {item.name}
-                </h3>
-                <p className="font-heading text-lg font-extrabold">
-                  {item.price}
-                </p>
-              </div>
-              <p>{item.detail}</p>
-              <p className="text-muted text-sm font-semibold">
-                {t("betaNoCharge")}
+    <ul className="flex flex-col gap-4">
+      {products.map((product) => {
+        const item = details[product];
+        return (
+          <li
+            key={product}
+            className="bg-surface flex flex-col gap-3 rounded-2xl p-5"
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h3 className="font-heading text-lg font-extrabold">
+                {item.name}
+              </h3>
+              <p className="font-heading text-lg font-extrabold">
+                {item.price}
               </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  disabled
-                  className="disabled:cursor-not-allowed disabled:opacity-60"
-                >
-                  {t("buy")}
-                  <span className="sr-only"> {item.name}</span>
-                </Button>
-                <span className="text-muted text-sm">{t("checkoutSoon")}</span>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+            </div>
+            <p>{item.detail}</p>
+            <p className="text-muted text-sm font-semibold">
+              {t("betaNoCharge")}
+            </p>
+            <BuyButton product={CHECKOUT_PRODUCT[product]} name={item.name} />
+          </li>
+        );
+      })}
+    </ul>
   );
 }

@@ -14,6 +14,8 @@ const PATHS = [
   "/en/app",
   "/it/app",
   "/en/app/now",
+  "/it/app/history",
+  "/it/how-we-calculate",
   "/it/invite",
   "/en/invite/start",
 ];
@@ -21,9 +23,10 @@ const PATHS = [
 // "/en/app" is the home of a user whose invite is redeemed; "/it/app" is the
 // "beta is closed" screen of a user without one ("/it/invite" is the same screen
 // for an invite link that does not open; "/en/invite/start" is where a valid link
-// lands; "/en/app/now" is the Now form of an invited user).
-const SIGNED_IN_PATHS = new Set(["/en/app", "/it/app", "/en/app/now"]);
-const INVITED_PATHS = new Set(["/en/app", "/en/app/now"]);
+// lands; "/en/app/now" is the Now form and "/it/app/history" the (empty) history of
+// an invited user).
+const INVITED_PATHS = new Set(["/en/app", "/en/app/now", "/it/app/history"]);
+const SIGNED_IN_PATHS = new Set(["/it/app", ...INVITED_PATHS]);
 
 let users = 0;
 

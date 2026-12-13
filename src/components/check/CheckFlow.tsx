@@ -15,6 +15,7 @@ import type { CheckResult } from "@/server/check/schema";
 import { CheckErrors, toErrorKey, type CheckErrorKey } from "./CheckErrors";
 import { CityPicker } from "./CityPicker";
 import { PhotoPicker } from "./PhotoPicker";
+import { ShareButton } from "./ShareButton";
 import { VerdictCard } from "./VerdictCard";
 
 const MAX_CONTEXT_CHARS = 140;
@@ -152,7 +153,24 @@ export function CheckFlow({
       <div className="flex flex-col gap-6">
         {view.kind === "result" ? (
           <>
-            <VerdictCard result={view.result} headingRef={verdictHeading} />
+            <VerdictCard
+              result={view.result}
+              headingRef={verdictHeading}
+              savingsLink={
+                <a
+                  href={`/${locale}/how-we-calculate`}
+                  className="focus-visible:outline-accent text-sm font-normal underline underline-offset-4 focus-visible:outline-2"
+                >
+                  {t("result.how")}
+                </a>
+              }
+              share={
+                <ShareButton
+                  requestId={view.result.requestId}
+                  city={view.result.city}
+                />
+              }
+            />
             <FeedbackThumbs requestId={view.result.requestId} />
           </>
         ) : view.kind === "signUp" ? (

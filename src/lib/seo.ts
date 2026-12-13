@@ -10,6 +10,7 @@ export const SITEMAP_PATHS: readonly string[] = [
   "",
   "/pricing",
   "/faq",
+  "/how-we-calculate",
   "/privacy",
   "/terms",
   "/cookies",

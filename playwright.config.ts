@@ -44,6 +44,11 @@ export default defineConfig({
       // intercepts that request), so nothing is ever uploaded.
       PHOTO_OPT_IN_ENABLED: "true",
       BLOB_READ_WRITE_TOKEN: "e2e_dummy_token",
+      // Checkout uses the fake Stripe gateway (the default off Vercel); pass.spec.ts
+      // signs its webhook events with this test-only secret.
+      STRIPE_PROVIDER: "fake",
+      STRIPE_SECRET_KEY: "",
+      STRIPE_WEBHOOK_SECRET: "whsec_e2e",
     },
   },
   projects: [

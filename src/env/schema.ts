@@ -40,6 +40,8 @@ const APP_PRODUCTION_REQUIRED: readonly Requirement[] = [
   "CLERK_SECRET_KEY",
   "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
   "ANTHROPIC_API_KEY",
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
 ];
 
 const serverSchema = z
@@ -92,6 +94,21 @@ const serverSchema = z
     // Set by Vercel when a Blob store is connected (OIDC auth); the token is the fallback.
     BLOB_STORE_ID: z.string().min(1).optional(),
     BLOB_READ_WRITE_TOKEN: z.string().min(1).optional(),
+    // Stripe runs in TEST MODE only during the beta (D37): a live key is refused here.
+    // A restricted key (rk_test_) works too. A missing key does not fail the build: the
+    // adapter throws at call time instead.
+    STRIPE_SECRET_KEY: z
+      .string()
+      .regex(
+        /^(sk|rk)_test_/,
+        "must be a Stripe test key (sk_test_ or rk_test_)",
+      )
+      .optional(),
+    // Signing secret of the webhook endpoint (whsec_…), per environment.
+    STRIPE_WEBHOOK_SECRET: z.string().min(1).optional(),
+    // "stripe" calls the Stripe API; "fake" returns local Checkout URLs (tests, e2e).
+    // Default: "stripe" on Vercel, "fake" elsewhere. Never "fake" on Vercel.
+    STRIPE_PROVIDER: z.enum(["stripe", "fake"]).optional(),
     // Where the monthly budget alerts go (the founder). Empty = unset = support address.
     FOUNDER_ALERT_EMAIL: z.email().default(brand.supportEmail),
   })
@@ -108,6 +125,7 @@ const serverSchema = z
       "AI_PROVIDER",
       "PLACES_PROVIDER",
       "WEATHER_PROVIDER",
+      "STRIPE_PROVIDER",
     ] as const) {
       if (value[key] === "fake" && onVercel) {
         ctx.addIssue({
@@ -177,6 +195,9 @@ const serverSchema = z
     PLACES_PROVIDER:
       value.PLACES_PROVIDER ??
       (value.VERCEL || value.VERCEL_ENV ? "osm" : "fake"),
+    STRIPE_PROVIDER:
+      value.STRIPE_PROVIDER ??
+      (value.VERCEL || value.VERCEL_ENV ? "stripe" : "fake"),
     WEATHER_PROVIDER:
       value.WEATHER_PROVIDER ??
       (value.VERCEL || value.VERCEL_ENV ? "metno" : "fake"),

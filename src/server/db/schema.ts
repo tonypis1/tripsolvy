@@ -12,6 +12,7 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import {
@@ -116,6 +117,18 @@ export const ENTITLEMENT_KINDS = [
   "annual",
 ] as const;
 
+export const PURCHASE_PRODUCTS = ["trip_pass", "check_pack", "annual"] as const;
+export const PURCHASE_STATUSES = [
+  "pending",
+  "paid",
+  "failed",
+  "refunded",
+  "disputed",
+  "canceled",
+] as const;
+
+export type PurchaseProduct = (typeof PURCHASE_PRODUCTS)[number];
+export type PurchaseStatus = (typeof PURCHASE_STATUSES)[number];
 export type RequestKind = (typeof REQUEST_KINDS)[number];
 export type RequestStatus = (typeof REQUEST_STATUSES)[number];
 export type GrantSource = (typeof GRANT_SOURCES)[number];
@@ -332,6 +345,101 @@ export const budgetState = pgTable(
   ],
 );
 
+// Stripe test-mode purchases (Task 17). A row is written as `pending` before the
+// Checkout Session is created, so the per-user limit (BETA.maxTestPurchasesPerUser) is
+// enforced by a unique slot: each non-failed purchase holds one of slots 1..3, and two
+// concurrent checkouts cannot take the same slot (partial unique index). A failed or
+// expired checkout frees its slot.
+export const purchases = pgTable(
+  "purchases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    slot: integer("slot").notNull(),
+    // Null until the Checkout Session exists.
+    stripeSessionId: text("stripe_session_id").unique(),
+    product: text("product").$type<PurchaseProduct>().notNull(),
+    amountEur: numeric("amount_eur", { precision: 10, scale: 2 }).notNull(),
+    livemode: boolean("livemode").notNull().default(false),
+    status: text("status").$type<PurchaseStatus>().notNull(),
+    stripePaymentIntentId: text("stripe_payment_intent_id"),
+    stripeSubscriptionId: text("stripe_subscription_id"),
+    stripeCustomerId: text("stripe_customer_id"),
+    // When the buyer ticked the withdrawal waiver (Checkout terms acceptance).
+    waiverAcceptedAt: timestamptz("waiver_accepted_at"),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+  },
+  (table) => [
+    index("purchases_user_id_idx").on(table.userId),
+    uniqueIndex("purchases_user_slot_live_idx")
+      .on(table.userId, table.slot)
+      .where(sql`${table.status} <> 'failed'`),
+    check(
+      "purchases_product_check",
+      sql`${table.product} in (${inList(PURCHASE_PRODUCTS)})`,
+    ),
+    check(
+      "purchases_status_check",
+      sql`${table.status} in (${inList(PURCHASE_STATUSES)})`,
+    ),
+    check("purchases_slot_check", sql`${table.slot} between 1 and 3`),
+  ],
+);
+
+// Stripe event ids already processed (webhook idempotency).
+export const stripeEvents = pgTable("stripe_events", {
+  id: text("id").primaryKey(),
+  type: text("type").notNull(),
+  processedAt: timestamptz("processed_at").notNull().defaultNow(),
+});
+
+// A refund or dispute that arrived before its purchase: applied when the purchase lands.
+export const pendingRevocations = pgTable("pending_revocations", {
+  stripeRef: text("stripe_ref").primaryKey(),
+  createdAt: timestamptz("created_at").notNull().defaultNow(),
+});
+
+// A Check verdict shared by link (/s/[id]). `payload` is a copy of the public part of
+// the result only (no photo, no prices asked, no user data). One live share per request;
+// deleting the share sets `deleted_at` (the page answers 404), deleting the request
+// removes the row.
+export const sharedVerdicts = pgTable(
+  "shared_verdicts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    requestId: uuid("request_id")
+      .notNull()
+      .references(() => requests.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").references(() => users.id),
+    anonId: uuid("anon_id").references(() => anonSessions.id),
+    payload: jsonb("payload").$type<SharedVerdictPayload>().notNull(),
+    createdAt: timestamptz("created_at").notNull().defaultNow(),
+    deletedAt: timestamptz("deleted_at"),
+  },
+  (table) => [
+    uniqueIndex("shared_verdicts_request_live_idx")
+      .on(table.requestId)
+      .where(sql`${table.deletedAt} is null`),
+    check(
+      "shared_verdicts_owner_check",
+      sql`num_nonnulls(${table.userId}, ${table.anonId}) = 1`,
+    ),
+  ],
+);
+
+export type SharedVerdictPayload = {
+  verdict: "green" | "yellow" | "red";
+  confidence: "high" | "medium" | "low";
+  city: CityCode;
+  items: { name: string; rangeEur: [number, number] }[];
+  hiddenCosts: string[];
+  instead: string;
+  scams: string[];
+  locale: "en" | "it";
+};
+
 // Local copy of the OpenStreetMap places of the launch cities (D42, ODbL: the UI
 // credits "© OpenStreetMap contributors"). Refreshed by the daily cron, one city per
 // run; a failed refresh keeps the old rows. `tags` holds only the keys the app reads
@@ -369,3 +477,5 @@ export type EntitlementRow = typeof entitlements.$inferSelect;
 export type PhotoRow = typeof photos.$inferSelect;
 export type BudgetStateRow = typeof budgetState.$inferSelect;
 export type OsmPlaceRow = typeof osmPlaces.$inferSelect;
+export type PurchaseRow = typeof purchases.$inferSelect;
+export type SharedVerdictRow = typeof sharedVerdicts.$inferSelect;

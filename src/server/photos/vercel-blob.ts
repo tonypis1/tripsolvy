@@ -1,5 +1,5 @@
 import "server-only";
-import { put } from "@vercel/blob";
+import { del, put } from "@vercel/blob";
 import type { ImageMediaType } from "@/server/check/image";
 import { PHOTO_RETENTION_DAYS, type PhotoStore } from "./store";
 
@@ -29,5 +29,14 @@ export class VercelBlobPhotoStore implements PhotoStore {
       token: this.options.token,
     });
     return { storageKey: result.pathname };
+  }
+
+  async delete(storageKeys: readonly string[]) {
+    if (storageKeys.length === 0) return;
+    // `del` accepts pathnames, which is what `save` stores.
+    await del([...storageKeys], {
+      storeId: this.options.storeId,
+      token: this.options.token,
+    });
   }
 }
