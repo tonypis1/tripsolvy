@@ -361,3 +361,85 @@ test.describe("without JavaScript", () => {
     ).toBeHidden();
   });
 });
+
+// Task 22: the product events follow the same consent. An invited stub user runs a
+// Check (scripted AI, as in check.spec.ts) after choosing in the banner.
+test.describe("product events in the app", () => {
+  test.describe.configure({ timeout: 90_000 });
+
+  async function checkAfterChoice(
+    page: Page,
+    context: BrowserContext,
+    baseURL: string,
+    choice: string,
+  ) {
+    const octet = () => Math.floor(Math.random() * 254) + 1;
+    await page.setExtraHTTPHeaders({
+      "x-forwarded-for": `10.${octet()}.${octet()}.${octet()}`,
+    });
+    await context.addCookies([
+      {
+        name: "ts_test_user",
+        value: `e2e_events_${process.pid}_${Date.now()}_${octet()}`,
+        url: baseURL,
+      },
+    ]);
+    const created = await page.request.post("/api/test/invites");
+    const { code } = (await created.json()) as { code: string };
+    await page.goto(`/en/invite/${code}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+    await page.route("**/api/check", (route) =>
+      route.continue({
+        headers: {
+          ...route.request().headers(),
+          "x-test-ai-script": "menu_ok",
+        },
+      }),
+    );
+    await page.goto("/en/app/check");
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: choice }).click();
+    await expect(banner(page)).toHaveCount(0);
+    await page
+      .getByLabel("Take or choose a photo")
+      .setInputFiles("tests/fixtures/menu.jpg");
+    const city = page.getByLabel("City", { exact: true });
+    if ((await city.inputValue()) === "") await city.selectOption("rome");
+    await page.getByRole("button", { name: "Check this photo" }).click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: /Red/ }),
+    ).toBeVisible();
+  }
+
+  test("after Accept, a Check sends check_requested then check_verdict_shown", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const ph = await interceptPostHog(context);
+    await checkAfterChoice(page, context, baseURL!, en.Consent.accept);
+    const all = () => ph.bodies.join("\n");
+    await expect
+      .poll(() => all().includes("check_verdict_shown"), { timeout: 15_000 })
+      .toBe(true);
+    const text = all();
+    expect(text.indexOf("check_requested")).toBeGreaterThan(-1);
+    expect(text.indexOf("check_requested")).toBeLessThan(
+      text.indexOf("check_verdict_shown"),
+    );
+    expect(text).toMatch(/"colour":\s*"red"/);
+    // Never the photo context, the place or the user's identifier.
+    expect(text).not.toContain("e2e_events_");
+  });
+
+  test("after Reject, the same Check sends nothing to PostHog", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    const ph = await interceptPostHog(context);
+    await checkAfterChoice(page, context, baseURL!, en.Consent.reject);
+    await page.waitForTimeout(1_000);
+    expect(ph.count).toBe(0);
+  });
+});

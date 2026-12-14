@@ -6,6 +6,7 @@ import {
   setRequestLocale,
 } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { ProductCards, type Product } from "@/components/app/PaywallPrompt";
 import { ManageSubscriptionButton } from "@/components/billing/ManageSubscriptionButton";
 import { Button } from "@/components/ui/Button";
@@ -50,7 +51,10 @@ export default async function PassPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ checkout?: string | string[] }>;
+  searchParams: Promise<{
+    checkout?: string | string[];
+    product?: string | string[];
+  }>;
 }) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -60,7 +64,14 @@ export default async function PassPage({
   if (access.kind !== "open") return null;
   const t = await getTranslations({ locale, namespace: "Pass" });
   const cities = await getTranslations({ locale, namespace: "Check.cities" });
-  const { checkout } = await searchParams;
+  const { checkout, product } = await searchParams;
+  const bought =
+    checkout === "success" &&
+    (product === "trip_pass" ||
+      product === "check_pack" ||
+      product === "annual")
+      ? product
+      : null;
   const banner =
     checkout === "success" || checkout === "canceled" ? checkout : null;
 
@@ -107,6 +118,13 @@ export default async function PassPage({
     <Container className="py-10">
       <div className="flex max-w-xl flex-col gap-8">
         {header}
+        {bought ? (
+          <TrackView
+            event="purchase_completed"
+            props={{ product: bought, test: true }}
+          />
+        ) : null}
+        {status.tripPassEnded ? <TrackView event="pass_expired" /> : null}
         {banner ? (
           <p
             role="status"

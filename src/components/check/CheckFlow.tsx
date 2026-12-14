@@ -11,6 +11,7 @@ import {
 import { SignUpPrompt } from "@/components/app/SignUpPrompt";
 import { Button } from "@/components/ui/Button";
 import type { CityCode } from "@/config/cities";
+import { track } from "@/lib/analytics";
 import { resizeImage } from "@/lib/resize-image";
 import { useOnline } from "@/lib/use-online";
 import type { CheckResult } from "@/server/check/schema";
@@ -78,6 +79,10 @@ export function CheckFlow({
     else if (target === "photo") photoInput.current?.focus();
   }, [view]);
 
+  useEffect(() => {
+    if (error) track("error_shown", { type: error, service: "check" });
+  }, [error]);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (pending || !online) return;
@@ -108,6 +113,7 @@ export function CheckFlow({
       if (note.trim()) body.set("context", note.trim());
       if (photoOptInEnabled && optIn) body.set("savePhoto", "true");
 
+      track("check_requested", { city });
       let response: Response;
       try {
         response = await fetch("/api/check", { method: "POST", body });
@@ -119,12 +125,19 @@ export function CheckFlow({
       if (response.ok && answer.result) {
         focusNext.current = "verdict";
         setView({ kind: "result", result: answer.result });
+        track("check_verdict_shown", {
+          colour: answer.result.verdict,
+          confidence: answer.result.confidence,
+          beta: answer.result.beta,
+        });
       } else if (answer.error === "no_credit" && actorKind === "anon") {
         focusNext.current = "paywall";
         setView({ kind: "signUp" });
+        track("paywall_shown", { reason: "sign_up", service: "check" });
       } else if (answer.error === "no_credit") {
         focusNext.current = "paywall";
         setView({ kind: "paywall", reason: "no_credit" });
+        track("paywall_shown", { reason: "no_credit", service: "check" });
       } else if (answer.error === "pass_other_city") {
         focusNext.current = "paywall";
         setView({
@@ -132,6 +145,7 @@ export function CheckFlow({
           reason: "pass_other_city",
           passCity: answer.passCity,
         });
+        track("paywall_shown", { reason: "pass_other_city", service: "check" });
       } else {
         // A body the route did not write (e.g. the platform's 413) has no code.
         setError(

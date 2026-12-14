@@ -11,7 +11,14 @@ import { getInviteDeps } from "./runtime";
 import { redeemInvite } from "./service";
 
 export type AppAccess =
-  { kind: "signed-out" } | { kind: "closed" } | { kind: "open"; actor: Actor };
+  | { kind: "signed-out" }
+  | { kind: "closed" }
+  | {
+      kind: "open";
+      actor: Actor;
+      /** Only on the request that redeemed the invite: the sign-up is complete. */
+      justRedeemed?: true;
+    };
 
 /**
  * Who may use the app, once per request (React `cache`: the layout and the page share
@@ -45,6 +52,11 @@ export const getAppAccess = cache(async (): Promise<AppAccess> => {
   if (result === "redeemed") {
     const { userId } = actor;
     afterEmail("welcome", (deps) => sendWelcomeEmail(userId, deps));
+    return {
+      kind: "open",
+      actor: { ...actor, inviteRedeemed: true },
+      justRedeemed: true,
+    };
   }
   return { kind: "open", actor: { ...actor, inviteRedeemed: true } };
 });

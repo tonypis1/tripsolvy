@@ -28,6 +28,8 @@ export type PassStatus = {
   } | null;
   /** Test purchases still allowed in the beta (failed ones do not count). */
   purchasesLeft: number;
+  /** An activated Trip Pass has run out and no other Trip Pass is live. */
+  tripPassEnded: boolean;
 };
 
 const ts = (date: Date) => sql`${date.toISOString()}::timestamptz`;
@@ -63,7 +65,11 @@ export async function loadPassStatus(
         order by expires_at desc nulls first
         limit 1) t) as annual,
       (select count(*)::int from purchases
-        where user_id = ${userId}::uuid and status <> 'failed') as purchases
+        where user_id = ${userId}::uuid and status <> 'failed') as purchases,
+      exists (select 1 from entitlements
+        where user_id = ${userId}::uuid and kind = 'trip_pass'
+          and revoked_at is null and activated_at is not null
+          and expires_at <= ${ts(now)}) as trip_pass_ended
   `)) as unknown as Rows<{
     trip_pass: {
       activated_at: string | null;
@@ -74,6 +80,7 @@ export async function loadPassStatus(
     check_credits: number;
     annual: { expires_at: string | null; requests_used: number } | null;
     purchases: number;
+    trip_pass_ended: boolean;
   }>;
   const row = result.rows[0]!;
   const pass = row.trip_pass;
@@ -101,6 +108,7 @@ export async function loadPassStatus(
       0,
       BETA.maxTestPurchasesPerUser - Number(row.purchases),
     ),
+    tripPassEnded: Boolean(row.trip_pass_ended) && !pass,
   };
 }
 

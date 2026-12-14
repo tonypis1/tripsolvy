@@ -3,6 +3,7 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { AppHeader } from "@/components/app/AppHeader";
 import { BetaClosed } from "@/components/app/BetaClosed";
 import { RegisterSw } from "@/components/app/RegisterSw";
@@ -33,6 +34,7 @@ async function AppGate({
     <>
       <AppHeader locale={locale} anonymous={access.actor.kind === "anon"} />
       <RegisterSw />
+      {access.justRedeemed ? <TrackView event="signup_completed" /> : null}
       {children}
     </>
   );

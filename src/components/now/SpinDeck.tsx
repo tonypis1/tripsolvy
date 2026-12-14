@@ -12,6 +12,7 @@ import {
   type Ref,
 } from "react";
 import { BetaBadge } from "@/components/app/BetaBadge";
+import { track } from "@/lib/analytics";
 import type { NowOption, NowProposal } from "@/server/now/schema";
 import { GoLink, NowCardLive, OptionFacts } from "./NowCardLive";
 
@@ -129,6 +130,7 @@ export function SpinDeck({
   function spin() {
     if (left <= 0) return;
     if (document.activeElement === spinButton.current) refocus.current = "spin";
+    track("now_spin", { index: index + 1 });
     show(index + 1);
   }
 

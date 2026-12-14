@@ -109,7 +109,7 @@ export async function createCheckout(
       purchaseId,
       product,
       locale,
-      successUrl: `${base}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
+      successUrl: `${base}?checkout=success&product=${product}&session_id={CHECKOUT_SESSION_ID}`,
       cancelUrl: `${base}?checkout=canceled`,
       waiverText: deps.copy.waiver,
       submitText: deps.copy.submit,

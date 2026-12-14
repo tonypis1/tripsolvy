@@ -54,7 +54,7 @@ describe("createCheckout (PGlite)", () => {
       product: "check_pack",
       locale: "it",
       successUrl:
-        "https://example.test/it/app/pass?checkout=success&session_id={CHECKOUT_SESSION_ID}",
+        "https://example.test/it/app/pass?checkout=success&product=check_pack&session_id={CHECKOUT_SESSION_ID}",
       cancelUrl: "https://example.test/it/app/pass?checkout=canceled",
       waiverText: "I waive",
     });

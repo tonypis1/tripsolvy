@@ -5,6 +5,7 @@ import { useId, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { brand } from "@/config/brand";
 import type { CityCode } from "@/config/cities";
+import { track } from "@/lib/analytics";
 
 type State =
   | { kind: "idle" }
@@ -42,6 +43,7 @@ export function ShareButton({
       const body = (await response.json().catch(() => ({}))) as { id?: string };
       if (!response.ok || !body.id) throw new Error("share failed");
       const url = `${window.location.origin}/${locale}/s/${body.id}`;
+      track("check_card_shared");
       let message = "";
       if (typeof navigator.share === "function") {
         try {

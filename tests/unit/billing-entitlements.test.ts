@@ -42,7 +42,31 @@ describe("billing entitlements (PGlite)", () => {
       checkCredits: 0,
       annual: null,
       purchasesLeft: 3,
+      tripPassEnded: false,
     });
+  });
+
+  it("says when the last Trip Pass has ended and no other is live", async () => {
+    await db.insert(entitlements).values({
+      userId,
+      kind: "trip_pass",
+      startsAt: PAST,
+      activatedAt: PAST,
+      cityCode: "lisbon",
+      expiresAt: hours(-1),
+      livemode: false,
+    });
+    const ended = await loadPassStatus(userId, deps());
+    expect(ended.tripPass).toBeNull();
+    expect(ended.tripPassEnded).toBe(true);
+
+    await db.insert(entitlements).values({
+      userId,
+      kind: "trip_pass",
+      startsAt: PAST,
+      livemode: false,
+    });
+    expect((await loadPassStatus(userId, deps())).tripPassEnded).toBe(false);
   });
 
   it("reports an unused Trip Pass", async () => {

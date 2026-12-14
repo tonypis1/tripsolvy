@@ -4,16 +4,91 @@
 import type { CaptureResult, PostHog } from "posthog-js";
 import type { Consent } from "@/lib/consent";
 
-export type AnalyticsEvent =
-  | "landing_viewed"
-  | "waitlist_submitted"
-  | "waitlist_confirmed"
-  | "cta_clicked"
-  | "locale_switched"
-  | "pricing_viewed"
-  | "faq_opened";
+type Empty = Record<string, never>;
+type Service = "now" | "check";
+type ProductKey = "trip_pass" | "check_pack" | "annual";
+type CityCode = import("@/config/cities").CityCode;
+type ErrorType =
+  | import("@/components/check/CheckErrors").CheckErrorKey
+  | import("@/components/now/NowForm").NowErrorKey;
 
-// Only non-personal values: never an email or free text typed by the visitor.
+/**
+ * Every event and the only properties it may carry (Task 22). Values are enums,
+ * numbers or booleans, plus the city code: never a name, an email, a place id,
+ * coordinates or text the visitor typed. The compiler rejects any other key.
+ */
+export type AnalyticsEventProps = {
+  landing_viewed: Empty;
+  waitlist_submitted: {
+    locale: string;
+    has_city?: boolean;
+    has_party?: boolean;
+  };
+  waitlist_confirmed: Empty;
+  /** A fixed location id from a data-track-cta attribute. */
+  cta_clicked: { location: string };
+  /** A fixed FAQ entry id. */
+  faq_opened: { id: string };
+  locale_switched: { to: string };
+  pricing_viewed: Empty;
+  signup_completed: Empty;
+  now_requested: Empty;
+  now_proposal_shown: { city?: CityCode; options: number };
+  /** Which card the spin brought up (1 = the first spin). */
+  now_spin: { index: number };
+  now_go: { option: "primary" | "spin" | "plan_b" };
+  check_requested: { city: CityCode };
+  check_verdict_shown: {
+    colour: import("@/server/check/schema").Verdict;
+    confidence: import("@/server/check/schema").Confidence;
+    beta: boolean;
+  };
+  check_card_shared: Empty;
+  paywall_shown: {
+    reason: "no_credit" | "pass_other_city" | "sign_up";
+    service?: Service;
+  };
+  checkout_started: { product: ProductKey };
+  /** Beta purchases are Stripe test-mode only. */
+  purchase_completed: { product: ProductKey; test: true };
+  pass_expired: Empty;
+  error_shown: { type: ErrorType; service?: Service };
+};
+
+export type AnalyticsEvent = keyof AnalyticsEventProps;
+export type AnalyticsPropsFor<E extends AnalyticsEvent> =
+  AnalyticsEventProps[E];
+
+/** The same allow-list at runtime: what a reviewer reads, and what the tests check. */
+export const ANALYTICS_PROP_KEYS = {
+  landing_viewed: [],
+  waitlist_submitted: ["locale", "has_city", "has_party"],
+  waitlist_confirmed: [],
+  cta_clicked: ["location"],
+  faq_opened: ["id"],
+  locale_switched: ["to"],
+  pricing_viewed: [],
+  signup_completed: [],
+  now_requested: [],
+  now_proposal_shown: ["city", "options"],
+  now_spin: ["index"],
+  now_go: ["option"],
+  check_requested: ["city"],
+  check_verdict_shown: ["colour", "confidence", "beta"],
+  check_card_shared: [],
+  paywall_shown: ["reason", "service"],
+  checkout_started: ["product"],
+  purchase_completed: ["product", "test"],
+  pass_expired: [],
+  error_shown: ["type", "service"],
+} as const satisfies {
+  [E in AnalyticsEvent]: readonly Exclude<
+    keyof AnalyticsEventProps[E],
+    symbol
+  >[];
+};
+
+// The wire shape: only non-personal values.
 export type AnalyticsProps = Record<string, string | number | boolean>;
 
 export type AnalyticsConfig = { key: string | undefined; host: string };
@@ -32,7 +107,28 @@ let decided = false;
 const MAX_QUEUE = 20;
 let queue: [AnalyticsEvent, AnalyticsProps | undefined][] = [];
 
-export function track(event: AnalyticsEvent, props?: AnalyticsProps): void {
+type PropsArg<E extends AnalyticsEvent> =
+  Record<string, never> extends AnalyticsEventProps[E]
+    ? [props?: AnalyticsEventProps[E]]
+    : [props: AnalyticsEventProps[E]];
+
+/** Sends one event, after consent only; the props are the event's allow-list. */
+export function track<E extends AnalyticsEvent>(
+  event: E,
+  ...[props]: PropsArg<E>
+): void {
+  capture(event, props as AnalyticsProps | undefined);
+}
+
+/** For TrackView, whose event and props are checked where it is rendered. */
+export function trackUnchecked(
+  event: AnalyticsEvent,
+  props?: AnalyticsProps,
+): void {
+  capture(event, props);
+}
+
+function capture(event: AnalyticsEvent, props?: AnalyticsProps): void {
   if (enabled && client) {
     client.capture(event, props);
   } else if ((!decided || desired) && queue.length < MAX_QUEUE) {
