@@ -4,6 +4,8 @@ import { cache } from "react";
 import { serverEnv } from "@/env/server";
 import { getActor, type Actor } from "@/server/auth/actor";
 import { resolveCookieSecret } from "@/server/cookie-secret";
+import { sendWelcomeEmail } from "@/server/email/notify";
+import { afterEmail } from "@/server/email/runtime";
 import { INVITE_COOKIE, readSignedCookie } from "@/server/signed-cookie";
 import { getInviteDeps } from "./runtime";
 import { redeemInvite } from "./service";
@@ -39,5 +41,10 @@ export const getAppAccess = cache(async (): Promise<AppAccess> => {
   if (!code) return { kind: "closed" };
   const result = await redeemInvite(actor.userId, code, await getInviteDeps());
   if (result === "invalid") return { kind: "closed" };
+  // Once: only the request that redeemed the code sends the welcome (Task 20).
+  if (result === "redeemed") {
+    const { userId } = actor;
+    afterEmail("welcome", (deps) => sendWelcomeEmail(userId, deps));
+  }
   return { kind: "open", actor: { ...actor, inviteRedeemed: true } };
 });

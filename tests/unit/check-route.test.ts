@@ -28,6 +28,9 @@ vi.mock("@/server/check/service", () => ({ runCheck }));
 const recordRefusal = vi.fn(async () => {});
 vi.mock("@/server/quota/reserve", () => ({ recordRefusal }));
 vi.mock("@/server/quota/runtime", () => ({ getQuotaDeps: async () => ({}) }));
+// Emails run after the response (`after()`), outside a request here: recorded only.
+const afterEmail = vi.fn();
+vi.mock("@/server/email/runtime", () => ({ afterEmail }));
 
 const USER = {
   kind: "user" as const,

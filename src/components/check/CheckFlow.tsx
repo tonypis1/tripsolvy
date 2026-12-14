@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { FeedbackThumbs } from "@/components/app/FeedbackThumbs";
+import { OfflineNotice } from "@/components/app/OfflineNotice";
 import {
   PaywallPrompt,
   type PaywallReason,
@@ -11,6 +12,7 @@ import { SignUpPrompt } from "@/components/app/SignUpPrompt";
 import { Button } from "@/components/ui/Button";
 import type { CityCode } from "@/config/cities";
 import { resizeImage } from "@/lib/resize-image";
+import { useOnline } from "@/lib/use-online";
 import type { CheckResult } from "@/server/check/schema";
 import { CheckErrors, toErrorKey, type CheckErrorKey } from "./CheckErrors";
 import { CityPicker } from "./CityPicker";
@@ -50,6 +52,8 @@ export function CheckFlow({
   const t = useTranslations("Check");
   const contextId = useId();
   const errorId = `${contextId}-error`;
+  const offlineId = `${contextId}-offline`;
+  const online = useOnline();
 
   const [view, setView] = useState<View>({ kind: "form" });
   const [file, setFile] = useState<File | null>(null);
@@ -76,7 +80,7 @@ export function CheckFlow({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || !online) return;
     if (!file) {
       setError("noPhoto");
       photoInput.current?.focus();
@@ -243,9 +247,14 @@ export function CheckFlow({
       </div>
       {error ? <CheckErrors error={error} id={errorId} /> : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" aria-disabled={pending}>
+        <Button
+          type="submit"
+          aria-disabled={pending || !online}
+          aria-describedby={online ? undefined : offlineId}
+        >
           {pending ? t("pending") : t("submit")}
         </Button>
+        {online ? null : <OfflineNotice id={offlineId} text={t("offline")} />}
         <p role="status" className="text-muted text-sm">
           {pending ? t("pending") : ""}
         </p>

@@ -296,6 +296,48 @@
       "why": "Ricevi questa email perché questo indirizzo è stato inserito nella lista d'attesa di {brand}. Se non l'hai chiesto tu, ignorala: il tuo indirizzo viene cancellato automaticamente dopo 7 giorni.",
       "promise": "Ti scriveremo solo per gli inviti alla beta e le novità sul lancio. Niente spam, e il tuo indirizzo non lo condividiamo.",
       "unsubscribe": "Esci dalla lista e cancella i miei dati"
+    },
+    "products": {
+      "trip_pass": "Trip Pass",
+      "check_pack": "Check Pack (5 scansioni)",
+      "annual": "Pass annuale"
+    },
+    "footer": "Questa è una beta chiusa. Domande o idee? Rispondi pure a questa email.",
+    "fallback": "Il pulsante non funziona? Copia questo link nel browser:",
+    "welcome": {
+      "subject": "Benvenuto nella beta di {brand}",
+      "preheader": "Il tuo invito ha funzionato: ecco come iniziare.",
+      "title": "Benvenuto nella beta di {brand}",
+      "intro": "Il tuo invito ha funzionato. Hai {now} richieste Now e {check} Check per provare {brand} nel tuo prossimo viaggio.",
+      "how": "Now ti dice dove andare adesso, con un piano B. Check guarda la foto di un menu, di uno scontrino o di un preventivo del taxi e ti dice se il prezzo è giusto.",
+      "button": "Apri l'app"
+    },
+    "receipt": {
+      "subject": "Il tuo acquisto di prova su {brand}: {product}",
+      "preheader": "Acquisto di prova — nessun addebito.",
+      "title": "Acquisto di prova confermato",
+      "testLine": "Acquisto di prova — nessun addebito. Durante la beta ogni prezzo è una prova: non ti abbiamo preso soldi.",
+      "product": "Prodotto: {product}",
+      "price": "Prezzo di listino: {price} (non addebitato)",
+      "button": "Apri l'app"
+    },
+    "passExpiring": {
+      "subject": "Il tuo Trip Pass di {brand} sta per scadere",
+      "preheader": "Il tuo Trip Pass scade tra circa 6 ore.",
+      "title": "Il tuo Trip Pass scade tra circa 6 ore",
+      "body": "Il tuo Trip Pass per {city} scade tra circa 6 ore. Sfrutta le ultime richieste.",
+      "bodyNoCity": "Il tuo Trip Pass scade tra circa 6 ore. Sfrutta le ultime richieste.",
+      "button": "Apri l'app",
+      "optOut": "Non vuoi questi promemoria? Disattivali"
+    },
+    "invite": {
+      "subject": "Il tuo invito alla beta di {brand}",
+      "preheader": "Sei invitato a provare {brand} prima di tutti.",
+      "title": "Sei invitato",
+      "intro": "Ti sei iscritto alla lista d'attesa di {brand} e ora hai un posto nella beta chiusa. È gratis: non serve la carta.",
+      "button": "Inizia con il tuo invito",
+      "personal": "Il link è personale: per favore non condividerlo.",
+      "why": "Ricevi questa email perché ti sei iscritto alla lista d'attesa di {brand}."
     }
   },
   "Waitlist": {
@@ -443,7 +485,8 @@
       "nav": "Sezioni dell'app",
       "home": "Home",
       "history": "Cronologia",
-      "pass": "Pass"
+      "pass": "Pass",
+      "account": "Account"
     },
     "home": {
       "title": "Di cosa hai bisogno?",
@@ -577,7 +620,8 @@
       "stopped": "Il link non funziona più.",
       "error": "Non riesco a creare il link. Riprova tra poco.",
       "text": "Il verdetto di {brand} su una foto a {city}"
-    }
+    },
+    "offline": "Sei offline. Il controllo ha bisogno di una connessione."
   },
   "Now": {
     "metaTitle": "Now — {brand} beta",
@@ -592,10 +636,10 @@
       "surprise": "Sorprendimi"
     },
     "budget": {
-      "legend": "Budget",
       "1": "€",
       "2": "€€",
       "3": "€€€",
+      "legend": "Budget",
       "1Hint": "economico",
       "2Hint": "medio",
       "3Hint": "sfizio"
@@ -694,7 +738,8 @@
       "too_large": "La richiesta è troppo grande. Riprova.",
       "server_error": "Qualcosa è andato storto da parte nostra. Riprova tra poco.",
       "network": "Non riusciamo a raggiungere il server. Controlla la connessione e riprova."
-    }
+    },
+    "offline": "Sei offline. Now ha bisogno di una connessione."
   },
   "Paywall": {
     "noCredit": {
@@ -844,5 +889,55 @@
     "example": "Esempio: un espresso a 4 € con una fascia tipica da 1,20 € a 2 € aggiunge 2 €; un cappuccino a 2 € con una fascia da 1,50 € a 2,50 € non aggiunge nulla.",
     "estimate": "È una stima basata sui dati disponibili, non una certezza.",
     "notMoney": "Questi contatori mostrano il valore che l'app ti ha dato. Non sono soldi che ricevi indietro."
+  },
+  "Offline": {
+    "metaTitle": "Offline — {brand}",
+    "title": "Sei offline",
+    "body": "{brand} ha bisogno di una connessione per rispondere. Cronologia e pass sono al sicuro: tornano appena sei di nuovo online.",
+    "retry": "Riprova",
+    "home": "Torna all'app"
+  },
+  "Pwa": {
+    "name": "{brand} beta",
+    "shortName": "{brand}",
+    "description": "Una risposta chiara per chi viaggia: dove andare adesso, e se un prezzo è giusto."
+  },
+  "Account": {
+    "metaTitle": "Account — beta di {brand}",
+    "title": "Il tuo account",
+    "lead": "Le tue impostazioni e i tuoi dati.",
+    "accountRequired": "Crea un account per avere impostazioni e dati da gestire.",
+    "createAccount": "Crea un account",
+    "banner": {
+      "off": "Promemoria del pass disattivati. Niente più email \"il pass sta per scadere\".",
+      "error": "Non siamo riusciti a disattivare i promemoria. Usa l'interruttore qui sotto."
+    },
+    "settings": {
+      "title": "Impostazioni",
+      "language": "Lingua dell'app e delle nostre email",
+      "reminders": "Scrivimi 6 ore prima che scada il mio Trip Pass",
+      "saved": "Salvato.",
+      "error": "Non è stato salvato. Riprova tra poco."
+    },
+    "photos": {
+      "title": "Foto",
+      "body": "Le foto di Check vengono cancellate subito dopo il verdetto. Una foto viene tenuta solo se spunti la casella facoltativa sotto la foto in quel Check: non è mai spuntata in automatico."
+    },
+    "export": {
+      "title": "Scarica i tuoi dati",
+      "body": "Un file (JSON) con account, viaggi, richieste e risultati, pass, acquisti di prova e verdetti condivisi.",
+      "button": "Scarica i miei dati"
+    },
+    "delete": {
+      "title": "Elimina il tuo account",
+      "body": "Elimina il tuo account e tutti i tuoi dati: cronologia, foto, link condivisi, pass e acquisti di prova. Non si può annullare.",
+      "label": "Scrivi {word} per confermare",
+      "word": "ELIMINA",
+      "button": "Elimina il mio account",
+      "pending": "Eliminazione…",
+      "mismatch": "Scrivi esattamente {word} per confermare.",
+      "error": "L'account non è stato eliminato. Riprova tra poco."
+    },
+    "privacy": "Come trattiamo i tuoi dati: informativa privacy"
   }
 }

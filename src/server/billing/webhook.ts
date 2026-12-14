@@ -1,6 +1,7 @@
 import { sql, type SQL } from "drizzle-orm";
 import type Stripe from "stripe";
 import { BETA } from "@/config/beta";
+import type { PurchaseProduct } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
 import { logError, logWarn } from "@/server/log";
 import { verifyStripeEvent } from "./stripe";
@@ -11,12 +12,27 @@ export type WebhookDeps = {
   now: () => Date;
   /** Defaults to BETA.endsAt. Every beta entitlement stops there at the latest. */
   betaEndsAt?: Date | null;
+  /**
+   * Email hooks (Task 20), called once per fresh event after its statement commits:
+   * the route sends the emails after the response, so a mail failure never fails a
+   * delivery (Stripe would retry and the gate would answer "duplicate").
+   */
+  notify?: {
+    receipt(userId: string, product: PurchaseProduct): void;
+    /** A pass was revoked: its scheduled reminder must be cancelled. */
+    passesChanged(userId: string): void;
+  };
 };
 
 export type WebhookResult = { status: 200 | 400; handled: string };
 
 type Rows<T> = { rows: T[] };
-type Outcome = { fresh: number; hits: number };
+/** `rows`: what the `hits` CTE returned (user_id, kind), for the email hooks. */
+type Outcome = {
+  fresh: number;
+  hits: number;
+  rows?: { user_id: string; kind?: string }[] | null;
+};
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -59,7 +75,8 @@ async function gated(
     ${body}
     done as (select 1)
     select (select count(*) from ev)::int as fresh,
-      (select count(*) from hits)::int as hits
+      (select count(*) from hits)::int as hits,
+      (select json_agg(h) from hits h) as rows
   `)) as unknown as Rows<Outcome>;
   return result.rows[0] ?? { fresh: 0, hits: 0 };
 }
@@ -131,7 +148,7 @@ async function fulfill(
         case when status = 'refunded' then ${ts(now)} end,
         false, ${ref}
       from p
-      returning id
+      returning id, user_id, kind, revoked_at
     ),
   `,
   );
@@ -167,7 +184,7 @@ async function revoke(
     hits as (
       update entitlements set revoked_at = coalesce(revoked_at, ${ts(now)})
       where (user_id, stripe_ref) in (select user_id, ref from p)
-      returning id
+      returning id, user_id
     ),
     parked as (
       insert into pending_revocations (stripe_ref, created_at)
@@ -303,6 +320,16 @@ export async function handleStripeEvent(
         return result(await recordOnly(db, event, now), "unpaid");
       }
       const outcome = await fulfill(db, event, session, now, cap);
+      for (const row of outcome.rows ?? []) {
+        const granted = row as {
+          user_id: string;
+          kind: PurchaseProduct;
+          revoked_at: unknown;
+        };
+        // A purchase refunded before it landed gets no receipt.
+        if (!granted.revoked_at)
+          deps.notify?.receipt(granted.user_id, granted.kind);
+      }
       if (outcome.fresh && !outcome.hits) {
         logWarn(
           "billing",
@@ -326,6 +353,11 @@ export async function handleStripeEvent(
       const cus = "customer" in object ? idOf(object.customer) : null;
       const status = event.type === "charge.refunded" ? "refunded" : "disputed";
       const outcome = await revoke(db, event, pi, cus, status, now);
+      for (const userId of new Set(
+        (outcome.rows ?? []).map((r) => r.user_id),
+      )) {
+        deps.notify?.passesChanged(userId);
+      }
       return result(outcome, outcome.hits ? "revoked" : "revocation_pending");
     }
     case "invoice.paid": {

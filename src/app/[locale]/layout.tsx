@@ -25,6 +25,8 @@ export async function generateMetadata({
     metadataBase: new URL(getSiteUrl()),
     title: t("title", { brand: brand.name }),
     description: t("description"),
+    // The installable app (Task 19): iOS reads this, other browsers the manifest.
+    icons: { apple: "/icons/apple-touch-icon.png" },
   };
 }
 

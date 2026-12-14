@@ -10,11 +10,19 @@ import type { BudgetLevel } from "@/server/budget/levels";
 import type { Mailer } from "@/server/waitlist/types";
 import en from "../../../messages/en.json";
 import it from "../../../messages/it.json";
+import type { CityCode } from "@/config/cities";
+import { PRICES } from "@/config/pricing";
+import type { PurchaseProduct } from "@/server/db/schema";
+import { FREE_TIER } from "@/config/pricing";
 import {
   BudgetAlertEmail,
   type BudgetAlertCopy,
 } from "./templates/BudgetAlertEmail";
 import { ConfirmEmail, type ConfirmEmailCopy } from "./templates/ConfirmEmail";
+import { InviteEmail } from "./templates/InviteEmail";
+import { PassExpiringEmail } from "./templates/PassExpiringEmail";
+import { ReceiptEmail } from "./templates/ReceiptEmail";
+import { WelcomeEmail } from "./templates/WelcomeEmail";
 
 /** The slice of the Resend client the mailer uses (injected and mocked in tests). */
 export type ResendLike = {
@@ -27,8 +35,14 @@ export type ResendLike = {
       html: string;
       text: string;
       headers: Record<string, string>;
+      /** ISO 8601: Resend sends it then (at most 30 days ahead). */
+      scheduledAt?: string;
     }): Promise<{
-      data: unknown;
+      data: { id?: string } | null;
+      error: { name?: string; statusCode?: number | null } | null;
+    }>;
+    /** Cancels a scheduled email. Optional only so older test fakes still type-check. */
+    cancel?(id: string): Promise<{
       error: { name?: string; statusCode?: number | null } | null;
     }>;
   };
@@ -54,7 +68,60 @@ export type AppMailer = Mailer & {
     spentEur: number;
     ceilingEur: number;
   }): Promise<void>;
+  /** After the invite is redeemed, once (Task 20). */
+  sendWelcome(args: {
+    to: string;
+    locale: EmailLocale;
+    appUrl: string;
+  }): Promise<void>;
+  /** On a paid test Checkout Session: "test purchase — no charge". */
+  sendReceipt(args: {
+    to: string;
+    locale: EmailLocale;
+    product: PurchaseProduct;
+    amountEur: number;
+    appUrl: string;
+  }): Promise<void>;
+  /**
+   * Schedules the "pass ends in about 6 hours" email for `expiresAt − 6 h` (Resend
+   * scheduled sending). Returns the Resend id, or `local:…` when nothing was handed to
+   * Resend (log transport, preview drop), so the pass is not retried on every request.
+   */
+  schedulePassExpiring(args: {
+    to: string;
+    locale: EmailLocale;
+    expiresAt: Date;
+    city: CityCode | null;
+    appUrl: string;
+    optOutUrl: string;
+  }): Promise<string>;
+  /** Cancels a scheduled email. `local:…` ids are a no-op. */
+  cancelScheduled(id: string): Promise<void>;
+  /** The beta invite (Task 25's send script only). */
+  sendInvite(args: {
+    to: string;
+    locale: EmailLocale;
+    inviteUrl: string;
+  }): Promise<void>;
 };
+
+export type EmailLocale = "en" | "it";
+
+/** The pass reminder goes out this long before the pass ends. */
+export const PASS_REMINDER_LEAD_MS = 6 * 60 * 60 * 1000;
+
+const LOCAL_ID_PREFIX = "local:";
+
+const PRODUCT_PRICE_EUR: Record<PurchaseProduct, number> = {
+  trip_pass: PRICES.tripPass.cents / 100,
+  check_pack: PRICES.checkPack.cents / 100,
+  annual: PRICES.annual.cents / 100,
+};
+
+/** The listed price of a product, in euros (beta: never charged). */
+export function productPriceEur(product: PurchaseProduct): number {
+  return PRODUCT_PRICE_EUR[product];
+}
 
 export type MailerDeps = {
   resend?: ResendLike;
@@ -253,5 +320,211 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): AppMailer {
         );
       }
     },
+
+    async sendWelcome({ to, locale, appUrl }) {
+      await deliver("welcome", to, async () => {
+        const t = translator(locale, "Email.welcome");
+        const copy = {
+          preheader: t("preheader"),
+          title: t("title", { brand: brand.name }),
+          intro: t("intro", {
+            brand: brand.name,
+            now: FREE_TIER.now,
+            check: FREE_TIER.check,
+          }),
+          how: t("how"),
+          button: t("button"),
+          fallback: common(locale, "fallback"),
+          footer: common(locale, "footer"),
+        };
+        return {
+          subject: t("subject", { brand: brand.name }),
+          html: await render(
+            WelcomeEmail({ lang: locale, brandName: brand.name, copy, appUrl }),
+          ),
+        };
+      });
+    },
+
+    async sendReceipt({ to, locale, product, amountEur, appUrl }) {
+      await deliver("receipt", to, async () => {
+        const t = translator(locale, "Email.receipt");
+        const name = translator(locale, "Email.products")(product);
+        const price = new Intl.NumberFormat(
+          locale === "it" ? "it-IT" : "en-IE",
+          {
+            style: "currency",
+            currency: "EUR",
+          },
+        ).format(amountEur);
+        const copy = {
+          preheader: t("preheader"),
+          title: t("title"),
+          testLine: t("testLine"),
+          product: t("product", { product: name }),
+          price: t("price", { price }),
+          button: t("button"),
+          fallback: common(locale, "fallback"),
+          footer: common(locale, "footer"),
+        };
+        return {
+          subject: t("subject", { brand: brand.name, product: name }),
+          html: await render(
+            ReceiptEmail({ lang: locale, brandName: brand.name, copy, appUrl }),
+          ),
+        };
+      });
+    },
+
+    async schedulePassExpiring({
+      to,
+      locale,
+      expiresAt,
+      city,
+      appUrl,
+      optOutUrl,
+    }) {
+      const scheduledAt = new Date(
+        expiresAt.getTime() - PASS_REMINDER_LEAD_MS,
+      ).toISOString();
+      const id = await deliver(
+        "pass reminder",
+        to,
+        async () => {
+          const t = translator(locale, "Email.passExpiring");
+          const cityName =
+            city && city !== "other"
+              ? translator(locale, "Check.cities")(city)
+              : null;
+          const copy = {
+            preheader: t("preheader"),
+            title: t("title"),
+            body: cityName ? t("body", { city: cityName }) : t("bodyNoCity"),
+            button: t("button"),
+            fallback: common(locale, "fallback"),
+            optOut: t("optOut"),
+            footer: common(locale, "footer"),
+          };
+          return {
+            subject: t("subject", { brand: brand.name }),
+            html: await render(
+              PassExpiringEmail({
+                lang: locale,
+                brandName: brand.name,
+                copy,
+                appUrl,
+                optOutUrl,
+              }),
+            ),
+            headers: { "List-Unsubscribe": `<${optOutUrl}>` },
+          };
+        },
+        scheduledAt,
+      );
+      return id ?? `${LOCAL_ID_PREFIX}${crypto.randomUUID()}`;
+    },
+
+    async cancelScheduled(id) {
+      if (id.startsWith(LOCAL_ID_PREFIX)) return;
+      if (!resend?.emails.cancel) {
+        throw new Error("This Resend client cannot cancel scheduled emails");
+      }
+      const { error } = await resend.emails.cancel(id);
+      if (error) {
+        throw new Error(
+          `Resend did not cancel the scheduled email (${error.name ?? "unknown_error"}, status ${error.statusCode ?? "n/a"})`,
+        );
+      }
+    },
+
+    async sendInvite({ to, locale, inviteUrl }) {
+      await deliver("invite", to, async () => {
+        const t = translator(locale, "Email.invite");
+        const copy = {
+          preheader: t("preheader", { brand: brand.name }),
+          title: t("title"),
+          intro: t("intro", { brand: brand.name }),
+          button: t("button"),
+          fallback: common(locale, "fallback"),
+          personal: t("personal"),
+          why: t("why", { brand: brand.name }),
+        };
+        return {
+          subject: t("subject", { brand: brand.name }),
+          html: await render(
+            InviteEmail({
+              lang: locale,
+              brandName: brand.name,
+              copy,
+              inviteUrl,
+            }),
+          ),
+        };
+      });
+    },
   };
+
+  /**
+   * The shared path of the product emails: the preview allowlist, the production ban on
+   * the log transport (both before rendering), then the log sink or Resend. Returns the
+   * Resend id, or null when nothing was handed to Resend.
+   */
+  async function deliver(
+    label: string,
+    rawTo: string,
+    build: () => Promise<{
+      subject: string;
+      html: string;
+      headers?: Record<string, string>;
+    }>,
+    scheduledAt?: string,
+  ): Promise<string | null> {
+    const to = rawTo.trim().toLowerCase();
+    if (env.VERCEL_ENV === "preview" && !allowlist.has(to)) {
+      warn(
+        `[email] dropped ${label} to ${maskEmail(to)}: preview recipient not in the allowlist`,
+      );
+      return null;
+    }
+    if (env.EMAIL_TRANSPORT === "log" && env.VERCEL_ENV === "production") {
+      throw new Error("The log email transport is not allowed in production");
+    }
+    const { subject, html, headers = {} } = await build();
+    const text = toPlainText(html);
+    if (env.EMAIL_TRANSPORT === "log") {
+      await logSink({ to, subject, html, text });
+      return null;
+    }
+    const { data, error } = await resend!.emails.send({
+      from: sender,
+      to: [to],
+      replyTo: sender,
+      subject,
+      html,
+      text,
+      headers,
+      ...(scheduledAt ? { scheduledAt } : {}),
+    });
+    if (error) {
+      throw new Error(
+        `Resend rejected the ${label} email (${error.name ?? "unknown_error"}, status ${error.statusCode ?? "n/a"})`,
+      );
+    }
+    return data?.id ?? null;
+  }
+}
+
+function translator(locale: EmailLocale, namespace: string) {
+  return createTranslator({
+    locale,
+    messages: messagesByLocale[locale],
+    namespace: namespace as "Email",
+  }) as unknown as (
+    key: string,
+    values?: Record<string, string | number>,
+  ) => string;
+}
+
+function common(locale: EmailLocale, key: "fallback" | "footer"): string {
+  return translator(locale, "Email")(key);
 }

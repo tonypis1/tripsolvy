@@ -68,7 +68,7 @@ export const config = {
   // documented `/(api|trpc)(.*)` entry (https://clerk.com/docs/reference/nextjs/clerk-middleware)
   // makes auth() work in route handlers; outside clerk mode the proxy just passes them on.
   matcher: [
-    "/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|opengraph-image|images/).*)",
+    "/((?!api(?:/|$)|_next(?:/|$)|_vercel(?:/|$)|favicon\\.ico$|robots\\.txt$|sitemap\\.xml$|manifest\\.webmanifest$|sw\\.js$|opengraph-image|images/|icons/).*)",
     "/(api|trpc)(.*)",
   ],
 };

@@ -2,6 +2,8 @@ import { connection } from "next/server";
 import { handleStripeEvent } from "@/server/billing/webhook";
 import { getWebhookSecret } from "@/server/billing/runtime";
 import { getDb } from "@/server/db/client";
+import { sendReceiptEmail, syncPassReminders } from "@/server/email/notify";
+import { afterEmail } from "@/server/email/runtime";
 import { logError } from "@/server/log";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -35,6 +37,16 @@ export async function POST(request: Request) {
       db: await getDb(),
       webhookSecret: secret,
       now: () => new Date(),
+      notify: {
+        receipt: (userId, product) =>
+          afterEmail("receipt", (deps) =>
+            sendReceiptEmail(userId, product, deps),
+          ),
+        passesChanged: (userId) =>
+          afterEmail("pass reminder", (deps) =>
+            syncPassReminders(userId, deps),
+          ),
+      },
     });
     return Response.json({ handled }, { status, headers: NO_STORE });
   } catch (error) {

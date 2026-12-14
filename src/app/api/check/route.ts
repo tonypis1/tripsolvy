@@ -11,6 +11,8 @@ import {
 } from "@/server/check/runtime";
 import type { CheckError } from "@/server/check/schema";
 import { runCheck } from "@/server/check/service";
+import { syncPassReminders } from "@/server/email/notify";
+import { afterEmail } from "@/server/email/runtime";
 import { getAppAccess } from "@/server/invites/gate";
 import { clientIpFrom } from "@/server/ip-hash";
 import { logError } from "@/server/log";
@@ -166,6 +168,12 @@ export async function POST(request: Request) {
       },
       deps,
     );
+    // A Trip Pass may have been activated (or made fresh again by a refund): keep its
+    // "ends in 6 hours" email in step, after the response (Task 20).
+    if (actor.kind === "user") {
+      const { userId } = actor;
+      afterEmail("pass reminder", (deps) => syncPassReminders(userId, deps));
+    }
     if (!outcome.ok) {
       return fail(
         outcome.error,

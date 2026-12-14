@@ -28,6 +28,25 @@ const nextConfig: NextConfig = {
     "/api/now": ["./src/server/ai/prompts/*.md"],
   },
   partialPrefetching: true,
+  async headers() {
+    return [
+      {
+        // The service worker must never be cached, so a new version reaches every
+        // installed app on its next visit (Next.js PWA guide).
+        source: "/sw.js",
+        headers: [
+          {
+            key: "Content-Type",
+            value: "application/javascript; charset=utf-8",
+          },
+          {
+            key: "Cache-Control",
+            value: "no-cache, no-store, must-revalidate",
+          },
+        ],
+      },
+    ];
+  },
   experimental: {
     globalNotFound: true,
   },

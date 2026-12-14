@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { BetaClosed } from "@/components/app/BetaClosed";
+import { RegisterSw } from "@/components/app/RegisterSw";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
@@ -31,6 +32,7 @@ async function AppGate({
   return (
     <>
       <AppHeader locale={locale} anonymous={access.actor.kind === "anon"} />
+      <RegisterSw />
       {children}
     </>
   );
