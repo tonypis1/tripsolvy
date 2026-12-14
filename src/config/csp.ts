@@ -1,6 +1,6 @@
 // Security headers and the Content-Security-Policy (Task 23), sent on every response
 // by next.config.ts. The CSP is an allow-list: the app itself, Clerk (sign-in, its
-// bot check and avatars) and PostHog EU (after consent). Stripe Checkout is reached by
+// bot checks and avatars; its dev-instance telemetry stays blocked) and PostHog EU (after consent). Stripe Checkout is reached by
 // a full-page redirect, which the CSP does not govern, so it is not listed.
 //
 // Scripts and styles keep 'unsafe-inline': Next.js inlines its bootstrap scripts, and
@@ -46,6 +46,8 @@ export function buildCsp({
   posthogHost,
 }: CspOptions): string {
   const clerk = clerkFrontendApi(clerkPublishableKey);
+  // Clerk's bot and fraud protection on sign-up; without it Clerk refuses the sign-up.
+  const clerkProtect = clerk ? "https://*.protect.clerk.com" : null;
   const posthog = [new URL(posthogHost).origin, posthogAssets(posthogHost)];
   const list = (...values: (string | null)[]) =>
     values.filter((value): value is string => Boolean(value));
@@ -59,6 +61,7 @@ export function buildCsp({
         "'unsafe-inline'",
         dev ? "'unsafe-eval'" : null,
         clerk,
+        clerkProtect,
         "https://challenges.cloudflare.com",
         ...posthog,
       ),
@@ -66,8 +69,8 @@ export function buildCsp({
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", "https://img.clerk.com"]],
     ["font-src", ["'self'"]],
-    ["connect-src", list("'self'", clerk, ...posthog)],
-    ["frame-src", ["https://challenges.cloudflare.com"]],
+    ["connect-src", list("'self'", clerk, clerkProtect, ...posthog)],
+    ["frame-src", list("https://challenges.cloudflare.com", clerkProtect)],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],
     ["form-action", list("'self'", clerk)],
