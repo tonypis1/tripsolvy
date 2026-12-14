@@ -65,6 +65,20 @@ test.describe("PWA", () => {
     expect(touch.status()).toBe(200);
   });
 
+  test("links the manifest from the app only, not from the marketing pages", async ({
+    page,
+    baseURL,
+  }) => {
+    // The marketing pages stay as light as before (Lighthouse): no manifest request.
+    await page.goto("/en");
+    await expect(page.locator('link[rel="manifest"]')).toHaveCount(0);
+    await signInInvited(page, baseURL!);
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute(
+      "href",
+      "/manifest.webmanifest",
+    );
+  });
+
   test("serves the service worker uncached at the root", async ({
     request,
   }) => {

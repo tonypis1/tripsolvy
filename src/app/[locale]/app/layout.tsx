@@ -12,9 +12,11 @@ import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
 import { getAppAccess } from "@/server/invites/gate";
 
-// The app is never indexed, whatever the page below sets.
+// The app is never indexed, whatever the page below sets. Only the app links the web
+// app manifest (Task 19), so the marketing pages do not fetch it.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
 };
 
 // The gate (rules in getAppAccess): open → app bar + page; closed → "beta is closed";

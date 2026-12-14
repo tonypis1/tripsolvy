@@ -9,8 +9,12 @@ const NIGHT_BLUE = "#0F1420";
 /**
  * The web app manifest at /manifest.webmanifest (installable app, Task 19). It is not
  * localized: it opens the default locale's app, and the visitor switches language there.
+ *
+ * A route handler, not the app/manifest.ts file convention: that one links the manifest
+ * from every page, and the browser then fetches it (and an icon) while the landing page
+ * loads. Only the app layout links it (`metadata.manifest`), where installing matters.
  */
-export default async function manifest(): Promise<MetadataRoute.Manifest> {
+async function manifest(): Promise<MetadataRoute.Manifest> {
   const locale = routing.defaultLocale;
   const t = await getTranslations({ locale, namespace: "Pwa" });
   return {
@@ -35,4 +39,10 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       },
     ],
   };
+}
+
+export async function GET() {
+  return new Response(JSON.stringify(await manifest()), {
+    headers: { "Content-Type": "application/manifest+json; charset=utf-8" },
+  });
 }
