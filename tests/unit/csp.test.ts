@@ -54,7 +54,7 @@ describe("buildCsp", () => {
     expect(csp["connect-src"]).toEqual([
       "'self'",
       "https://clerk.example.accounts.dev",
-      "https://*.protect.clerk.com",
+      "https://*.protect.clerk.com:*",
       "https://eu.i.posthog.com",
       "https://eu-assets.i.posthog.com",
     ]);
@@ -63,7 +63,8 @@ describe("buildCsp", () => {
     expect(csp["frame-src"]).toContain("https://challenges.cloudflare.com");
     // Clerk's bot protection on sign-up: without it Clerk answers "We couldn't
     // complete this request" (seen on the Preview).
-    for (const name of ["script-src", "connect-src", "frame-src"])
+    // Its probes reach *.protect.clerk.com on several ports (992, 2082, 18443...).
+    for (const name of ["script-src", "frame-src"])
       expect(csp[name], name).toContain("https://*.protect.clerk.com");
     expect(JSON.stringify(csp)).not.toContain("stripe");
   });

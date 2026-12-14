@@ -48,6 +48,8 @@ export function buildCsp({
   const clerk = clerkFrontendApi(clerkPublishableKey);
   // Clerk's bot and fraud protection on sign-up; without it Clerk refuses the sign-up.
   const clerkProtect = clerk ? "https://*.protect.clerk.com" : null;
+  // Its probes connect on several ports (992, 2082, 18443...), hence ":*" there.
+  const clerkProbes = clerk ? "https://*.protect.clerk.com:*" : null;
   const posthog = [new URL(posthogHost).origin, posthogAssets(posthogHost)];
   const list = (...values: (string | null)[]) =>
     values.filter((value): value is string => Boolean(value));
@@ -69,7 +71,7 @@ export function buildCsp({
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", "https://img.clerk.com"]],
     ["font-src", ["'self'"]],
-    ["connect-src", list("'self'", clerk, clerkProtect, ...posthog)],
+    ["connect-src", list("'self'", clerk, clerkProbes, ...posthog)],
     ["frame-src", list("https://challenges.cloudflare.com", clerkProtect)],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],
