@@ -418,12 +418,12 @@
     "signIn": {
       "metaTitle": "Sign in — {brand}",
       "title": "Sign in",
-      "lead": "Use your email or Google to open the beta."
+      "lead": "Use your email to open the beta: we send you a code."
     },
     "signUp": {
       "metaTitle": "Create your account — {brand}",
       "title": "Create your account",
-      "lead": "Sign up with your email or Google to join the closed beta."
+      "lead": "Sign up with your email to join the closed beta: we send you a code."
     },
     "stub": {
       "notice": "Local test sign-in. It exists only on development machines and never on a live site.",

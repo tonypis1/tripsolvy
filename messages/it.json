@@ -418,12 +418,12 @@
     "signIn": {
       "metaTitle": "Accedi — {brand}",
       "title": "Accedi",
-      "lead": "Usa la tua email o Google per entrare nella beta."
+      "lead": "Usa la tua email per entrare nella beta: ti mandiamo un codice."
     },
     "signUp": {
       "metaTitle": "Crea il tuo account — {brand}",
       "title": "Crea il tuo account",
-      "lead": "Registrati con la tua email o Google per entrare nella beta chiusa."
+      "lead": "Registrati con la tua email per entrare nella beta chiusa: ti mandiamo un codice."
     },
     "stub": {
       "notice": "Accesso di prova locale. Esiste solo sui computer di sviluppo e mai su un sito online.",
