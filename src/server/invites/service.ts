@@ -74,6 +74,14 @@ async function findOpenInvite(
   return { ok: true, id: invite.id };
 }
 
+/** Whether the code names an invite that can still be redeemed (read only). */
+export async function isRedeemable(
+  code: string,
+  repo: InviteRepository,
+): Promise<boolean> {
+  return (await findOpenInvite(code, repo)).ok;
+}
+
 async function holds(
   anonId: string | null | undefined,
   inviteId: string,

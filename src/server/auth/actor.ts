@@ -1,18 +1,17 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { connection } from "next/server";
 import type { Locale } from "@/i18n/routing";
-import { anonSessions, invites } from "@/server/db/schema";
+import { anonSessions, invites, users } from "@/server/db/schema";
 import type { Db } from "@/server/db/types";
-import { ensureUser } from "./ensure-user";
-import type { Actor } from "./types";
+import type { SessionActor } from "./types";
 
-export type { Actor } from "./types";
+export type { Actor, SessionActor, SignedInVisitor } from "./types";
 
 export type ActorDeps = {
   db: Db;
   /** Signed-in user id from the active auth mode, or null. */
   sessionUserId: () => Promise<string | null>;
-  /** Locale of the current request, used when the user row is created. */
+  /** Locale of the current request (stored when the invite creates the user). */
   locale: () => Promise<Locale>;
   /** Anonymous session id from a correctly signed ts_anon cookie, or null. */
   anonSessionId?: () => Promise<string | null>;
@@ -21,11 +20,20 @@ export type ActorDeps = {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Pure core of getActor: everything it touches is injected. */
-export async function resolveActor(deps: ActorDeps): Promise<Actor | null> {
+export async function resolveActor(
+  deps: ActorDeps,
+): Promise<SessionActor | null> {
   const clerkUserId = await deps.sessionUserId();
   if (clerkUserId) {
     const locale = await deps.locale();
-    const { userId } = await ensureUser(clerkUserId, locale, deps.db);
+    // Read only: the user row is created by the invite redemption (resolveAppAccess).
+    const [user] = await deps.db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.clerkUserId, clerkUserId))
+      .limit(1);
+    if (!user) return { kind: "signed-in", clerkUserId, locale };
+    const userId = user.id;
     const [redeemed] = await deps.db
       .select({ id: invites.id })
       .from(invites)
@@ -75,10 +83,11 @@ export async function getSessionUserId(): Promise<string | null> {
 }
 
 /**
- * The current actor: the user session (Clerk, or the stub locally), else a valid
- * signed ts_anon cookie whose session is not merged, else null.
+ * The current actor: the app user of the session (Clerk, or the stub locally), or a
+ * signed-in visitor with no app user yet, else a valid signed ts_anon cookie whose
+ * session is not merged, else null.
  */
-export async function getActor(): Promise<Actor | null> {
+export async function getActor(): Promise<SessionActor | null> {
   // Request-time data from the first line: nothing below may run during prerendering
   // (opening the local PGlite database reads the clock).
   await connection();
