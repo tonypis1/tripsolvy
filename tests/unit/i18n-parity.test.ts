@@ -66,6 +66,8 @@ describe("message parity", () => {
       "App.header.anonNotice",
       "App.header.beta",
       "App.header.createAccount",
+      "App.header.feedback",
+      "App.header.feedbackSubject",
       "App.header.history",
       "App.header.home",
       "App.header.label",

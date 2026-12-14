@@ -486,7 +486,9 @@
       "home": "Home",
       "history": "Cronologia",
       "pass": "Pass",
-      "account": "Account"
+      "account": "Account",
+      "feedback": "Invia un parere",
+      "feedbackSubject": "Parere sulla beta di {brand}"
     },
     "home": {
       "title": "Di cosa hai bisogno?",

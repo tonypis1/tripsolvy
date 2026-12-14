@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./src/config/csp";
 // Validate environment variables when the config loads (build and dev start).
 import { parsePublicEnv, parseServerEnv } from "./src/env/schema";
 
-parseServerEnv(process.env);
-parsePublicEnv(process.env);
+const serverEnv = parseServerEnv(process.env);
+const publicEnv = parsePublicEnv(process.env);
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -30,6 +31,15 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   async headers() {
     return [
+      {
+        // Every response: HSTS, CSP, referrer and permissions (Task 23).
+        source: "/:path*",
+        headers: securityHeaders({
+          dev: serverEnv.NODE_ENV !== "production",
+          clerkPublishableKey: serverEnv.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
+          posthogHost: publicEnv.NEXT_PUBLIC_POSTHOG_HOST,
+        }),
+      },
       {
         // The service worker must never be cached, so a new version reaches every
         // installed app on its next visit (Next.js PWA guide).

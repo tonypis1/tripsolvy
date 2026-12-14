@@ -1,7 +1,7 @@
 // Cookie consent: the pure cookie format (shared with tests) plus a tiny
 // client-side store. Nothing here touches `document` at import time, so the
 // module is safe to import from server-rendered client components and tests.
-import { z } from "zod";
+import { z } from "@/lib/zod-browser";
 
 export const CONSENT_COOKIE = "ts_consent";
 export const CONSENT_MAX_AGE_DAYS = 182;

@@ -486,7 +486,9 @@
       "home": "Home",
       "history": "History",
       "pass": "Pass",
-      "account": "Account"
+      "account": "Account",
+      "feedback": "Send feedback",
+      "feedbackSubject": "{brand} beta feedback"
     },
     "home": {
       "title": "What do you need?",
