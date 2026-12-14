@@ -1,4 +1,5 @@
-import { z } from "@/lib/zod-browser";
+import "@/lib/zod-browser";
+import { z } from "zod";
 import { LAUNCH_CITY_CODES, type LaunchCityCode } from "@/config/cities";
 import {
   NOW_BUDGETS,
