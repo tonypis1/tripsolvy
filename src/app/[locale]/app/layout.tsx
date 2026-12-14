@@ -49,7 +49,7 @@ export default async function AppLayout({
   assertAppEnabled();
 
   return (
-    <AuthProvider>
+    <AuthProvider locale={locale}>
       <Suspense fallback={null}>
         <AppGate locale={locale}>{children}</AppGate>
       </Suspense>
