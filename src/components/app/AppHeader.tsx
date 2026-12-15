@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BetaBadge } from "@/components/app/BetaBadge";
+import { FeedbackLink } from "@/components/app/FeedbackLink";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { brand } from "@/config/brand";
@@ -32,6 +33,7 @@ export async function AppHeader({
                 ["home", `/${locale}/app`],
                 ["history", `/${locale}/app/history`],
                 ["pass", `/${locale}/app/pass`],
+                ["account", `/${locale}/app/account`],
               ] as const
             ).map(([key, href]) => (
               <li key={key}>
@@ -43,6 +45,13 @@ export async function AppHeader({
                 </Link>
               </li>
             ))}
+            <li>
+              <FeedbackLink
+                label={t("feedback")}
+                subject={t("feedbackSubject", { brand: brand.name })}
+                className="hover:bg-surface-2 focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 font-semibold focus-visible:outline-2"
+              />
+            </li>
           </ul>
         </nav>
         {anonymous ? (

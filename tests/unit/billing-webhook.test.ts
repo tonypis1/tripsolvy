@@ -1,6 +1,14 @@
 import { sql } from "drizzle-orm";
 import Stripe from "stripe";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { handleStripeEvent, type WebhookDeps } from "@/server/billing/webhook";
 import {
   entitlements,
@@ -345,5 +353,69 @@ describe("handleStripeEvent (PGlite)", () => {
       { status: 200, handled: "fulfilled" },
     );
     expect(await rows()).toHaveLength(1);
+  });
+});
+
+// Task 20: the webhook reports what the emails need (the route sends them after the
+// response, so a mail failure never fails the delivery).
+describe("handleStripeEvent email hooks (PGlite)", () => {
+  let db: Db;
+  let userId: string;
+
+  beforeAll(async () => {
+    db = await createTestDb();
+  }, PGLITE_START_TIMEOUT_MS);
+
+  afterAll(async () => {
+    await closeTestDb(db);
+  });
+
+  beforeEach(async () => {
+    await db.execute(
+      sql`truncate ${users}, ${stripeEvents}, ${pendingRevocations} cascade`,
+    );
+    const [user] = await db
+      .insert(users)
+      .values({ clerkUserId: "billing_mail", locale: "en" })
+      .returning();
+    userId = user!.id;
+    await db.insert(purchases).values({
+      userId,
+      slot: 1,
+      stripeSessionId: "cs_mail",
+      product: "trip_pass",
+      amountEur: "4.99",
+      status: "pending",
+    });
+  });
+
+  it("asks for one receipt per fulfilled purchase, and a reminder resync on revocation", async () => {
+    const receipt = vi.fn();
+    const passesChanged = vi.fn();
+    const deps: WebhookDeps = {
+      db,
+      webhookSecret: SECRET,
+      now: () => NOW,
+      betaEndsAt: BETA_END,
+      notify: { receipt, passesChanged },
+    };
+    const paid = signed(
+      event("checkout.session.completed", completed("cs_mail")),
+    );
+    await handleStripeEvent(paid.payload, paid.signature, deps);
+    await handleStripeEvent(paid.payload, paid.signature, deps);
+    expect(receipt).toHaveBeenCalledTimes(1);
+    expect(receipt).toHaveBeenCalledWith(userId, "trip_pass");
+
+    const refund = signed(
+      event("charge.refunded", {
+        id: "ch_mail",
+        object: "charge",
+        payment_intent: "pi_cs_mail",
+        customer: null,
+      }),
+    );
+    await handleStripeEvent(refund.payload, refund.signature, deps);
+    expect(passesChanged).toHaveBeenCalledWith(userId);
   });
 });

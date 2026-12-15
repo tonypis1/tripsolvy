@@ -16,6 +16,7 @@ import {
 import { SignUpPrompt } from "@/components/app/SignUpPrompt";
 import { Button } from "@/components/ui/Button";
 import type { CityCode, LatLng } from "@/config/cities";
+import { track } from "@/lib/analytics";
 import {
   FALLBACK_NOW_DEFAULTS,
   NOW_DEFAULTS_KEY,
@@ -111,11 +112,16 @@ export function NowFlow({
       formArea.current?.querySelector<HTMLElement>("[type=submit]")?.focus();
   }, [view]);
 
+  useEffect(() => {
+    if (error) track("error_shown", { type: error, service: "now" });
+  }, [error]);
+
   async function search(choices: NowDefaults, origin: LatLng) {
     if (pending) return;
     setError(null);
     setPending(true);
     setLast(choices);
+    track("now_requested");
     try {
       let response: Response;
       try {
@@ -146,6 +152,12 @@ export function NowFlow({
           writeStoredNowDefaults(localStorage, choices, new Date());
         }
         focusNext.current = "heading";
+        if (answer.result.requestId !== null) {
+          track("now_proposal_shown", {
+            city: answer.result.city,
+            options: 2 + answer.result.spins.length,
+          });
+        }
         setView(
           answer.result.requestId === null
             ? { kind: "tooFew", suggestion: answer.result.suggestion }
@@ -154,6 +166,7 @@ export function NowFlow({
       } else if (answer.error === "no_credit" && actorKind === "anon") {
         focusNext.current = "heading";
         setView({ kind: "signUp" });
+        track("paywall_shown", { reason: "sign_up", service: "now" });
       } else if (
         answer.error === "no_credit" ||
         answer.error === "pass_other_city"
@@ -164,6 +177,7 @@ export function NowFlow({
           reason: answer.error,
           passCity: answer.passCity,
         });
+        track("paywall_shown", { reason: answer.error, service: "now" });
       } else {
         setError(
           response.status === 413 ? "too_large" : toNowErrorKey(answer.error),
@@ -175,9 +189,18 @@ export function NowFlow({
   }
 
   /** "Go": recorded once per request (the route is idempotent too); the link opens. */
-  function go(requestId: string, option: NowOption) {
+  function go(result: NowProposal, option: NowOption) {
+    const { requestId } = result;
     if (goSent.current.has(requestId)) return;
     goSent.current.add(requestId);
+    track("now_go", {
+      option:
+        option === result.primary
+          ? "primary"
+          : option === result.planB
+            ? "plan_b"
+            : "spin",
+    });
     void fetch(`/api/now/${requestId}/go`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -202,7 +225,7 @@ export function NowFlow({
             <SpinDeck
               result={view.result}
               headingRef={heading}
-              onGo={(option) => go(view.result.requestId, option)}
+              onGo={(option) => go(view.result, option)}
             />
             <FeedbackThumbs requestId={view.result.requestId} />
           </>

@@ -36,6 +36,9 @@ vi.mock("@/server/trips/now-defaults", () => ({ saveNowDefaults }));
 const recordRefusal = vi.fn(async () => {});
 vi.mock("@/server/quota/reserve", () => ({ recordRefusal }));
 vi.mock("@/server/quota/runtime", () => ({ getQuotaDeps: async () => ({}) }));
+// Emails run after the response (`after()`), outside a request here: recorded only.
+const afterEmail = vi.fn();
+vi.mock("@/server/email/runtime", () => ({ afterEmail }));
 
 const USER = {
   kind: "user" as const,
@@ -123,6 +126,11 @@ describe("POST /api/now", () => {
       actor: USER,
       locale: "it",
     });
+    // Task 20: the Trip Pass reminder is kept in step after the response.
+    expect(afterEmail).toHaveBeenCalledWith(
+      "pass reminder",
+      expect.any(Function),
+    );
   });
 
   it("an explicit valid locale wins", async () => {

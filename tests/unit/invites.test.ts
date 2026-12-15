@@ -415,7 +415,12 @@ describe("invites service (PGlite)", () => {
       sessionUserId: async () => "user_s",
       anonSessionId: async () => anonId,
     });
-    expect(asUser).toMatchObject({ kind: "user", inviteRedeemed: false });
+    // (A signed-in visitor with no app user yet: the invite redemption creates it.)
+    expect(asUser).toEqual({
+      kind: "signed-in",
+      clerkUserId: "user_s",
+      locale: "en",
+    });
 
     // Once merged into a user, the anonymous session no longer counts.
     const { userId } = await ensureUser("user_s", "en", db);

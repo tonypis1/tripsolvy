@@ -2,7 +2,13 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { publicEnv } from "@/env/public";
-import { applyConsent, track, type AnalyticsEvent } from "@/lib/analytics";
+import {
+  applyConsent,
+  track,
+  trackUnchecked,
+  type AnalyticsEvent,
+  type AnalyticsPropsFor,
+} from "@/lib/analytics";
 import {
   parseConsent,
   readConsentSnapshot,
@@ -65,10 +71,17 @@ export function AnalyticsProvider() {
   return null;
 }
 
-/** Fires one event when mounted: a tiny client island for static pages. */
-export function TrackView({ event }: { event: AnalyticsEvent }) {
+/** Fires one event when mounted: a tiny client island for server pages. */
+export function TrackView<E extends AnalyticsEvent>({
+  event,
+  props,
+}: {
+  event: E;
+  props?: AnalyticsPropsFor<E>;
+}) {
+  const key = JSON.stringify(props ?? null);
   useEffect(() => {
-    track(event);
-  }, [event]);
+    trackUnchecked(event, JSON.parse(key) ?? undefined);
+  }, [event, key]);
   return null;
 }

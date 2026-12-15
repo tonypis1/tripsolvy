@@ -229,6 +229,9 @@ export const entitlements = pgTable(
     // test mode and true in live mode.
     livemode: boolean("livemode"),
     stripeRef: text("stripe_ref"),
+    // Trip Pass only: the Resend id of the scheduled "pass expiring" email (Task 20),
+    // kept so it can be cancelled (revocation, opt-out, account deletion).
+    reminderEmailId: text("reminder_email_id"),
     createdAt: timestamptz("created_at").notNull().defaultNow(),
   },
   (table) => [

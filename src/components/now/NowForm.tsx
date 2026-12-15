@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { LocationExplainer } from "@/components/app/LocationExplainer";
+import { OfflineNotice } from "@/components/app/OfflineNotice";
 import { Button } from "@/components/ui/Button";
 import {
   LAUNCH_CITIES,
@@ -22,6 +23,7 @@ import {
 import { locatePoint } from "@/lib/geolocate";
 import type { NowDefaults } from "@/lib/now-defaults";
 import { useHydrated } from "@/lib/use-hydrated";
+import { useOnline } from "@/lib/use-online";
 import {
   NOW_BUDGETS,
   NOW_ENERGIES,
@@ -137,6 +139,8 @@ export function NowForm({
   const hydrated = useHydrated();
   const id = useId();
   const errorId = `${id}-error`;
+  const offlineId = `${id}-offline`;
+  const online = useOnline();
 
   const [intent, setIntent] = useState(initial.intent);
   const [budget, setBudget] = useState(initial.budget);
@@ -204,7 +208,7 @@ export function NowForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !online) return;
     setOwnError(null);
     if (mode === "area") {
       if (!area) {
@@ -395,9 +399,14 @@ export function NowForm({
         </p>
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" aria-disabled={busy}>
+        <Button
+          type="submit"
+          aria-disabled={busy || !online}
+          aria-describedby={online ? undefined : offlineId}
+        >
           {busy ? t("pending") : t("submit")}
         </Button>
+        {online ? null : <OfflineNotice id={offlineId} text={t("offline")} />}
         <p role="status" className="text-muted text-sm">
           {busy ? t("pending") : ""}
         </p>

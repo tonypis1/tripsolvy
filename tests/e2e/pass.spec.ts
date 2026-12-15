@@ -125,7 +125,7 @@ test.describe("Trip Pass purchase (stub, fake Stripe)", () => {
 
     // The fake Checkout lands on the pass page with the session id, as Stripe does.
     await expect(page).toHaveURL(
-      /\/it\/app\/pass\?checkout=success&session_id=cs_test_fake_/,
+      /\/it\/app\/pass\?checkout=success&product=trip_pass&session_id=cs_test_fake_/,
     );
     await expect(
       page.getByText(/^Pagamento di prova completato/),

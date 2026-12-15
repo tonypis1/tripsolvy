@@ -63,6 +63,8 @@ const serverSchema = z
     KV_REST_API_URL: z.string().min(1).optional(),
     KV_REST_API_TOKEN: z.string().min(1).optional(),
     CRON_SECRET: z.string().min(1).optional(),
+    // Sentry (Task 23): server and edge errors only. Unset means monitoring is off.
+    SENTRY_DSN: z.url().optional(),
     IP_HASH_SECRET: z.string().min(1).optional(),
     // Comma-separated list of recipients allowed to receive mail from previews.
     WAITLIST_EMAIL_ALLOWLIST: z.string().min(1).optional(),

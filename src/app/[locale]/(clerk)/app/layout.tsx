@@ -3,16 +3,19 @@ import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
+import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { AppHeader } from "@/components/app/AppHeader";
 import { BetaClosed } from "@/components/app/BetaClosed";
-import { AuthProvider } from "@/components/auth/AuthProvider";
+import { RegisterSw } from "@/components/app/RegisterSw";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
 import { getAppAccess } from "@/server/invites/gate";
 
-// The app is never indexed, whatever the page below sets.
+// The app is never indexed, whatever the page below sets. Only the app links the web
+// app manifest (Task 19), so the marketing pages do not fetch it.
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  manifest: "/manifest.webmanifest",
 };
 
 // The gate (rules in getAppAccess): open → app bar + page; closed → "beta is closed";
@@ -31,6 +34,8 @@ async function AppGate({
   return (
     <>
       <AppHeader locale={locale} anonymous={access.actor.kind === "anon"} />
+      <RegisterSw />
+      {access.justRedeemed ? <TrackView event="signup_completed" /> : null}
       {children}
     </>
   );
@@ -49,10 +54,8 @@ export default async function AppLayout({
   assertAppEnabled();
 
   return (
-    <AuthProvider locale={locale}>
-      <Suspense fallback={null}>
-        <AppGate locale={locale}>{children}</AppGate>
-      </Suspense>
-    </AuthProvider>
+    <Suspense fallback={null}>
+      <AppGate locale={locale}>{children}</AppGate>
+    </Suspense>
   );
 }

@@ -1,0 +1,1 @@
+ALTER TABLE "entitlements" ADD COLUMN "reminder_email_id" text;

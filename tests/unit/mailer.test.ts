@@ -443,3 +443,155 @@ describe("sendBudgetAlert", () => {
     expect(warn).toHaveBeenCalledTimes(1);
   });
 });
+
+// Task 20: the product emails (welcome, receipt, pass expiring, invite).
+describe("transactional emails", () => {
+  const appUrl = "https://example.com/it/app";
+
+  function fakeResendWithCancel() {
+    const { resend, send } = fakeResend();
+    const cancel = vi.fn(async (id: string) => ({ data: { id }, error: null }));
+    return { resend: { emails: { ...resend.emails, cancel } }, send, cancel };
+  }
+
+  const KEY_LINES = {
+    welcome: { en: "Your invite worked", it: "Il tuo invito ha funzionato" },
+    receipt: {
+      en: "Test purchase — no charge",
+      it: "Acquisto di prova — nessun addebito",
+    },
+    passExpiring: { en: "about 6 hours", it: "circa 6 ore" },
+    invite: { en: "The link is personal", it: "Il link è personale" },
+  } as const;
+
+  for (const locale of ["en", "it"] as const) {
+    it(`renders every template in ${locale} with its key line, a plain-text part and the sender`, async () => {
+      const { resend, send } = fakeResendWithCancel();
+      const mailer = createMailer(env({ VERCEL_ENV: "production" }), {
+        resend,
+      });
+      await mailer.sendWelcome({ to: "ada@example.com", locale, appUrl });
+      await mailer.sendReceipt({
+        to: "ada@example.com",
+        locale,
+        product: "trip_pass",
+        amountEur: 4.99,
+        appUrl,
+      });
+      await mailer.schedulePassExpiring({
+        to: "ada@example.com",
+        locale,
+        expiresAt: new Date("2027-01-10T12:00:00Z"),
+        city: "lisbon",
+        appUrl,
+        optOutUrl: "https://example.com/it/app/account/reminders",
+      });
+      await mailer.sendInvite({
+        to: "ada@example.com",
+        locale,
+        inviteUrl: "https://example.com/it/invite/ABCD-EFGH",
+      });
+      const payloads = send.mock.calls.map(
+        (call) => call[0] as unknown as Payload,
+      );
+      const keys = ["welcome", "receipt", "passExpiring", "invite"] as const;
+      keys.forEach((key, index) => {
+        const payload = payloads[index]!;
+        expect(payload.from).toBe(`${brand.name} <infots@tripsolvy.com>`);
+        expect(payload.html).toContain(`lang="${locale}"`);
+        expect(payload.html).toContain(KEY_LINES[key][locale]);
+        expect(payload.text).toContain(KEY_LINES[key][locale]);
+        expect(payload.text).not.toContain("<");
+      });
+      expect(payloads[3]!.html).toContain(
+        "https://example.com/it/invite/ABCD-EFGH",
+      );
+      expect(payloads[2]!.text).toContain(
+        "https://example.com/it/app/account/reminders",
+      );
+    });
+  }
+
+  it("schedules the pass reminder for expiry − 6 h and returns the Resend id", async () => {
+    const { resend, send } = fakeResendWithCancel();
+    const mailer = createMailer(env({ VERCEL_ENV: "production" }), { resend });
+    const id = await mailer.schedulePassExpiring({
+      to: "ada@example.com",
+      locale: "en",
+      expiresAt: new Date("2027-01-10T12:00:00Z"),
+      city: "paris",
+      appUrl,
+      optOutUrl: "https://example.com/en/app/account/reminders",
+    });
+    expect(id).toBe("id_1");
+    const payload = send.mock.calls[0]![0] as { scheduledAt?: string };
+    expect(payload.scheduledAt).toBe("2027-01-10T06:00:00.000Z");
+  });
+
+  it("cancels a scheduled email by id", async () => {
+    const { resend, cancel } = fakeResendWithCancel();
+    const mailer = createMailer(env({ VERCEL_ENV: "production" }), { resend });
+    await mailer.cancelScheduled("em_42");
+    expect(cancel).toHaveBeenCalledWith("em_42");
+  });
+
+  it("drops every product email to a non-allow-listed recipient on previews", async () => {
+    const { resend, send } = fakeResendWithCancel();
+    const warn = vi.fn();
+    const mailer = createMailer(
+      env({
+        VERCEL_ENV: "preview",
+        WAITLIST_EMAIL_ALLOWLIST: "founder@example.com",
+      }),
+      { resend, warn },
+    );
+    await mailer.sendWelcome({ to: "x@example.org", locale: "en", appUrl });
+    await mailer.sendReceipt({
+      to: "x@example.org",
+      locale: "en",
+      product: "check_pack",
+      amountEur: 2.99,
+      appUrl,
+    });
+    const id = await mailer.schedulePassExpiring({
+      to: "x@example.org",
+      locale: "en",
+      expiresAt: new Date("2027-01-10T12:00:00Z"),
+      city: null,
+      appUrl,
+      optOutUrl: "https://example.com/en/app/account/reminders",
+    });
+    await mailer.sendInvite({
+      to: "x@example.org",
+      locale: "en",
+      inviteUrl: "https://example.com/en/invite/X",
+    });
+    // Not sent: a local id, so the pass is not retried on every request.
+    expect(id).toMatch(/^local:/);
+    expect(send).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalledTimes(4);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("x@example.org");
+  });
+
+  it("the log transport records the product emails without scheduling anything", async () => {
+    const sent: SentEmail[] = [];
+    const mailer = createMailer(env({ EMAIL_TRANSPORT: "log" }), {
+      logSink: (msg) => {
+        sent.push(msg);
+      },
+    });
+    const id = await mailer.schedulePassExpiring({
+      to: "ada@example.com",
+      locale: "it",
+      expiresAt: new Date("2027-01-10T12:00:00Z"),
+      city: "rome",
+      appUrl,
+      optOutUrl: "https://example.com/it/app/account/reminders",
+    });
+    expect(id).toMatch(/^local:/);
+    expect(sent).toHaveLength(1);
+    // Cancelling a local id never calls Resend.
+    await mailer.cancelScheduled(id);
+    expect(sent[0]!.subject.length).toBeGreaterThan(5);
+  });
+});

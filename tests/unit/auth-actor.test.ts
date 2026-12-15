@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
 import { resolveActor } from "@/server/auth/actor";
 import { ensureUser } from "@/server/auth/ensure-user";
 import { entitlements, invites, users } from "@/server/db/schema";
@@ -71,35 +70,45 @@ describe("auth actor", () => {
     expect(await db.select().from(users)).toHaveLength(0);
   });
 
-  it("resolveActor creates the user on first sign-in and reports the invite state", async () => {
+  it("resolveActor creates no user on sign-in: a visitor without an app user is only signed in", async () => {
     const deps = {
       db,
       sessionUserId: async () => "user_b",
       locale: async () => "it" as const,
     };
-    const first = await resolveActor(deps);
-    expect(first).toMatchObject({
+    expect(await resolveActor(deps)).toEqual({
+      kind: "signed-in",
+      clerkUserId: "user_b",
+      locale: "it",
+    });
+    // The user row comes with the invite redemption (resolveAppAccess), not with the
+    // sign-in: a deleted account whose token is still valid is not recreated here.
+    expect(await db.select().from(users)).toHaveLength(0);
+    expect(await db.select().from(entitlements)).toHaveLength(0);
+  });
+
+  it("resolveActor reports an existing user and its invite state", async () => {
+    const deps = {
+      db,
+      sessionUserId: async () => "user_b",
+      locale: async () => "it" as const,
+    };
+    const { userId } = await ensureUser("user_b", "it", db);
+    expect(await resolveActor(deps)).toEqual({
       kind: "user",
+      userId,
       locale: "it",
       inviteRedeemed: false,
     });
-    // Signing in without an invite grants no credit.
-    expect(await db.select().from(entitlements)).toHaveLength(0);
 
-    const [row] = await db
-      .select()
-      .from(users)
-      .where(eq(users.clerkUserId, "user_b"));
     await db.insert(invites).values({
       codeHash: "h".repeat(64),
-      redeemedByUserId: row!.id,
+      redeemedByUserId: userId,
       redeemedAt: new Date(),
     });
-
-    const second = await resolveActor(deps);
-    expect(second).toMatchObject({
+    expect(await resolveActor(deps)).toMatchObject({
       kind: "user",
-      userId: row!.id,
+      userId,
       inviteRedeemed: true,
     });
   });

@@ -3,7 +3,8 @@
 import { Globe } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, type MouseEvent } from "react";
+import { clerkRoutesOpened } from "@/components/auth/ClerkMarker";
 import { Link, usePathname } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { track } from "@/lib/analytics";
@@ -11,6 +12,17 @@ import { useHydrated } from "@/lib/use-hydrated";
 
 const linkClass =
   "text-muted hover:text-text aria-[current=page]:bg-surface-2 aria-[current=page]:text-text focus-visible:outline-accent inline-flex min-h-11 items-center rounded-full px-3 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2";
+
+// A client navigation keeps the other language's tree mounted but hidden, and with it a
+// second Clerk provider that hangs the sign-up steps (see src/app/[locale]/(clerk)/layout.tsx).
+// So once Clerk has been opened in this tab, switching language reloads the page.
+function reloadIfClerkOpened(event: MouseEvent<HTMLAnchorElement>) {
+  const opensElsewhere =
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+  if (!clerkRoutesOpened() || opensElsewhere) return;
+  event.preventDefault();
+  window.location.assign(event.currentTarget.href);
+}
 
 function Links({
   locale,
@@ -43,7 +55,10 @@ function Links({
       onClick={
         target === locale
           ? undefined
-          : () => track("locale_switched", { to: target })
+          : (event) => {
+              track("locale_switched", { to: target });
+              reloadIfClerkOpened(event);
+            }
       }
       className={linkClass}
     >

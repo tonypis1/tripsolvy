@@ -24,6 +24,7 @@
     "admin:places": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/places.ts",
     "admin:stripe-setup": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/stripe-setup.ts",
     "admin:credits": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/credits.ts",
+    "admin:stats": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/stats.ts",
     "eval:check": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts check",
     "eval:now": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts now",
     "eval:all": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/eval/run.ts all"
@@ -33,6 +34,7 @@
     "@clerk/localizations": "4.29.5",
     "@clerk/nextjs": "7.12.2",
     "@neondatabase/serverless": "1.2.2",
+    "@sentry/nextjs": "^11.27.0",
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
     "@vercel/blob": "2.9.0",

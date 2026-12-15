@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { track } from "@/lib/analytics";
 
 export type BuyProduct = "trip_pass" | "check_pack" | "annual";
 
@@ -32,6 +33,7 @@ export function BuyButton({
   const [message, setMessage] = useState<string | null>(null);
 
   async function buy() {
+    track("checkout_started", { product });
     setBusy(true);
     setMessage(null);
     try {
