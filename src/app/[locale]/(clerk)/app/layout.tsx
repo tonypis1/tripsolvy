@@ -7,7 +7,6 @@ import { TrackView } from "@/components/analytics/AnalyticsProvider";
 import { AppHeader } from "@/components/app/AppHeader";
 import { BetaClosed } from "@/components/app/BetaClosed";
 import { RegisterSw } from "@/components/app/RegisterSw";
-import { AuthProvider } from "@/components/auth/AuthProvider";
 import { routing } from "@/i18n/routing";
 import { assertAppEnabled } from "@/server/app-enabled";
 import { getAppAccess } from "@/server/invites/gate";
@@ -55,10 +54,8 @@ export default async function AppLayout({
   assertAppEnabled();
 
   return (
-    <AuthProvider locale={locale}>
-      <Suspense fallback={null}>
-        <AppGate locale={locale}>{children}</AppGate>
-      </Suspense>
-    </AuthProvider>
+    <Suspense fallback={null}>
+      <AppGate locale={locale}>{children}</AppGate>
+    </Suspense>
   );
 }

@@ -2,7 +2,7 @@ import { routing } from "@/i18n/routing";
 
 // App-facing path segments that need a Clerk session context. "invite" is listed for the
 // invite page that ships with the invite gate. When another app-facing route appears,
-// extend this list and give it a layout with <AuthProvider>.
+// extend this list and put it under src/app/[locale]/(clerk), whose layout has <AuthProvider>.
 const APP_SEGMENTS = ["app", "sign-in", "sign-up", "invite"] as const;
 
 const CLERK_PATH = new RegExp(
