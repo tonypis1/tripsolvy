@@ -1,19 +1,34 @@
 // Cookie consent: the pure cookie format (shared with tests) plus a tiny
 // client-side store. Nothing here touches `document` at import time, so the
 // module is safe to import from server-rendered client components and tests.
-import "@/lib/zod-browser";
-import { z } from "zod";
+// No Zod here: this module is on every public page, and Zod is 31 KB of script.
 
 export const CONSENT_COOKIE = "ts_consent";
 export const CONSENT_MAX_AGE_DAYS = 182;
 
 export type Consent = { v: 1; analytics: boolean; decidedAt: string };
 
-const consentSchema = z.object({
-  v: z.literal(1),
-  analytics: z.boolean(),
-  decidedAt: z.iso.datetime(),
-});
+const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+
+function isIsoDateTime(value: unknown): value is string {
+  if (typeof value !== "string" || !ISO_UTC.test(value)) return false;
+  const time = Date.parse(value);
+  // Date.parse rolls 30 February over to March: the date part must survive.
+  return (
+    !Number.isNaN(time) &&
+    new Date(time).toISOString().slice(0, 10) === value.slice(0, 10)
+  );
+}
+
+/** The consent in a decoded cookie, without any unknown key, or null. */
+function toConsent(value: unknown): Consent | null {
+  if (typeof value !== "object" || value === null) return null;
+  const { v, analytics, decidedAt } = value as Record<string, unknown>;
+  if (v !== 1 || typeof analytics !== "boolean" || !isIsoDateTime(decidedAt)) {
+    return null;
+  }
+  return { v, analytics, decidedAt };
+}
 
 export function serializeConsent(c: Consent): string {
   return encodeURIComponent(
@@ -24,8 +39,7 @@ export function serializeConsent(c: Consent): string {
 export function parseConsent(raw: string | undefined): Consent | null {
   if (!raw) return null;
   try {
-    const result = consentSchema.safeParse(JSON.parse(decodeURIComponent(raw)));
-    return result.success ? result.data : null;
+    return toConsent(JSON.parse(decodeURIComponent(raw)));
   } catch {
     return null;
   }

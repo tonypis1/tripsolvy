@@ -25,7 +25,7 @@ export async function VoteSection({ locale }: { locale: string }) {
           <CityPhoto
             id="barcelona"
             alt={t("photos.barcelona")}
-            sizes="(min-width: 1024px) 1100px, 200vw"
+            sizes="(min-width: 1024px) 1100px, (min-width: 780px) 100vw, 780px"
           />
           <PhoneFrame className="absolute top-10 left-1/2 -translate-x-1/2 lg:top-14">
             <VoteSwipeMock

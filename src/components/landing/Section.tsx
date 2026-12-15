@@ -60,6 +60,9 @@ export function SectionLead({ children }: { children: ReactNode }) {
 // (see PHOTO_CREDITS) need an on-page credit wherever they are used: the
 // footer credits render on the home page only (HomeOnly), so outside the
 // landing use only CC0 photos or add the credits to that page.
+//
+// `sizes` is the width the photo is drawn at before `object-cover` crops it: the
+// larger of the box width and box height x the photo's aspect ratio.
 export function CityPhoto({
   id,
   alt,
@@ -81,6 +84,9 @@ export function CityPhoto({
       fill
       sizes={sizes}
       preload={preload}
+      // A preloaded photo is the largest element of the first screen: fetch it before
+      // the scripts and the other images.
+      fetchPriority={preload ? "high" : undefined}
       className={`object-cover ${className}`}
     />
   );

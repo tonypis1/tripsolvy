@@ -8,6 +8,7 @@ import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { HomeOnly } from "@/components/layout/HomeOnly";
 import { MAIN_ID } from "@/components/layout/SkipLink";
+import { publicEnv } from "@/env/public";
 
 // Only these namespaces are used by client components; the rest of the
 // messages stay on the server so the page payload stays small.
@@ -51,7 +52,10 @@ export async function SiteShell({
         }
       />
       <ConsentBanner />
-      <AnalyticsProvider />
+      <AnalyticsProvider
+        postHogKey={publicEnv.NEXT_PUBLIC_POSTHOG_KEY}
+        host={publicEnv.NEXT_PUBLIC_POSTHOG_HOST}
+      />
     </NextIntlClientProvider>
   );
 }
