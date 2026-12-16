@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { BETA } from "@/config/beta";
 import { brand } from "@/config/brand";
 import { LEGAL } from "@/config/legal";
 import { routing } from "@/i18n/routing";
@@ -9,12 +10,12 @@ import { LEGAL_SLUGS, getLegalDoc, renderLegalMarkdown } from "@/lib/legal";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 describe("LEGAL config", () => {
-  it("holds the founder-provided controller and is marked as reviewed by the lawyer (D35)", () => {
+  it("holds the founder-provided controller and is a draft until the lawyer reviews the beta texts", () => {
     expect(LEGAL).toEqual({
-      reviewedByLawyer: true,
+      reviewedByLawyer: false,
       controllerName: "Tony Pis",
       contactEmail: brand.supportEmail,
-      lastUpdated: "2026-12-06",
+      lastUpdated: "2026-12-16",
     });
   });
 });
@@ -60,7 +61,20 @@ describe("legal documents", () => {
       expect(html).toContain(LEGAL.controllerName);
       expect(html).toContain(brand.name);
       expect(html).toContain("garanteprivacy.it");
-      for (const vendor of ["Vercel", "Neon", "Resend", "Upstash", "PostHog"]) {
+      for (const vendor of [
+        "Vercel",
+        "Neon",
+        "Resend",
+        "Upstash",
+        "PostHog",
+        "Anthropic",
+        "Clerk",
+        "Stripe",
+        "Sentry",
+        "Google",
+        "MET Norway",
+        "OpenStreetMap",
+      ]) {
         expect(html).toContain(vendor);
       }
     });
@@ -73,9 +87,29 @@ describe("legal documents", () => {
         "ts_theme",
         "ts_now_defaults",
         "ph_",
+        "ts_anon",
+        "ts_invite",
+        "__client",
+        "__client_uat",
+        "__session",
+        "__cf_bm",
+        "_cfuvid",
+        "__clerk_environment",
+        "ts-offline-v1",
+        "ts-static-v1",
       ]) {
         expect(html).toContain(key);
       }
+    });
+
+    it(`${locale}: the terms state the configured end of the beta`, async () => {
+      const { html } = await getLegalDoc(locale, "terms");
+      expect(BETA.endsAt).not.toBeNull();
+      const end = new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "it-IT", {
+        dateStyle: "long",
+        timeZone: "Europe/Rome",
+      }).format(new Date(BETA.endsAt ?? 0));
+      expect(html).toContain(end);
     });
   }
 });

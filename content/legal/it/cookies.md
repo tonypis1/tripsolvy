@@ -2,14 +2,14 @@
 
 Ultimo aggiornamento: {lastUpdated}
 
-Questa pagina elenca tutti i cookie e tutti gli elementi salvati nel browser che {brand} usa su questo sito, a cosa servono e quanto durano. Completa l'[informativa privacy](/it/privacy).
+Questa pagina elenca tutti i cookie e tutti gli elementi salvati nel browser che {brand} usa su questo sito e nell'app, a cosa servono e quanto durano. Completa l'[informativa privacy](/it/privacy).
 
 ## Due tipi, e scegli tu
 
-- **Necessari:** servono a far funzionare il sito e a ricordare le tue scelte. Sono sempre attivi e non richiedono consenso.
-- **Statistiche:** contano le visite e alcune azioni, per aiutarci a migliorare il sito. Vengono impostati solo se accetti le statistiche nel banner dei cookie; prima di allora lo strumento di statistica non viene nemmeno caricato.
+- **Necessari:** servono a far funzionare il sito e l'app, a tenerli sicuri e a ricordare le tue scelte. Sono sempre attivi e non richiedono consenso.
+- **Statistiche:** contano le visite e alcune azioni, per aiutarci a migliorare il servizio. Vengono impostati solo se accetti le statistiche nel banner dei cookie; prima di allora lo strumento di statistica non viene nemmeno caricato.
 
-Rifiutare è facile quanto accettare, e puoi cambiare idea in qualsiasi momento da "Impostazioni cookie", in fondo a ogni pagina. Non usiamo cookie pubblicitari o di profilazione, né cookie di social network.
+Rifiutare è facile quanto accettare, e puoi cambiare idea in qualsiasi momento da "Impostazioni cookie", in fondo alle pagine del sito. Non usiamo cookie pubblicitari o di profilazione, né cookie di social network.
 
 ## Necessari
 
@@ -17,6 +17,33 @@ Rifiutare è facile quanto accettare, e puoi cambiare idea in qualsiasi momento 
 | ------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | `NEXT_LOCALE` | Cookie | Ricorda la lingua che hai scelto (italiano o inglese). Viene impostato quando cambi lingua o quando apri una pagina in una lingua diversa da quella del browser | 1 anno |
 | `ts_consent`  | Cookie | Ricorda la tua scelta sui cookie (statistiche sì o no) e quando l'hai fatta, così non te lo chiediamo a ogni pagina                                             | 6 mesi |
+
+## Necessari nell'app beta
+
+Vengono impostati solo se apri un invito o usi l'app.
+
+| Nome                            | Tipo              | A cosa serve                                                                                                                                                                                                           | Durata                                                         |
+| ------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `ts_invite`                     | Cookie            | Ricorda l'invito che hai aperto, per collegarlo al tuo account quando ti registri. È firmato, quindi non può essere alterato                                                                                           | 30 giorni                                                      |
+| `ts_anon`                       | Cookie            | Riconosce la tua sessione quando provi l'app senza account. Contiene un identificativo casuale e firmato                                                                                                               | 30 giorni                                                      |
+| `ts-offline-v1`, `ts-static-v1` | Cache del browser | Conservano una copia delle pagine "sei offline" e dei file fissi dell'app (codice, icone, immagini), così si apre più in fretta e ti avvisa se manca la connessione. Non contengono mai i tuoi dati o i tuoi risultati | Finché una nuova versione non li sostituisce o non li cancelli |
+
+## Necessari per l'accesso e la sicurezza
+
+Vengono impostati da Clerk, il fornitore che gestisce gli accessi, e dal suo fornitore Cloudflare, solo quando apri le pagine di accesso e registrazione o l'app. `<id>` indica un codice che identifica la nostra app.
+
+| Nome                                                  | Tipo                                       | A cosa serve                                                                                     | Durata                                                                          |
+| ----------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| `__client`                                            | Cookie, sul nostro sottodominio di accesso | Riconosce il tuo browser e mantiene attivo l'accesso                                             | Fino a 400 giorni                                                               |
+| `__client_uat`, `__client_uat_<id>`                   | Cookie                                     | Dicono all'app quando è cambiato l'ultima volta il tuo stato di accesso                          | Fino a 400 giorni                                                               |
+| `__session`, `__session_<id>`                         | Cookie                                     | Dimostrano che hai fatto l'accesso. Impostati solo dopo l'accesso                                | Il codice che contengono dura 60 secondi e si rinnova finché l'accesso è attivo |
+| `__refresh_<id>`                                      | Cookie                                     | Rinnova l'accesso senza chiederti un nuovo codice. Impostato solo dopo l'accesso                 | Finché non esci o l'accesso non scade                                           |
+| `__clerk_environment`                                 | Local storage                              | Conserva una copia delle impostazioni di accesso, così la pagina si apre più in fretta           | Finché non lo cancelli                                                          |
+| `__clerk_protect_pid`, `__clerk_protect_st:<dominio>` | Local storage                              | Aiutano a distinguere le persone dai programmi automatici e a proteggere gli account dagli abusi | Finché non li cancelli                                                          |
+| `__cf_bm`                                             | Cookie, sul nostro sottodominio di accesso | Impostato da Cloudflare per riconoscere il traffico automatico                                   | 30 minuti                                                                       |
+| `_cfuvid`                                             | Cookie, sul nostro sottodominio di accesso | Impostato da Cloudflare per applicare limiti al numero di richieste                              | Fino alla chiusura del browser                                                  |
+
+Il pagamento di prova si apre su una pagina di Stripe, che usa i propri cookie secondo la sua [cookie policy](https://stripe.com/cookies-policy/legal).
 
 ## Preferenze
 
