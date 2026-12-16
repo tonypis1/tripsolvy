@@ -1,3 +1,5 @@
+import { reportError } from "@/server/monitoring/report";
+
 // Scrubbed error logging. Error messages can echo emails, tokens, URLs or query
 // parameters, so only the error name and a short machine code (a SQLSTATE or a
 // Node error code, from the error or its cause) are ever written.
@@ -13,19 +15,28 @@ function codeOf(error: unknown): string | undefined {
   return undefined;
 }
 
+function nameOf(error: unknown): string {
+  return error instanceof Error && /^[A-Za-z]{1,40}$/.test(error.name)
+    ? error.name
+    : "UnknownError";
+}
+
 /** `TypeError` or `Error (57P01)`: safe to log. */
 export function describeError(error: unknown): string {
-  const name =
-    error instanceof Error && /^[A-Za-z]{1,40}$/.test(error.name)
-      ? error.name
-      : "UnknownError";
+  const name = nameOf(error);
   const code = codeOf(error);
   return code ? `${name} (${code})` : name;
 }
 
-/** Logs `[scope] what: ErrorName (CODE)` and nothing else from the error. */
+/**
+ * Logs `[scope] what: ErrorName (CODE)` and nothing else from the error. With Sentry on
+ * it is reported too, with the same text plus the stack frames. `what` must be fixed
+ * text, never user data.
+ */
 export function logError(scope: string, what: string, error: unknown): void {
-  console.error(`[${scope}] ${what}: ${describeError(error)}`);
+  const detail = describeError(error);
+  console.error(`[${scope}] ${what}: ${detail}`);
+  reportError(scope, what, { name: nameOf(error), detail, original: error });
 }
 
 /** Like `logError`, as a warning: something failed and a fallback took over. */

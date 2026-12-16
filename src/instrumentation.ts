@@ -9,12 +9,23 @@ export async function register() {
   if (!options) return;
   const Sentry = await import("@sentry/nextjs");
   Sentry.init(options);
+
+  // Errors the app handles itself (logError).
+  const { keepAlive, setErrorReporter } =
+    await import("@/server/monitoring/report");
+  setErrorReporter(({ scope, error, fingerprint }) => {
+    Sentry.captureException(error, { tags: { scope }, fingerprint });
+    keepAlive(Sentry.flush(2000));
+  });
 }
 
+// Errors nothing caught.
 export const onRequestError: Instrumentation.onRequestError = async (
   ...args
 ) => {
   if (!process.env.SENTRY_DSN) return;
   const Sentry = await import("@sentry/nextjs");
+  const { keepAlive } = await import("@/server/monitoring/report");
   Sentry.captureRequestError(...args);
+  keepAlive(Sentry.flush(2000));
 };
