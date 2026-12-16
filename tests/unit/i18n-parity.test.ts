@@ -626,6 +626,7 @@ describe("message parity", () => {
       "Paywall.signUp.cta",
       "Paywall.signUp.lead",
       "Paywall.signUp.title",
+      "Paywall.testCard",
       "Paywall.tripPass.detail",
       "Paywall.tripPass.name",
       "Pricing.annual1",

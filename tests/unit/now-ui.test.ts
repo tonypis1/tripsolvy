@@ -178,6 +178,18 @@ describe("PaywallPrompt for Now", () => {
     expect(html).not.toContain("Check Pack");
   });
 
+  it.each([
+    ["en", "Never a real card"],
+    ["it", "mai una carta vera"],
+  ] as const)("names the Stripe test card in %s", (locale, warning) => {
+    const html = render(
+      createElement(PaywallPrompt, { reason: "no_credit" }),
+      locale,
+    );
+    expect(html).toContain("4242 4242 4242 4242");
+    expect(html).toContain(warning);
+  });
+
   it("offers a pass for this city when the pass is for another one", () => {
     const html = render(
       createElement(PaywallPrompt, {

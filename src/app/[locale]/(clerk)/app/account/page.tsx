@@ -81,6 +81,9 @@ export default async function AccountPage({
     .where(eq(users.id, access.actor.userId))
     .limit(1);
   const { Account, Language } = await getMessages({ locale });
+  const footer = await getTranslations({ locale, namespace: "Footer" });
+  const link =
+    "focus-visible:outline-accent inline-flex min-h-11 items-center font-semibold underline underline-offset-4 focus-visible:outline-2";
 
   return (
     <Container className="py-10">
@@ -101,14 +104,19 @@ export default async function AccountPage({
             clerk={activeAuthMode(serverEnv) === "clerk"}
           />
         </NextIntlClientProvider>
-        <p>
-          <Link
-            href={`/${locale}/privacy`}
-            className="focus-visible:outline-accent font-semibold underline underline-offset-4 focus-visible:outline-2"
+        <div className="flex flex-col items-start gap-2">
+          {/* Same control as the site footer: ConsentBanner listens for it. */}
+          <button
+            type="button"
+            data-consent-open=""
+            className={`${link} cursor-pointer`}
           >
+            {footer("cookieSettings")}
+          </button>
+          <Link href={`/${locale}/privacy`} className={link}>
             {t("privacy")}
           </Link>
-        </p>
+        </div>
       </div>
     </Container>
   );

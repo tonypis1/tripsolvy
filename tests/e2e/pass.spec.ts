@@ -121,7 +121,19 @@ test.describe("Trip Pass purchase (stub, fake Stripe)", () => {
         name: "Hai finito i Now gratuiti",
       }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Acquista Trip Pass" }).click();
+    // Testers learn which card to use before the Checkout, never a real one.
+    const testCard = page.getByTestId("test-card");
+    await expect(testCard).toContainText("4242 4242 4242 4242");
+    await expect(testCard).toContainText("mai una carta vera");
+    const buy = page.getByRole("button", { name: "Acquista Trip Pass" });
+    await expect(buy).toHaveAccessibleDescription(/4242 4242 4242 4242/);
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await buy.click();
 
     // The fake Checkout lands on the pass page with the session id, as Stripe does.
     await expect(page).toHaveURL(

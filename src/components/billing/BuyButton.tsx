@@ -22,10 +22,13 @@ const REFUSALS: readonly string[] = [
 export function BuyButton({
   product,
   name,
+  describedBy,
 }: {
   product: BuyProduct;
   /** The product name, read after "Buy" by screen readers. */
   name: string;
+  /** Id of the test card notice, read with the button. */
+  describedBy: string;
 }) {
   const locale = useLocale();
   const t = useTranslations("Paywall");
@@ -68,6 +71,7 @@ export function BuyButton({
         onClick={buy}
         disabled={busy}
         aria-busy={busy}
+        aria-describedby={describedBy}
         className="disabled:cursor-wait disabled:opacity-60"
       >
         {t("buy")}
