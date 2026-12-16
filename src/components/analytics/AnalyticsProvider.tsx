@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useSyncExternalStore } from "react";
-import { publicEnv } from "@/env/public";
 import {
   applyConsent,
   track,
   trackUnchecked,
+  type AnalyticsConfig,
   type AnalyticsEvent,
   type AnalyticsPropsFor,
 } from "@/lib/analytics";
@@ -17,9 +17,9 @@ import {
 
 const serverSnapshot = () => null;
 
-const config = {
-  key: publicEnv.NEXT_PUBLIC_POSTHOG_KEY,
-  host: publicEnv.NEXT_PUBLIC_POSTHOG_HOST,
+type AnalyticsProviderProps = {
+  postHogKey: AnalyticsConfig["key"];
+  host: AnalyticsConfig["host"];
 };
 
 /**
@@ -28,9 +28,13 @@ const config = {
  * server components stay static:
  * - `data-track-cta="<location>"` on a link/button → cta_clicked { location }
  * - opening a FAQ <details id="faq-<id>"> → faq_opened { id }
- * Renders nothing.
+ * Renders nothing. The PostHog key and host come from the server as props: reading
+ * `publicEnv` here would ship its Zod schema to every page.
  */
-export function AnalyticsProvider() {
+export function AnalyticsProvider({
+  postHogKey,
+  host,
+}: AnalyticsProviderProps) {
   const raw = useSyncExternalStore(
     subscribeConsent,
     readConsentSnapshot,
@@ -39,8 +43,8 @@ export function AnalyticsProvider() {
 
   useEffect(() => {
     if (raw === null) return;
-    void applyConsent(parseConsent(raw), config);
-  }, [raw]);
+    void applyConsent(parseConsent(raw), { key: postHogKey, host });
+  }, [raw, postHogKey, host]);
 
   useEffect(() => {
     function onClick(event: MouseEvent) {

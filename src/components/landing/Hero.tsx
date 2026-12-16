@@ -91,7 +91,7 @@ export async function Hero({ locale }: { locale: string }) {
               <CityPhoto
                 id="rome"
                 alt={t("photos.rome")}
-                sizes="(min-width: 1024px) 1440px, 160vw"
+                sizes="(min-width: 1024px) 1440px, (min-width: 840px) 100vw, (min-width: 640px) 840px, 610px"
                 preload
               />
             </div>

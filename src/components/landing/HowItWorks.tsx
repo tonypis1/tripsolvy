@@ -41,7 +41,7 @@ export async function HowItWorks({ locale }: { locale: string }) {
           <CityPhoto
             id="lisbon"
             alt={t("photos.lisbon")}
-            sizes="(min-width: 1024px) 800px, 120vw"
+            sizes="(min-width: 1024px) 800px, 100vw"
           />
         </div>
       </div>

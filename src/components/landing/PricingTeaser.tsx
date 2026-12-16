@@ -76,7 +76,7 @@ export async function PricingTeaser({ locale }: { locale: "en" | "it" }) {
           <CityPhoto
             id="paris"
             alt={t("photos.paris")}
-            sizes="(min-width: 1024px) 900px, 120vw"
+            sizes="(min-width: 1024px) 900px, (min-width: 420px) 100vw, 420px"
           />
         </div>
       </div>

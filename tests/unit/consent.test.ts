@@ -37,6 +37,11 @@ describe("consent cookie", () => {
     expect(parseConsent(serializeConsent(rejected))).toEqual(rejected);
   });
 
+  it("drops unknown keys", () => {
+    const raw = encodeURIComponent(JSON.stringify({ ...consent, extra: "x" }));
+    expect(parseConsent(raw)).toEqual(consent);
+  });
+
   it("produces a cookie-safe value", () => {
     expect(serializeConsent(consent)).toMatch(/^[A-Za-z0-9%._~!*'()-]+$/);
   });
@@ -59,6 +64,16 @@ describe("consent cookie", () => {
       "no decision date",
       encodeURIComponent(JSON.stringify({ v: 1, analytics: true })),
     ],
+    ["JSON null", encodeURIComponent("null")],
+    ...[
+      "yesterday",
+      "2026-12-06",
+      "2026-13-06T10:00:00Z",
+      "2026-02-30T10:00:00Z",
+    ].map((decidedAt): [string, string] => [
+      `decision date of ${decidedAt}`,
+      encodeURIComponent(JSON.stringify({ ...consent, decidedAt })),
+    ]),
   ])("returns null for a %s value", (_label, raw) => {
     expect(parseConsent(raw)).toBeNull();
   });

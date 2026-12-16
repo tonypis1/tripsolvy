@@ -29,7 +29,7 @@ export async function WaitlistSection({ locale }: { locale: string }) {
             <CityPhoto
               id="amsterdam"
               alt={t("photos.amsterdam")}
-              sizes="(min-width: 1024px) 620px, 120vw"
+              sizes="(min-width: 1024px) 620px, 100vw"
             />
           </div>
           <div>
