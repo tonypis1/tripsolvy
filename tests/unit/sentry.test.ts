@@ -66,6 +66,89 @@ describe("scrubEvent", () => {
   });
 });
 
+describe("scrubEvent: paths and code locations", () => {
+  const uuid = "0f8fad5b-d9cb-469f-a165-70867728950e";
+  const code = "ABCDEFGHJKMNPQRSTVWXYZ2345";
+
+  it("never sends an invite code, wherever the path appears", () => {
+    const out = scrubEvent({
+      ...event(),
+      request: { method: "GET", url: `https://x.test/it/invite/${code}` },
+      transaction: `GET /it/invite/${code}`,
+      contexts: {
+        nextjs: {
+          request_path: `/it/invite/${code}?a=b`,
+          router_path: "/[locale]/invite/[code]",
+        },
+      },
+    })!;
+    expect(JSON.stringify(out)).not.toContain(code);
+    expect(out.request?.url).toBe("https://x.test/it/invite/[code]");
+    expect(out.transaction).toBe("GET /it/invite/[code]");
+    expect(out.contexts?.nextjs).toEqual({
+      request_path: "/it/invite/[code]",
+      router_path: "/[locale]/invite/[code]",
+    });
+  });
+
+  it("keeps the invite pages that carry no code", () => {
+    const url = "https://x.test/it/invite/start";
+    const out = scrubEvent({ ...event(), request: { url } })!;
+    expect(out.request?.url).toBe(url);
+  });
+
+  it("replaces record ids with [id]", () => {
+    const out = scrubEvent({
+      ...event(),
+      message: `row ${uuid.toUpperCase()} missing`,
+      request: { url: `https://x.test/en/s/${uuid}` },
+    })!;
+    expect(out.request?.url).toBe("https://x.test/en/s/[id]");
+    expect(out.message).toBe("row [id] missing");
+  });
+
+  it("drops the parameters of a failed database query", () => {
+    const out = scrubEvent({
+      ...event(),
+      exception: {
+        values: [
+          {
+            type: "Error",
+            value: "Failed query: select $1\nparams: Ada,Via Roma 1\n2",
+          },
+        ],
+      },
+    })!;
+    expect(out.exception?.values?.[0]?.value).toBe(
+      "Failed query: select $1\nparams: [removed]",
+    );
+  });
+
+  it("keeps file names with an @ readable, without local variables", () => {
+    const filename =
+      "/var/task/node_modules/.pnpm/next@16.4.6_react@19.3.1/node_modules/next/x.js";
+    const out = scrubEvent({
+      ...event(),
+      exception: {
+        values: [
+          {
+            type: "TypeError",
+            value: "for ada@example.com",
+            stacktrace: {
+              frames: [{ filename, lineno: 3, vars: { email: "a@b.it" } }],
+            },
+          },
+        ],
+      },
+    })!;
+    expect(out.exception?.values?.[0]).toEqual({
+      type: "TypeError",
+      value: "for [email]",
+      stacktrace: { frames: [{ filename, lineno: 3 }] },
+    });
+  });
+});
+
 describe("sentryOptions", () => {
   it("is null without a DSN, so nothing is initialised", () => {
     expect(sentryOptions({})).toBeNull();
