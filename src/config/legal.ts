@@ -4,10 +4,9 @@ import { brand } from "@/config/brand";
 // through placeholders). The controller name was given by the founder (D34);
 // never change it without the founder.
 export const LEGAL = {
-  // False while the lawyer has not approved the current texts: every legal page shows
-  // the draft banner. The Phase 1 texts were approved (D35); the closed-beta texts of
-  // 2026-12-17 are waiting for the review.
-  reviewedByLawyer: false,
+  // The lawyer approved the closed-beta texts of 2026-12-17 (D44). Set back to false
+  // when the legal texts change materially: the draft banner returns.
+  reviewedByLawyer: true,
   controllerName: "Tony Pis",
   contactEmail: brand.supportEmail,
   // ISO date of the last content change, shown on every legal page.
