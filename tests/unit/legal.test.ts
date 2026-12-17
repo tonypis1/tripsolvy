@@ -10,9 +10,9 @@ import { LEGAL_SLUGS, getLegalDoc, renderLegalMarkdown } from "@/lib/legal";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 describe("LEGAL config", () => {
-  it("holds the founder-provided controller and is a draft until the lawyer reviews the beta texts", () => {
+  it("holds the founder-provided controller and is marked as reviewed by the lawyer (D44)", () => {
     expect(LEGAL).toEqual({
-      reviewedByLawyer: false,
+      reviewedByLawyer: true,
       controllerName: "Tony Pis",
       contactEmail: brand.supportEmail,
       lastUpdated: "2026-12-17",
