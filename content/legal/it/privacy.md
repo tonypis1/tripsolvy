@@ -130,7 +130,7 @@ Per navigare sul sito non devi darci alcun dato personale. Senza un indirizzo em
 - **Foto di Check:** noi non le conserviamo. Se hai scelto di lasciarcene una, finché non elimini quel Check, la cronologia o l'account.
 - **Foto e richieste presso Anthropic:** fino a 30 giorni. Se i suoi sistemi di sicurezza segnalano un contenuto contrario alle sue regole d'uso, Anthropic può conservarlo fino a 2 anni, e i relativi punteggi di sicurezza fino a 7 anni.
 - **Account, cronologia, viaggi, pass e acquisti di prova:** finché non li elimini. Puoi eliminare una singola voce, tutta la cronologia o l'account.
-- **Uso senza account:** finché non lo elimini dalla pagina Cronologia e comunque non oltre la fine della beta.
+- **Uso senza account:** finché non lo elimini dalla pagina Cronologia e comunque non oltre 7 giorni dalla fine della beta.
 - **Verdetti condivisi:** la pagina funziona finché non interrompi la condivisione; i dati vengono cancellati insieme al Check da cui provengono.
 - **Dati conservati da Stripe in modalità di prova:** non vengono cancellati in automatico insieme al tuo account. Scrivici e li cancelleremo.
 - **Email che ti inviamo:** i log presso il nostro fornitore di email durano circa 30 giorni.

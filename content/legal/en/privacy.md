@@ -130,7 +130,7 @@ You do not have to give us any personal data to browse the website. Without an e
 - **Check photos:** not stored by us. If you chose to let us keep one, until you delete that Check, your history or your account.
 - **Photos and requests at Anthropic:** up to 30 days. If its safety systems flag content as a breach of its usage policy, Anthropic can keep it for up to 2 years, and the related safety scores for up to 7 years.
 - **Account, history, trips, passes and test purchases:** until you delete them. You can delete a single item, the whole history or the account.
-- **Use without an account:** until you delete it from the History page, and in any case no later than the end of the beta.
+- **Use without an account:** until you delete it from the History page, and in any case no later than 7 days after the end of the beta.
 - **Shared verdicts:** the page works until you stop sharing it; the data is deleted with the Check it comes from.
 - **Records held by Stripe in test mode:** they are not deleted automatically with your account. Write to us and we will delete them.
 - **Emails sent to you:** the logs at our email provider last about 30 days.
