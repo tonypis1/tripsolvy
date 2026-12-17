@@ -6,10 +6,10 @@ import { brand } from "@/config/brand";
 export const LEGAL = {
   // False while the lawyer has not approved the current texts: every legal page shows
   // the draft banner. The Phase 1 texts were approved (D35); the closed-beta texts of
-  // 2026-12-16 are waiting for the review.
+  // 2026-12-17 are waiting for the review.
   reviewedByLawyer: false,
   controllerName: "Tony Pis",
   contactEmail: brand.supportEmail,
   // ISO date of the last content change, shown on every legal page.
-  lastUpdated: "2026-12-16",
+  lastUpdated: "2026-12-17",
 } as const;

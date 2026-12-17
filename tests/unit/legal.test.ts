@@ -15,7 +15,7 @@ describe("LEGAL config", () => {
       reviewedByLawyer: false,
       controllerName: "Tony Pis",
       contactEmail: brand.supportEmail,
-      lastUpdated: "2026-12-16",
+      lastUpdated: "2026-12-17",
     });
   });
 });
