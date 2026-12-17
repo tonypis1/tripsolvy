@@ -768,6 +768,7 @@
       "cta": "Create an account"
     },
     "betaNoCharge": "beta — no real charge",
+    "testCard": "To pay, use the test card <number>4242 4242 4242 4242</number>, with any future date and any security code. Never a real card.",
     "tripPass": {
       "name": "Trip Pass",
       "detail": "{hours} hours from first use, in the city where you first use it, up to {requests} requests."

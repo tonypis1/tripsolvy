@@ -768,6 +768,7 @@
       "cta": "Crea un account"
     },
     "betaNoCharge": "beta — nessun addebito reale",
+    "testCard": "Per pagare usa la carta di prova <number>4242 4242 4242 4242</number>, con una data futura e un codice di sicurezza qualsiasi, mai una carta vera.",
     "tripPass": {
       "name": "Trip Pass",
       "detail": "{hours} ore dal primo uso, nella città in cui lo usi la prima volta, fino a {requests} richieste."

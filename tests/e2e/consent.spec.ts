@@ -432,6 +432,54 @@ test.describe("product events in the app", () => {
     expect(text).not.toContain("e2e_events_");
   });
 
+  test("a signed-in user withdraws analytics consent from the account page", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await interceptPostHog(context);
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "10.77.1.9" });
+    await context.addCookies([
+      {
+        name: "ts_test_user",
+        value: `e2e_withdraw_${process.pid}_${Date.now()}`,
+        url: baseURL!,
+      },
+    ]);
+    const created = await page.request.post("/api/test/invites");
+    const { code } = (await created.json()) as { code: string };
+    await page.goto(`/en/invite/${code}`);
+    await expect(page).toHaveURL(/\/en\/app$/);
+    await page.goto("/en/app/account");
+    await waitForHydration(page);
+    await banner(page).getByRole("button", { name: en.Consent.accept }).click();
+    await expect(banner(page)).toHaveCount(0);
+
+    // Next to the other account settings, not only in the site footer.
+    const opener = page
+      .getByRole("main")
+      .getByRole("button", { name: en.Footer.cookieSettings });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    ).toBe(true);
+    await opener.click();
+    const dialog = page.getByRole("dialog", { name: en.Consent.settingsTitle });
+    const analytics = dialog.getByRole("switch", {
+      name: en.Consent.analyticsTitle,
+    });
+    await expect(analytics).toBeChecked();
+    await analytics.uncheck();
+    await dialog.getByRole("button", { name: en.Consent.save }).click();
+    await expect(dialog).toBeHidden();
+    const cookie = (await context.cookies()).find(
+      (c) => c.name === "ts_consent",
+    );
+    await expect(opener).toBeFocused();
+    expect(decodeURIComponent(cookie!.value)).toContain('"analytics":false');
+  });
+
   test("after Reject, the same Check sends nothing to PostHog", async ({
     page,
     context,

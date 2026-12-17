@@ -16,6 +16,12 @@ const getPurgeDeps = vi.fn(
 );
 vi.mock("@/server/waitlist/runtime", () => ({ getPurgeDeps }));
 
+const purgeAnonymousUse = vi.fn(async () => 2);
+vi.mock("@/server/anon/purge", () => ({ purgeAnonymousUse }));
+vi.mock("@/server/anon/runtime", () => ({
+  getAnonPurgeDeps: async () => ({}),
+}));
+
 const call = async (authorization?: string) => {
   const { GET } = await import("@/app/api/cron/waitlist-purge/route");
   const headers = new Headers();
@@ -29,6 +35,7 @@ describe("GET /api/cron/waitlist-purge", () => {
   beforeEach(() => {
     deleteUnconfirmedCreatedBefore.mockClear();
     getPurgeDeps.mockClear();
+    purgeAnonymousUse.mockClear();
   });
 
   it("returns 401 without a bearer token and purges nothing", async () => {
@@ -36,6 +43,7 @@ describe("GET /api/cron/waitlist-purge", () => {
     expect(response.status).toBe(401);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(deleteUnconfirmedCreatedBefore).not.toHaveBeenCalled();
+    expect(purgeAnonymousUse).not.toHaveBeenCalled();
   });
 
   it("returns 401 with a wrong bearer token", async () => {
@@ -45,11 +53,14 @@ describe("GET /api/cron/waitlist-purge", () => {
     expect(deleteUnconfirmedCreatedBefore).not.toHaveBeenCalled();
   });
 
-  it("purges pending rows older than 7 days and returns the count", async () => {
+  it("purges pending rows older than 7 days and anonymous use, and returns the counts", async () => {
     const response = await call("Bearer s3cret-value");
     expect(response.status).toBe(200);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
-    expect(await response.json()).toEqual({ deleted: 3 });
+    expect(await response.json()).toEqual({
+      deleted: 3,
+      anonymousSessions: 2,
+    });
     expect(deleteUnconfirmedCreatedBefore).toHaveBeenCalledWith(
       new Date("2026-12-04T03:00:00.000Z"),
     );
@@ -64,6 +75,17 @@ describe("GET /api/cron/waitlist-purge", () => {
     expect(response.status).toBe(500);
     const logged = JSON.stringify(error.mock.calls);
     expect(logged).toContain("08006");
+    // One failing purge never holds back the other.
+    expect(purgeAnonymousUse).toHaveBeenCalledOnce();
+    error.mockRestore();
+  });
+
+  it("answers 500 when only the anonymous purge fails, after the waitlist purge ran", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    purgeAnonymousUse.mockRejectedValueOnce(new Error("db down"));
+    const response = await call("Bearer s3cret-value");
+    expect(response.status).toBe(500);
+    expect(deleteUnconfirmedCreatedBefore).toHaveBeenCalledOnce();
     error.mockRestore();
   });
 });

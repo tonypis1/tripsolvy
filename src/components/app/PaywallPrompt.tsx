@@ -1,5 +1,5 @@
 import { useLocale, useTranslations } from "next-intl";
-import type { Ref } from "react";
+import { useId, type Ref } from "react";
 import { BuyButton, type BuyProduct } from "@/components/billing/BuyButton";
 import type { CityCode } from "@/config/cities";
 import { FAIR_USE, PRICES } from "@/config/pricing";
@@ -83,10 +83,14 @@ export function PaywallPrompt({
   );
 }
 
-/** The product cards with their price, limits, the beta notice and a buy button. */
+/**
+ * The product cards with their price, limits, the beta notice and a buy button, after
+ * the test card to use in the Checkout (also read with each buy button).
+ */
 export function ProductCards({ products }: { products: readonly Product[] }) {
   const locale = useLocale() === "it" ? "it" : "en";
   const t = useTranslations("Paywall");
+  const testCardId = useId();
   const details: Record<
     Product,
     { name: string; price: string; detail: string }
@@ -116,30 +120,47 @@ export function ProductCards({ products }: { products: readonly Product[] }) {
   };
 
   return (
-    <ul className="flex flex-col gap-4">
-      {products.map((product) => {
-        const item = details[product];
-        return (
-          <li
-            key={product}
-            className="bg-surface flex flex-col gap-3 rounded-2xl p-5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-              <h3 className="font-heading text-lg font-extrabold">
-                {item.name}
-              </h3>
-              <p className="font-heading text-lg font-extrabold">
-                {item.price}
+    <div className="flex flex-col gap-4">
+      <p
+        id={testCardId}
+        data-testid="test-card"
+        className="bg-surface-2 rounded-2xl p-4 font-semibold"
+      >
+        {t.rich("testCard", {
+          number: (chunks) => (
+            <span className="whitespace-nowrap">{chunks}</span>
+          ),
+        })}
+      </p>
+      <ul className="flex flex-col gap-4">
+        {products.map((product) => {
+          const item = details[product];
+          return (
+            <li
+              key={product}
+              className="bg-surface flex flex-col gap-3 rounded-2xl p-5"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <h3 className="font-heading text-lg font-extrabold">
+                  {item.name}
+                </h3>
+                <p className="font-heading text-lg font-extrabold">
+                  {item.price}
+                </p>
+              </div>
+              <p>{item.detail}</p>
+              <p className="text-muted text-sm font-semibold">
+                {t("betaNoCharge")}
               </p>
-            </div>
-            <p>{item.detail}</p>
-            <p className="text-muted text-sm font-semibold">
-              {t("betaNoCharge")}
-            </p>
-            <BuyButton product={CHECKOUT_PRODUCT[product]} name={item.name} />
-          </li>
-        );
-      })}
-    </ul>
+              <BuyButton
+                product={CHECKOUT_PRODUCT[product]}
+                name={item.name}
+                describedBy={testCardId}
+              />
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
