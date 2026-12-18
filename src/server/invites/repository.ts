@@ -13,6 +13,18 @@ export type InviteRepository = {
     emails: string[],
   ): Promise<{ id: string; email: string; locale: WaitlistLocale }[]>;
   insertInvite(codeHash: string, waitlistId: string | null): Promise<void>;
+  /** The waitlist ids among these that already hold an invite (in any state). */
+  findInvitedWaitlistIds(waitlistIds: string[]): Promise<Set<string>>;
+  /**
+   * Inserts the invite only when the waitlist row holds none yet. False when it does
+   * (for example a second send run started at the same time).
+   */
+  insertInviteIfNone(codeHash: string, waitlistId: string): Promise<boolean>;
+  /**
+   * Removes an invite whose email was never delivered: only while it is unredeemed and
+   * has no anonymous session. True when a row was removed.
+   */
+  deleteUnusedInvite(codeHash: string): Promise<boolean>;
   findInvite(
     codeHash: string,
   ): Promise<{ id: string; revoked: boolean; redeemed: boolean } | null>;
@@ -62,6 +74,39 @@ export function createInviteRepository(db: Db): InviteRepository {
 
     async insertInvite(codeHash, waitlistId) {
       await db.insert(invites).values({ codeHash, waitlistId });
+    },
+
+    async findInvitedWaitlistIds(waitlistIds) {
+      if (waitlistIds.length === 0) return new Set();
+      const rows = await db
+        .selectDistinct({ waitlistId: invites.waitlistId })
+        .from(invites)
+        .where(inArray(invites.waitlistId, waitlistIds));
+      return new Set(rows.map((row) => row.waitlistId!));
+    },
+
+    async insertInviteIfNone(codeHash, waitlistId) {
+      const result = (await db.execute(sql`
+        insert into invites (code_hash, waitlist_id)
+        select ${codeHash}, ${waitlistId}
+        where not exists (select 1 from invites where waitlist_id = ${waitlistId})
+        returning id
+      `)) as unknown as Rows<{ id: string }>;
+      return result.rows.length > 0;
+    },
+
+    async deleteUnusedInvite(codeHash) {
+      const rows = await db
+        .delete(invites)
+        .where(
+          and(
+            eq(invites.codeHash, codeHash),
+            isNull(invites.redeemedByUserId),
+            sql`not exists (select 1 from anon_sessions where anon_sessions.invite_id = ${invites.id})`,
+          ),
+        )
+        .returning({ id: invites.id });
+      return rows.length > 0;
     },
 
     async findInvite(codeHash) {

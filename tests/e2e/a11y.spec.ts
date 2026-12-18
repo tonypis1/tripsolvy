@@ -14,6 +14,8 @@ const PATHS = [
   "/en/app",
   "/it/app",
   "/en/app/now",
+  "/en/app/check",
+  "/it/app/pass",
   "/it/app/history",
   "/it/how-we-calculate",
   "/it/invite",
@@ -25,11 +27,16 @@ const PATHS = [
 // "/en/app" is the home of a user whose invite is redeemed; "/it/app" is the
 // "beta is closed" screen of a user without one ("/it/invite" is the same screen
 // for an invite link that does not open; "/en/invite/start" is where a valid link
-// lands; "/en/app/now" is the Now form and "/it/app/history" the (empty) history of
-// an invited user; "/it/app/account" is the account page of an invited user).
+// lands; "/en/app/now" is the Now form, "/en/app/check" the Check form,
+// "/it/app/pass" the passes and purchases page and "/it/app/history" the (empty)
+// history of an invited user; "/it/app/account" is the account page of an invited
+// user). The shared verdict page /{locale}/s/{id} needs a real verdict: it is audited
+// in share.spec.ts.
 const INVITED_PATHS = new Set([
   "/en/app",
   "/en/app/now",
+  "/en/app/check",
+  "/it/app/pass",
   "/it/app/history",
   "/it/app/account",
 ]);
