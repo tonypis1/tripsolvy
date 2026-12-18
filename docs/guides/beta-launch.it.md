@@ -101,6 +101,8 @@ Hai deciso di scrivere a **tutti gli iscritti confermati**, invitati o no (decis
 
 L'avviso va anche a chi si è iscritto dopo il 17 dicembre: lo script prende tutti i confermati del momento.
 
+**Prima prova fatta il 19/12/2026:** con il tuo OK, l'avviso è partito ai 3 indirizzi confermati di quel momento, tutti tuoi, per provare Resend in produzione. Questi 3 non lo riceveranno più. Il giorno degli inviti lo stesso comando lo manda solo ai nuovi iscritti.
+
 **1. Prova a vuoto.** Lancio:
 
 ```powershell
