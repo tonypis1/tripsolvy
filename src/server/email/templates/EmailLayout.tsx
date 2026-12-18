@@ -26,6 +26,8 @@ export type EmailLayoutProps = {
   title: string;
   /** Body paragraphs, in order. */
   paragraphs: string[];
+  /** Plain links listed under the paragraphs, as "label: url" (the beta notice). */
+  links?: { label: string; url: string }[];
   button?: { label: string; url: string; fallback: string };
   /** Small print under the button (why you got it, a closing line). */
   notes?: string[];
@@ -40,6 +42,7 @@ export function EmailLayout({
   preheader,
   title,
   paragraphs,
+  links = [],
   button,
   notes = [],
   link,
@@ -85,6 +88,20 @@ export function EmailLayout({
               }}
             >
               {paragraph}
+            </Text>
+          ))}
+          {links.map((item) => (
+            <Text
+              key={item.url}
+              style={{ fontSize: "16px", lineHeight: "1.5", margin: "0 0 8px" }}
+            >
+              {`${item.label}: `}
+              <Link
+                href={item.url}
+                style={{ color: accent, wordBreak: "break-all" }}
+              >
+                {item.url}
+              </Link>
             </Text>
           ))}
           {button ? (

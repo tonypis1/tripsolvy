@@ -338,6 +338,19 @@
       "button": "Start with your invite",
       "personal": "The link is personal: please don't share it.",
       "why": "You got this email because you joined the {brand} waitlist."
+    },
+    "betaNotice": {
+      "subject": "{brand}: the closed beta is opening, and our privacy notice changed",
+      "preheader": "Updated privacy notice, terms and cookie policy.",
+      "title": "The {brand} beta is opening",
+      "intro": "You are on the {brand} waitlist. We are opening a free closed beta of the app, by invitation only.",
+      "round": "Not everyone gets an invite in this first round. If you don't get one, you stay on the waitlist.",
+      "changes": "For the beta we updated our privacy notice, terms and cookie policy on {date}. They now also cover app accounts, the AI answers and the photos you choose to check. Please read them:",
+      "privacy": "Privacy notice",
+      "terms": "Terms of use",
+      "cookies": "Cookie policy",
+      "leave": "To leave the waitlist, reply to this email.",
+      "why": "We promised to email everyone on the waitlist about important changes to how we use data. That is the only reason for this email."
     }
   },
   "Waitlist": {
