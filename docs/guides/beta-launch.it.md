@@ -33,11 +33,11 @@ Google non serve più: i luoghi di Now vengono da OpenStreetMap (decisioni D41, 
 
 **Ancora aperto:** `SENTRY_DSN` per Production, cioè la segnalazione degli errori. Non blocca l'apertura: senza Sentry l'app funziona, ma gli errori si vedono solo nei log di Vercel. È seguito in una sessione a parte.
 
-## Passo 4 - Migrazioni del database ⏳ manca la 0008
+## Passo 4 - Migrazioni del database ✅ fatto
 
-Le prime 8 modifiche al database (`drizzle/0000` … `0007`) sono applicate sul ramo di produzione di Neon. Controllato il 18/12/2026.
+Tutte le 9 modifiche al database (`drizzle/0000` … `0008`) sono applicate sul ramo di produzione di Neon.
 
-**Da fare prima dell'avviso (Passo 8b):** la modifica `drizzle/0008_waitlist_notices.sql`. Aggiunge solo una tabella nuova, `waitlist_notices`, dove lo script segna a chi ha già mandato l'avviso. Non tocca i dati che ci sono. La applico solo con il tuo OK, prima sul ramo di prova di Neon e poi su quello di produzione.
+La `0008` (19/12/2026, con il tuo OK, prima su un ramo di prova e poi in produzione) aggiunge solo la tabella `waitlist_notices`, dove lo script segna a chi ha già mandato l'avviso. Non ha toccato i dati che c'erano.
 
 ## Passo 5 - App accesa in produzione ✅ fatto
 
@@ -191,8 +191,7 @@ Ogni giorno per i primi due giorni controllo e ti mando un riassunto:
 - [x] OK del legale (D44)
 - [x] Fine beta: 31 gennaio 2027
 - [x] Chiavi di produzione su Vercel (Sentry facoltativo, ancora da attivare)
-- [x] Migrazioni 0000-0007 in produzione
-- [ ] Migrazione 0008 (avvisi) in produzione, con il tuo OK
+- [x] Migrazioni 0000-0008 in produzione
 - [x] App accesa in produzione
 - [x] Prova con il tuo invito (manca la prova dell'email di invito)
 - [ ] Circa 50 persone iscritte e confermate in lista d'attesa
