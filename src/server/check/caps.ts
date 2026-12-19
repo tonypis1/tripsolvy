@@ -1,4 +1,4 @@
-import type { CityCode } from "@/config/cities";
+import { hasPriceRef, type CityCode } from "@/config/cities";
 import {
   CONFIDENCES,
   FULL_SUPPORT_TYPES,
@@ -15,7 +15,8 @@ function lower(confidence: Confidence): Confidence {
  * Server-side confidence caps (design §9), applied over whatever the model said:
  * - a photo type without full support (anything but menu, receipt, taxi quote) is
  *   "beta" and capped at `low`;
- * - city `other` (no curated dataset) is capped at `low`;
+ * - a city without a curated dataset (`other`, and launch cities listed in
+ *   `CITIES_WITHOUT_PRICE_REF`, such as Colmar) is capped at `low`;
  * - items without a reference value (`matchedRatio` < 1: not every item matched a key of
  *   the city dataset) lower the confidence by one level.
  */
@@ -27,7 +28,7 @@ export function applyCaps(
   const beta = !(FULL_SUPPORT_TYPES as readonly string[]).includes(
     out.photoType,
   );
-  if (beta || city === "other") return { confidence: "low", beta };
+  if (beta || !hasPriceRef(city)) return { confidence: "low", beta };
   const confidence = matchedRatio < 1 ? lower(out.confidence) : out.confidence;
   return { confidence, beta };
 }

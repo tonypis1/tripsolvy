@@ -180,10 +180,10 @@ export async function cityRefreshStats(db: Db): Promise<CityRefreshStats[]> {
 
 /**
  * A city not refreshed for longer than this is overdue: the healthy rotation (one city
- * a day, five cities) refreshes each one every five days, plus a margin for the cron's
+ * a day, seven cities) refreshes each one every seven days, plus a margin for the cron's
  * start time inside its hour.
  */
-export const REFRESH_OVERDUE_MS = 6 * 86_400_000;
+export const REFRESH_OVERDUE_MS = 8 * 86_400_000;
 const DAY_MS = 86_400_000;
 
 /**

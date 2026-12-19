@@ -558,6 +558,8 @@
       "barcelona": "Barcelona",
       "lisbon": "Lisbon",
       "amsterdam": "Amsterdam",
+      "strasbourg": "Strasbourg",
+      "colmar": "Colmar",
       "other": "Somewhere else"
     },
     "context": {

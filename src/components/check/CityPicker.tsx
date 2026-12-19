@@ -14,7 +14,7 @@ const field =
 type LocationState = "idle" | "explaining" | "locating" | "found" | "failed";
 
 /**
- * The 5 launch cities and "other". With no city yet (`value` ""), the list starts on an
+ * The launch cities and "other". With no city yet (`value` ""), the list starts on an
  * empty "Choose the city" option and the form asks for one before sending. The location
  * button first shows the explainer; the browser is asked for the position only after
  * the user agrees, and only the resulting city is kept (never the coordinates).

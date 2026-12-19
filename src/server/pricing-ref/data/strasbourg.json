@@ -1,0 +1,493 @@
+{
+  "city": "strasbourg",
+  "currency": "EUR",
+  "taxi": {
+    "flagFallEur": 4.48,
+    "perKmEur": 1.3,
+    "nightSurchargeEur": null,
+    "source": "https://www.service-public.gouv.fr/particuliers/vosdroits/F34349",
+    "checkedAt": "2026-12-19"
+  },
+  "items": [
+    {
+      "key": "espresso_bar",
+      "label": {
+        "en": "Espresso at the counter (traditional café to specialty coffee bar)",
+        "it": "Caffè espresso al banco (dal bar tradizionale al caffè specialty)"
+      },
+      "unit": "cup",
+      "minEur": 1.8,
+      "maxEur": 4,
+      "source": "https://eurovistatrips.com/fr/meilleur-espresso-strasbourg-2026-guide-local/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "cappuccino_bar",
+      "label": {
+        "en": "Cappuccino",
+        "it": "Cappuccino"
+      },
+      "unit": "cup",
+      "minEur": 2,
+      "maxEur": 5,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "water_bottle_restaurant",
+      "label": {
+        "en": "Bottled water 0.33 l at a restaurant",
+        "it": "Acqua in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 1,
+      "maxEur": 3,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "water_bottle_supermarket",
+      "label": {
+        "en": "Bottled water 1.5 l at a supermarket",
+        "it": "Acqua in bottiglia 1,5 l al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 0.2,
+      "maxEur": 0.9,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "soft_drink_restaurant",
+      "label": {
+        "en": "Soft drink 0.33 l at a restaurant",
+        "it": "Bibita analcolica 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 2,
+      "maxEur": 4,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "beer_draft_restaurant",
+      "label": {
+        "en": "Draught beer 0.5 l",
+        "it": "Birra alla spina 0,5 l"
+      },
+      "unit": "glass",
+      "minEur": 4.4,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "beer_imported_bottle_restaurant",
+      "label": {
+        "en": "Imported beer 0.33 l bottle at a restaurant",
+        "it": "Birra d'importazione in bottiglia 0,33 l al ristorante"
+      },
+      "unit": "bottle",
+      "minEur": 3.5,
+      "maxEur": 8,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "wine_bottle_supermarket",
+      "label": {
+        "en": "Bottle of wine (mid-range) at a supermarket",
+        "it": "Bottiglia di vino (fascia media) al supermercato"
+      },
+      "unit": "bottle",
+      "minEur": 4.12,
+      "maxEur": 8.48,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "meal_inexpensive_restaurant",
+      "label": {
+        "en": "Meal at an inexpensive restaurant",
+        "it": "Pasto in un ristorante economico"
+      },
+      "unit": "meal",
+      "minEur": 10,
+      "maxEur": 20,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "meal_midrange_two_people",
+      "label": {
+        "en": "Three-course meal for two at a mid-range restaurant",
+        "it": "Cena di tre portate per due in un ristorante di fascia media"
+      },
+      "unit": "meal for two",
+      "minEur": 45,
+      "maxEur": 100,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "fast_food_combo",
+      "label": {
+        "en": "Fast-food combo meal",
+        "it": "Menù fast food"
+      },
+      "unit": "meal",
+      "minEur": 11,
+      "maxEur": 13,
+      "source": "https://www.numbeo.com/cost-of-living/in/Strasbourg",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "transit_single",
+      "label": {
+        "en": "CTS tram or bus single ticket (1 hour; 2.50 bought on board the bus)",
+        "it": "Biglietto singolo CTS tram o bus (1 ora; 2,50 se comprato a bordo del bus)"
+      },
+      "unit": "ticket",
+      "minEur": 1.9,
+      "maxEur": 2.5,
+      "source": "https://cts-strasbourg.eu/en/buy/our-tickets/occasional-tickets/single-ticket/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "transit_24h",
+      "label": {
+        "en": "CTS 24h Solo ticket (bus and tram)",
+        "it": "Biglietto CTS 24h Solo (bus e tram)"
+      },
+      "unit": "ticket",
+      "minEur": 4.6,
+      "maxEur": 4.6,
+      "source": "https://cts-strasbourg.eu/en/buy/our-tickets/occasional-tickets/24h-solo/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "transit_10_trips",
+      "label": {
+        "en": "CTS pack of 10 single trips",
+        "it": "Carnet CTS da 10 corse singole"
+      },
+      "unit": "pack",
+      "minEur": 17.1,
+      "maxEur": 17.1,
+      "source": "https://cts-strasbourg.eu/en/buy/our-tickets/occasional-tickets/single-ticket/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "boat_tour_long",
+      "label": {
+        "en": "Batorama boat tour, long tour, full price",
+        "it": "Giro in battello Batorama, percorso lungo, intero"
+      },
+      "unit": "ticket",
+      "minEur": 16.2,
+      "maxEur": 16.2,
+      "source": "https://batorama.com/en/open-ticket",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "boat_tour_short",
+      "label": {
+        "en": "Batorama boat tour, short tour, full price",
+        "it": "Giro in battello Batorama, percorso breve, intero"
+      },
+      "unit": "ticket",
+      "minEur": 12.5,
+      "maxEur": 12.5,
+      "source": "https://batorama.com/en/open-ticket",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "city_museum_ticket",
+      "label": {
+        "en": "Strasbourg city museum ticket, full price (e.g. Fine Arts, Alsatian Museum, Œuvre Notre-Dame)",
+        "it": "Biglietto di un museo civico di Strasburgo, intero (es. Belle Arti, Museo Alsaziano, Œuvre Notre-Dame)"
+      },
+      "unit": "ticket",
+      "minEur": 9,
+      "maxEur": 9,
+      "source": "https://www.strasbourg.eu/web/musees-en/price",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "tarte_flambee_restaurant",
+      "label": {
+        "en": "Tarte flambée (flammekueche) at a winstub or restaurant",
+        "it": "Tarte flambée (flammekueche) in una winstub o al ristorante"
+      },
+      "unit": "dish",
+      "minEur": 10,
+      "maxEur": 14,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "tarte_flambee_all_you_can_eat",
+      "label": {
+        "en": "All-you-can-eat tarte flambée evening",
+        "it": "Serata di tarte flambée a volontà"
+      },
+      "unit": "person",
+      "minEur": 15,
+      "maxEur": 20,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "choucroute_garnie",
+      "label": {
+        "en": "Choucroute garnie (sauerkraut with meats) at a restaurant",
+        "it": "Choucroute garnie (crauti con carni) al ristorante"
+      },
+      "unit": "dish",
+      "minEur": 18,
+      "maxEur": 26,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "baeckeoffe",
+      "label": {
+        "en": "Baeckeoffe (Alsatian meat and potato stew) at a restaurant",
+        "it": "Baeckeoffe (stufato alsaziano di carne e patate) al ristorante"
+      },
+      "unit": "dish",
+      "minEur": 15,
+      "maxEur": 26,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "lunch_formule",
+      "label": {
+        "en": "Lunch set menu (starter and main) at a winstub",
+        "it": "Menù pranzo (antipasto e piatto) in una winstub"
+      },
+      "unit": "menu",
+      "minEur": 13.5,
+      "maxEur": 18,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "wine_glass_restaurant",
+      "label": {
+        "en": "Glass of Alsace wine at a winstub",
+        "it": "Bicchiere di vino alsaziano in una winstub"
+      },
+      "unit": "glass",
+      "minEur": 4.5,
+      "maxEur": 8,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "wine_bottle_restaurant",
+      "label": {
+        "en": "Bottle of wine at a winstub",
+        "it": "Bottiglia di vino in una winstub"
+      },
+      "unit": "bottle",
+      "minEur": 22,
+      "maxEur": 40,
+      "source": "https://lerelaisdalsace.fr/tourisme-gastronomique/strasbourg-restaurant-alsacien/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "coq_au_riesling",
+      "label": {
+        "en": "Coq au Riesling at a restaurant",
+        "it": "Coq au Riesling al ristorante"
+      },
+      "unit": "dish",
+      "minEur": 18,
+      "maxEur": 25,
+      "source": "https://daiztrip.com/blog/strasbourg-food-specialties",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "kougelhopf_slice",
+      "label": {
+        "en": "Kougelhopf, one portion",
+        "it": "Kougelhopf, una porzione"
+      },
+      "unit": "portion",
+      "minEur": 2.5,
+      "maxEur": 4,
+      "source": "https://daiztrip.com/blog/strasbourg-food-specialties",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "mannele",
+      "label": {
+        "en": "Mannele (St Nicholas brioche man)",
+        "it": "Mannele (pan brioche di San Nicola)"
+      },
+      "unit": "piece",
+      "minEur": 2,
+      "maxEur": 5,
+      "source": "https://daiztrip.com/blog/strasbourg-food-specialties",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "spaetzle_side",
+      "label": {
+        "en": "Spätzle side dish",
+        "it": "Contorno di spätzle"
+      },
+      "unit": "portion",
+      "minEur": 4,
+      "maxEur": 6,
+      "source": "https://daiztrip.com/blog/strasbourg-food-specialties",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "breakfast_cafe",
+      "label": {
+        "en": "Café breakfast",
+        "it": "Colazione al bar"
+      },
+      "unit": "breakfast",
+      "minEur": 6,
+      "maxEur": 8,
+      "source": "https://daiztrip.com/blog/strasbourg-food-specialties",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "vin_chaud_market",
+      "label": {
+        "en": "Mulled wine (vin chaud) at the Christmas market, cup deposit not included",
+        "it": "Vin brulé (vin chaud) al mercatino di Natale, cauzione del bicchiere esclusa"
+      },
+      "unit": "cup",
+      "minEur": 4,
+      "maxEur": 6,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "cup_deposit_market",
+      "label": {
+        "en": "Christmas market cup deposit (refunded when the cup is returned)",
+        "it": "Cauzione del bicchiere al mercatino di Natale (restituita quando si riporta il bicchiere)"
+      },
+      "unit": "cup",
+      "minEur": 1,
+      "maxEur": 1,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "sausage_market",
+      "label": {
+        "en": "Sausage at the Christmas market",
+        "it": "Salsiccia al mercatino di Natale"
+      },
+      "unit": "portion",
+      "minEur": 9,
+      "maxEur": 10,
+      "source": "https://lessentieldeleco.fr/9974-marche-de-noel-de-strasbourg-mode-demploi/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "bredele_bag_300g",
+      "label": {
+        "en": "Bredele (Christmas biscuits), 300 g bag at the Christmas market",
+        "it": "Bredele (biscotti di Natale), sacchetto da 300 g al mercatino"
+      },
+      "unit": "bag",
+      "minEur": 15,
+      "maxEur": 15,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "beignet_market",
+      "label": {
+        "en": "Doughnut (beignet) at the Christmas market",
+        "it": "Bombolone (beignet) al mercatino di Natale"
+      },
+      "unit": "piece",
+      "minEur": 3,
+      "maxEur": 5,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "crepe_market",
+      "label": {
+        "en": "Sweet crêpe at the Christmas market",
+        "it": "Crêpe dolce al mercatino di Natale"
+      },
+      "unit": "piece",
+      "minEur": 4,
+      "maxEur": 8,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "raclette_market",
+      "label": {
+        "en": "Raclette at the Christmas market",
+        "it": "Raclette al mercatino di Natale"
+      },
+      "unit": "portion",
+      "minEur": 13,
+      "maxEur": 17,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "christmas_beer_market",
+      "label": {
+        "en": "Craft Christmas beer at the Christmas market",
+        "it": "Birra artigianale di Natale al mercatino"
+      },
+      "unit": "glass",
+      "minEur": 6,
+      "maxEur": 6,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "coffee_market",
+      "label": {
+        "en": "Coffee at the Christmas market",
+        "it": "Caffè al mercatino di Natale"
+      },
+      "unit": "cup",
+      "minEur": 2,
+      "maxEur": 3,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "soda_market",
+      "label": {
+        "en": "Soda at the Christmas market",
+        "it": "Bibita al mercatino di Natale"
+      },
+      "unit": "cup",
+      "minEur": 4,
+      "maxEur": 4,
+      "source": "https://stephanelarue.com/marche-de-noel-de-strasbourg-la-saucisse-passe-a-10-e-le-p-r-a-2-e-a-mulhouse/",
+      "checkedAt": "2026-12-19"
+    },
+    {
+      "key": "ice_rink_ticket",
+      "label": {
+        "en": "Christmas ice rink (Palais Rohan courtyard), adult entry",
+        "it": "Pista di pattinaggio di Natale (cortile del Palais Rohan), ingresso adulti"
+      },
+      "unit": "ticket",
+      "minEur": 8,
+      "maxEur": 8,
+      "source": "https://lessentieldeleco.fr/9974-marche-de-noel-de-strasbourg-mode-demploi/",
+      "checkedAt": "2026-12-19"
+    }
+  ]
+}

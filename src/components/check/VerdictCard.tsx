@@ -2,6 +2,7 @@ import { CircleCheck, OctagonX, TriangleAlert } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode, Ref } from "react";
 import { BetaBadge } from "@/components/app/BetaBadge";
+import { hasPriceRef } from "@/config/cities";
 import { formatPrice } from "@/lib/format-price";
 import { parseFxNote } from "@/lib/fx-note";
 import type { CheckResult, Verdict } from "@/server/check/schema";
@@ -91,7 +92,7 @@ export function VerdictCard({
                   {t("asked", { amount: euros(item.askedEur, locale) })}
                 </span>
                 <span className="text-muted text-sm">
-                  {result.city === "other"
+                  {!hasPriceRef(result.city)
                     ? t("typicalOther", {
                         min: euros(item.rangeEur[0], locale),
                         max: euros(item.rangeEur[1], locale),

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { CITY_CODES } from "@/config/cities";
+import { CITY_CODES, hasPriceRef } from "@/config/cities";
 import { CityRef } from "@/server/pricing-ref/schema";
 import { getCityRef } from "@/server/pricing-ref/load";
 import { toEur } from "@/server/pricing-ref/fx";
 
-const CITIES = CITY_CODES.filter((c) => c !== "other");
+const CITIES = CITY_CODES.filter(hasPriceRef);
 const TODAY = new Date("2026-12-08T00:00:00Z");
 const MAX_AGE_MS = 366 * 24 * 60 * 60 * 1000;
 
@@ -71,7 +71,7 @@ describe("reference prices", () => {
     }
   });
 
-  it.each(["paris", "barcelona", "lisbon", "amsterdam"] as const)(
+  it.each(["paris", "barcelona", "lisbon", "amsterdam", "strasbourg"] as const)(
     "%s does not model night tariffs (null, not 0)",
     (city) => {
       expect(getCityRef(city).taxi.nightSurchargeEur).toBeNull();

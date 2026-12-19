@@ -64,6 +64,13 @@
       "when": 1797633086235,
       "tag": "0008_waitlist_notices",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797641594411,
+      "tag": "0009_alsace_cities",
+      "breakpoints": true
     }
   ]
 }
