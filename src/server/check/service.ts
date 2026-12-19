@@ -1,5 +1,5 @@
 import { AI_CONFIG } from "@/config/ai";
-import type { CityCode } from "@/config/cities";
+import { hasPriceRef, type CityCode } from "@/config/cities";
 import type { Locale } from "@/i18n/routing";
 import { AiInvalidOutputError, AiUnavailableError } from "@/server/ai/errors";
 import { costEur, isPricedModel } from "@/server/ai/prices";
@@ -60,7 +60,7 @@ export const MAX_TOKENS = 16_000;
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 export function datasetFor(city: CityCode): CityRef | null {
-  return city === "other" ? null : getCityRef(city);
+  return hasPriceRef(city) ? getCityRef(city) : null;
 }
 
 /** Trusted context for the user turn: app-provided facts, never user or photo text. */

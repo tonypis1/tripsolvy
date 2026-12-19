@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { brand } from "@/config/brand";
+import { hasPriceRef } from "@/config/cities";
 import { routing } from "@/i18n/routing";
 import { formatPrice } from "@/lib/format-price";
 import { assertAppEnabled } from "@/server/app-enabled";
@@ -127,7 +128,7 @@ export default async function SharedVerdictPage({
                   <li key={`${item.name}-${index}`} className="flex flex-col">
                     <span className="font-semibold">{item.name}</span>
                     <span className="text-muted text-sm">
-                      {shared.city === "other"
+                      {!hasPriceRef(shared.city)
                         ? r("typicalOther", {
                             min: euros(item.rangeEur[0]),
                             max: euros(item.rangeEur[1]),

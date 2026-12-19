@@ -358,7 +358,14 @@ describe("places refresh", () => {
         const old = new Date(Date.now() - 2 * 86_400_000);
         const older = new Date(Date.now() - 3 * 86_400_000);
         for (const [i, city] of (
-          ["rome", "paris", "barcelona", "amsterdam"] as const
+          [
+            "rome",
+            "paris",
+            "barcelona",
+            "amsterdam",
+            "strasbourg",
+            "colmar",
+          ] as const
         ).entries()) {
           await upsertPlaces(
             db,

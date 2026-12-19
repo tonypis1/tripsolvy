@@ -1,11 +1,15 @@
 // Launch cities (source of truth for city codes). "other" is the catch-all for
-// everything outside a launch city; the waitlist uses the same list.
+// everything outside a launch city; the waitlist uses the same list. Strasbourg and
+// Colmar were added for the beta (D46): the waitlist form and the landing page still
+// show the first five only.
 export const CITY_CODES = [
   "rome",
   "paris",
   "barcelona",
   "lisbon",
   "amsterdam",
+  "strasbourg",
+  "colmar",
   "other",
 ] as const;
 
@@ -23,7 +27,32 @@ export const LAUNCH_CITIES: Record<
   barcelona: { lat: 41.3874, lng: 2.1686, timeZone: "Europe/Madrid" },
   lisbon: { lat: 38.7223, lng: -9.1393, timeZone: "Europe/Lisbon" },
   amsterdam: { lat: 52.3676, lng: 4.9041, timeZone: "Europe/Amsterdam" },
+  strasbourg: { lat: 48.5818, lng: 7.7509, timeZone: "Europe/Paris" },
+  colmar: { lat: 48.0794, lng: 7.3585, timeZone: "Europe/Paris" },
 };
+
+/**
+ * Launch cities without a curated reference-price dataset yet: Check treats them like
+ * "other" (AI estimate only, confidence capped at low), Now still reads their local
+ * places copy.
+ */
+export const CITIES_WITHOUT_PRICE_REF = [
+  "colmar",
+] as const satisfies readonly LaunchCityCode[];
+
+/** A launch city with curated reference prices for Check. */
+export type PriceRefCityCode = Exclude<
+  LaunchCityCode,
+  (typeof CITIES_WITHOUT_PRICE_REF)[number]
+>;
+
+/** True when Check has curated reference prices for the city. */
+export function hasPriceRef(city: CityCode): city is PriceRefCityCode {
+  return (
+    city !== "other" &&
+    !(CITIES_WITHOUT_PRICE_REF as readonly string[]).includes(city)
+  );
+}
 
 /** The launch city codes, in a fixed order (rome first). */
 export const LAUNCH_CITY_CODES = CITY_CODES.filter(

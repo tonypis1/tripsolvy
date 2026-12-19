@@ -145,6 +145,8 @@ describe("osm_places store", () => {
     await upsertPlaces(db, [place(2, { city: "paris" })], at(3));
     await upsertPlaces(db, [place(3, { city: "barcelona" })], at(4));
     await upsertPlaces(db, [place(4, { city: "lisbon" })], at(3));
+    await upsertPlaces(db, [place(7, { city: "strasbourg" })], at(6));
+    await upsertPlaces(db, [place(8, { city: "colmar" })], at(5));
     expect(await stalestCity(db, now)).toBe("amsterdam");
     await upsertPlaces(db, [place(5, { city: "amsterdam" })], at(6));
     // None overdue: the stalest (paris and lisbon tie at day 3; launch order wins).
@@ -194,11 +196,12 @@ describe("osm_places store", () => {
       return gap;
     };
 
-    it("healthy: every city in turn, once every five days", () => {
-      const { picks } = simulate(null, {}, 20);
-      expect(new Set(picks.slice(0, 5))).toEqual(new Set(LAUNCH_CITY_CODES));
-      expect(picks.slice(5, 10)).toEqual(picks.slice(0, 5));
-      expect(picks.slice(10, 15)).toEqual(picks.slice(0, 5));
+    it("healthy: every city in turn, once every seven days", () => {
+      const n = LAUNCH_CITY_CODES.length;
+      const { picks } = simulate(null, {}, 4 * n);
+      expect(new Set(picks.slice(0, n))).toEqual(new Set(LAUNCH_CITY_CODES));
+      expect(picks.slice(n, 2 * n)).toEqual(picks.slice(0, n));
+      expect(picks.slice(2 * n, 3 * n)).toEqual(picks.slice(0, n));
     });
 
     it.each([
@@ -212,6 +215,8 @@ describe("osm_places store", () => {
           barcelona: new Date(BASE - 2 * DAY),
           lisbon: new Date(BASE - 3 * DAY),
           amsterdam: new Date(BASE - 4 * DAY),
+          strasbourg: new Date(BASE - 5 * DAY),
+          colmar: new Date(BASE - 6 * DAY),
           ...(parisAt ? { paris: parisAt } : {}),
         };
         const total = 60;
@@ -234,7 +239,7 @@ describe("osm_places store", () => {
     await upsertPlaces(db, [place(1), place(2)], T1);
     await upsertPlaces(db, [place(3)], T2);
     const stats = await cityRefreshStats(db);
-    expect(stats).toHaveLength(5);
+    expect(stats).toHaveLength(LAUNCH_CITY_CODES.length);
     expect(stats.find((s) => s.city === "lisbon")).toEqual({
       city: "lisbon",
       rows: 3,

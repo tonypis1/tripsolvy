@@ -104,6 +104,12 @@ describe("check caps", () => {
     expect(applyCaps(output(), "other", 1).confidence).toBe("low");
   });
 
+  it("a launch city without reference prices (colmar) caps confidence at low", () => {
+    expect(applyCaps(output(), "colmar", 1).confidence).toBe("low");
+    expect(datasetFor("colmar")).toBeNull();
+    expect(applyCaps(output(), "strasbourg", 1).confidence).not.toBe("low");
+  });
+
   it("items without a reference value lower confidence by one level", () => {
     expect(applyCaps(output(), "rome", 0.5).confidence).toBe("medium");
     expect(
