@@ -19,6 +19,8 @@ import {
   type BudgetAlertCopy,
 } from "./templates/BudgetAlertEmail";
 import { ConfirmEmail, type ConfirmEmailCopy } from "./templates/ConfirmEmail";
+import { LEGAL } from "@/config/legal";
+import { BetaNoticeEmail } from "./templates/BetaNoticeEmail";
 import { InviteEmail } from "./templates/InviteEmail";
 import { PassExpiringEmail } from "./templates/PassExpiringEmail";
 import { ReceiptEmail } from "./templates/ReceiptEmail";
@@ -97,6 +99,16 @@ export type AppMailer = Mailer & {
   }): Promise<string>;
   /** Cancels a scheduled email. `local:…` ids are a no-op. */
   cancelScheduled(id: string): Promise<void>;
+  /**
+   * The one-off beta notice to a confirmed waitlist address (D45, admin:send-notice):
+   * the beta opens, the legal texts changed on LEGAL.lastUpdated, links to them.
+   */
+  sendBetaNotice(args: {
+    to: string;
+    locale: EmailLocale;
+    /** The site origin, without a trailing slash. */
+    siteUrl: string;
+  }): Promise<void>;
   /** The beta invite (Task 25's send script only). */
   sendInvite(args: {
     to: string;
@@ -435,6 +447,39 @@ export function createMailer(env: ServerEnv, deps: MailerDeps = {}): AppMailer {
           `Resend did not cancel the scheduled email (${error.name ?? "unknown_error"}, status ${error.statusCode ?? "n/a"})`,
         );
       }
+    },
+
+    async sendBetaNotice({ to, locale, siteUrl }) {
+      await deliver("beta notice", to, async () => {
+        const t = translator(locale, "Email.betaNotice");
+        const date = new Intl.DateTimeFormat(
+          locale === "it" ? "it-IT" : "en-GB",
+          { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
+        ).format(new Date(`${LEGAL.lastUpdated}T00:00:00Z`));
+        const copy = {
+          preheader: t("preheader"),
+          title: t("title", { brand: brand.name }),
+          intro: t("intro", { brand: brand.name }),
+          round: t("round"),
+          changes: t("changes", { date }),
+          leave: t("leave"),
+          why: t("why"),
+        };
+        const links = (["privacy", "terms", "cookies"] as const).map(
+          (page) => ({ label: t(page), url: `${siteUrl}/${locale}/${page}` }),
+        );
+        return {
+          subject: t("subject", { brand: brand.name }),
+          html: await render(
+            BetaNoticeEmail({
+              lang: locale,
+              brandName: brand.name,
+              copy,
+              links,
+            }),
+          ),
+        };
+      });
     },
 
     async sendInvite({ to, locale, inviteUrl }) {

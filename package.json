@@ -20,6 +20,8 @@
     "db:migrate": "drizzle-kit migrate",
     "check": "pnpm lint && pnpm format:check && pnpm typecheck && pnpm test",
     "admin:invites": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/invites.ts",
+    "admin:send-invites": "tsx --import ./scripts/admin/server-only-shim.mjs --env-file-if-exists=.env.local --env-file-if-exists=.env.invites.local scripts/admin/send-invites.ts",
+    "admin:send-notice": "tsx --import ./scripts/admin/server-only-shim.mjs --env-file-if-exists=.env.local --env-file-if-exists=.env.invites.local scripts/admin/send-notice.ts",
     "admin:budget": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/budget.ts",
     "admin:places": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/places.ts",
     "admin:stripe-setup": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/admin/stripe-setup.ts",

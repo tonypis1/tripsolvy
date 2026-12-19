@@ -1,6 +1,6 @@
 # TripSolvy
 
-TripSolvy is a travel web app that gives travellers one clear answer, plus one plan B, instead of a list of options. This repository currently contains the Phase 0 foundations: Next.js app shell, English and Italian routing, environment validation, a health endpoint, tests and CI.
+TripSolvy is a travel web app that gives travellers one clear answer, plus one plan B, instead of a list of options. This repository contains the public site with its waitlist (Phase 1, live on `tripsolvy.com`) and the invite-only closed beta app (Phase 2: Now, Check, history, test-mode Stripe), in English and Italian.
 
 ## Prerequisites
 
@@ -28,6 +28,27 @@ Open http://localhost:3000 (redirects to the default locale).
 | `pnpm test:e2e`    | End-to-end tests (Playwright)                |
 | `pnpm db:generate` | Generate a SQL migration from the schema     |
 | `pnpm db:migrate`  | Apply pending migrations to `DATABASE_URL`   |
+
+## Admin scripts
+
+Operator commands for the closed beta. They use the app's own database wiring: Neon with `DATABASE_URL`, otherwise the local PGlite database in `.tmp/pglite` (stop `pnpm dev` first). They read `.env.local`.
+
+| Command                                                                       | What it does                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm admin:send-notice --dry-run`                                            | Lists who would get the one-off beta notice (D45): every confirmed waitlist address that has not had it, with their language. Writes nothing, sends nothing.                                                                                                                       |
+| `pnpm admin:send-notice --confirm <n>`                                        | Sends the notice (beta opening, updated legal texts with links). Refuses unless `<n>` equals the number of recipients; each address gets it once; the first failed email stops the run. Needs migration 0008.                                                                      |
+| `pnpm admin:send-invites --emails a,b --dry-run`                              | Lists who would get an invite email: confirmed waitlist addresses holding no invite yet, with their language. Writes nothing, sends nothing.                                                                                                                                       |
+| `pnpm admin:send-invites --emails a,b --confirm <n>`                          | Creates the invites and emails them. Refuses unless `<n>` equals the number of recipients. A rerun skips everyone already invited; the first failed email stops the run and removes that person's unsent invite. Also reads `.env.invites.local` (production values, git-ignored). |
+| `pnpm admin:invites create --emails a,b`                                      | Creates invites and prints the links (never emails them).                                                                                                                                                                                                                          |
+| `pnpm admin:invites revoke --code <code>`                                     | Revokes an invite. A redeemed one locks that user out for good.                                                                                                                                                                                                                    |
+| `pnpm admin:invites list`                                                     | Lists invites and their state.                                                                                                                                                                                                                                                     |
+| `pnpm admin:stats --since YYYY-MM-DD`                                         | Beta numbers by day (counts only) and the month's spend.                                                                                                                                                                                                                           |
+| `pnpm admin:budget show` / `set-ceiling <eur>`                                | See below.                                                                                                                                                                                                                                                                         |
+| `pnpm admin:places refresh` / `stats`                                         | See below.                                                                                                                                                                                                                                                                         |
+| `pnpm admin:credits grant\|revoke --user <id> --kind now\|check --amount <n>` | Adds or takes free credits for one user.                                                                                                                                                                                                                                           |
+| `pnpm admin:stripe-setup`                                                     | Creates the three beta products and prices in the Stripe test account (idempotent; refuses live keys).                                                                                                                                                                             |
+
+The launch steps, in Italian for the founder, are in [`docs/guides/beta-launch.it.md`](docs/guides/beta-launch.it.md). Real invites go out only after the founder's explicit OK on the exact list.
 
 ## Budget ceiling
 

@@ -512,6 +512,50 @@ describe("transactional emails", () => {
     });
   }
 
+  const NOTICE_LINES = {
+    en: {
+      date: "17 December 2026",
+      round: "Not everyone gets an invite in this first round",
+    },
+    it: {
+      date: "17 dicembre 2026",
+      round: "Non tutti ricevono un invito in questo primo giro",
+    },
+  } as const;
+
+  for (const locale of ["en", "it"] as const) {
+    it(`renders the beta notice in ${locale} with the date, the three legal links and nothing else`, async () => {
+      const { resend, send } = fakeResendWithCancel();
+      const mailer = createMailer(env({ VERCEL_ENV: "production" }), {
+        resend,
+      });
+      await mailer.sendBetaNotice({
+        to: "ada@example.com",
+        locale,
+        siteUrl: "https://example.com",
+      });
+      const payload = send.mock.calls[0]![0] as unknown as Payload;
+      expect(payload.from).toBe(`${brand.name} <infots@tripsolvy.com>`);
+      expect(payload.html).toContain(`lang="${locale}"`);
+      for (const line of Object.values(NOTICE_LINES[locale])) {
+        expect(payload.text).toContain(line);
+      }
+      const links = [...payload.html.matchAll(/href="([^"]+)"/g)].map(
+        (match) => match[1],
+      );
+      expect(new Set(links)).toEqual(
+        new Set(
+          ["privacy", "terms", "cookies"].map(
+            (page) => `https://example.com/${locale}/${page}`,
+          ),
+        ),
+      );
+      // Not a marketing email: no tracking pixel, no images, no extra headers.
+      expect(payload.html).not.toMatch(/<img/i);
+      expect(payload.headers).toEqual({});
+    });
+  }
+
   it("schedules the pass reminder for expiry − 6 h and returns the Resend id", async () => {
     const { resend, send } = fakeResendWithCancel();
     const mailer = createMailer(env({ VERCEL_ENV: "production" }), { resend });

@@ -338,6 +338,19 @@
       "button": "Inizia con il tuo invito",
       "personal": "Il link è personale: per favore non condividerlo.",
       "why": "Ricevi questa email perché ti sei iscritto alla lista d'attesa di {brand}."
+    },
+    "betaNotice": {
+      "subject": "{brand}: apre la beta chiusa e cambia l'informativa privacy",
+      "preheader": "Informativa privacy, termini e cookie aggiornati.",
+      "title": "Apre la beta di {brand}",
+      "intro": "Sei nella lista d'attesa di {brand}. Stiamo aprendo una beta chiusa e gratuita dell'app, solo su invito.",
+      "round": "Non tutti ricevono un invito in questo primo giro. Se non lo ricevi, resti in lista d'attesa.",
+      "changes": "Per la beta abbiamo aggiornato l'informativa privacy, i termini e la cookie policy il {date}. Ora riguardano anche gli account dell'app, le risposte dell'AI e le foto che scegli di controllare. Ti chiediamo di leggerli:",
+      "privacy": "Informativa privacy",
+      "terms": "Termini d'uso",
+      "cookies": "Cookie policy",
+      "leave": "Per uscire dalla lista d'attesa, rispondi a questa email.",
+      "why": "Abbiamo promesso di scrivere a tutti gli iscritti alla lista d'attesa per i cambiamenti importanti nell'uso dei dati. È l'unico motivo di questa email."
     }
   },
   "Waitlist": {

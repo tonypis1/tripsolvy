@@ -10,6 +10,7 @@ import {
   jsonb,
   numeric,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -92,6 +93,21 @@ export const waitlistSuppressions = pgTable("waitlist_suppressions", {
   emailHash: text("email_hash").primaryKey(),
   createdAt: timestamptz("created_at").notNull().defaultNow(),
 });
+
+// One-off notices emailed to the waitlist (for example the beta notice, D45): one row
+// per address and notice, so a rerun of the sender never emails anyone twice. Removed
+// with the waitlist row (unsubscribe, purge).
+export const waitlistNotices = pgTable(
+  "waitlist_notices",
+  {
+    waitlistId: uuid("waitlist_id")
+      .notNull()
+      .references(() => waitlist.id, { onDelete: "cascade" }),
+    notice: text("notice").notNull(),
+    sentAt: timestamptz("sent_at").notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.waitlistId, table.notice] })],
+);
 
 export const USER_LOCALES = WAITLIST_LOCALES;
 export const REQUEST_KINDS = ["now", "check"] as const;
